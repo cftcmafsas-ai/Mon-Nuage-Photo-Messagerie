@@ -1,0 +1,127 @@
+# Architecture — Mon Nuage Photo et Messagerie
+
+Cette application est une interface Photos & Messagerie de l'écosystème Mon Univers. Mon Univers reste l'unique système d'identité, d'autorisations, de données, de fichiers, de préférences et de sauvegardes.
+
+## Règles non négociables
+
+- Développement sur la branche `prototype/initial-app-shell` uniquement. Ne pas modifier `main`.
+- GitHub et Cloudflare uniquement pour le code et la publication. Pas de Vercel ni Netlify.
+- Aucun stockage métier dans `localStorage`, IndexedDB ou une base Supabase indépendante.
+- Aucun secret fournisseur ni jeton OAuth dans le navigateur.
+- Un import n'est annoncé comme réussi qu'après confirmation de l'envoi central et vérification de l'objet.
+- Les originaux ne sont jamais remplacés par une version retouchée ou compressée.
+- Une classification automatique est une proposition explicable et corrigeable, jamais une vérité forcée.
+
+## Services centraux à réutiliser
+
+- `create-app-session` pour la session inter-applications.
+- `app-records` pour les métadonnées et données métier structurées.
+- `app-preferences` pour les préférences.
+- `app-storage` pour les opérations de fichiers du stockage central.
+- `mail-hub` pour la messagerie centralisée.
+- `storage_file_index` et `storage_file_replicas` pour le catalogue central des fichiers et l'état de vérification des répliques.
+
+L'espace logique de l'application reste `mon-nuage`, sous le chemin propriétaire/application du stockage central. Aucun bucket, projet Supabase ou schéma parallèle ne doit être créé.
+
+## Audit technique — 6 décembre 2026
+
+Le client `mon-univers.js` réalise actuellement :
+- l'authentification centrale et le contrôle de `app_access` pour le slug `mon-nuage` ;
+- l'envoi des originaux dans le bucket privé commun `mon-univers-private` ;
+- une vérification de taille et d'empreinte SHA-256 après envoi ;
+- l'inscription dans le catalogue central `storage_file_index` et le suivi `storage_file_replicas` ;
+- une première analyse d'images locale dans le navigateur, avec propositions de catégories animales et générales ;
+- la lecture de la bibliothèque, des collections manuelles, des catégories automatiques et des favoris depuis les tables existantes.
+
+L'interface recharge maintenant les fichiers après la fin de l'authentification, persiste les collections et associations manuelles, conserve les favoris et exploite les catégories automatiques pour la recherche. Les dates EXIF `DateTimeOriginal` / `CreateDate` sont lues quand elles existent et conservées dans les métadonnées du catalogue ; en leur absence, le tri retombe sur la date de modification ou d'importation. Il ne faut donc pas présenter la date d'importation comme une date de prise de vue.
+
+**Limites restantes :** les métadonnées métier utilisent encore les tables historiques `files`, `photo_collections` et `photo_collection_items`, et non le contrat générique `app-records`. Les dossiers, les partages, les conversations internes, la messagerie, les contacts/personnes, les groupes d'animaux récurrents et les imports depuis les fournisseurs ne sont pas encore des parcours complets. La classification CLIP reste une aide de classement à confirmer, pas une reconnaissance garantie ni une identification individuelle.
+
+### Raccordement du prototype
+
+Le service central `app-storage` et le client utilisent désormais le bucket privé unique `mon-univers-private`. La branche de test Mon Univers autorise explicitement et uniquement l'origine Cloudflare Pages du prototype Mon Nuage, et `create-app-session` redirige une demande provenant de cette origine vers le même hôte de test pour le slug `mon-nuage`. Cette exception est limitée à l'URL de test exacte ; elle ne permet pas d'autres domaines `pages.dev`.
+
+**Important :** ces modifications GitHub sont uniquement présentes sur les branches de prototype. Elles ne signifient pas que les Edge Functions ont été déployées, que le registre central et les droits ont été vérifiés en production, ni que l'URL Cloudflare affiche déjà les derniers commits. Le test réel de bout en bout reste à effectuer avant de déclarer le raccordement opérationnel.
+
+## État du prototype après le lot de travail du 6 décembre 2026
+
+### Déjà présent dans la branche de test
+- Connexion centrale et contrôle du droit d'accès avant tout import.
+- Stockage des originaux dans le bucket privé commun, vérification SHA-256 et inscription dans le catalogue central.
+- Rechargement de la médiathèque après authentification, sans dépendre uniquement du tableau en mémoire.
+- Création de collections, association/retrait de médias et favoris persistés dans les tables existantes.
+- Détection des doublons exacts par empreinte SHA-256 pour les nouveaux imports ; aucun original existant n'est écrasé.
+- Conservation de l'arborescence relative lors de l'import d'un dossier.
+- Lecture des dates EXIF quand disponibles, avec repli sur la date de modification puis la date d'importation.
+- Première classification multi-étiquette et recherche sur les catégories déjà enregistrées.
+- Affichage des documents réellement importés et des dossiers issus d'un import de répertoire.
+
+### Travaux fonctionnels à reprendre après le relooking
+1. Déployer et tester les Edge Functions centrales modifiées sur l'environnement de test, puis valider le parcours SSO complet depuis Mon Univers.
+2. Migrer les métadonnées métier des tables historiques vers `app-records` après validation des contrats et des politiques RLS.
+3. Compléter les dossiers : création, déplacement, navigation, téléchargement et classement depuis l'interface.
+4. Construire la messagerie interne réelle : conversations, contacts, pièces jointes, notifications, appels et règles de consentement pour tout enregistrement.
+5. Construire les partages et permissions réels, et relier les documents et médias aux conversations.
+6. Compléter les groupes d'animaux récurrents avec validation, renommage, fusion et séparation ; distinguer ces groupes des simples catégories d'espèces.
+7. Concevoir la fonction Personnes uniquement après validation des protections de confidentialité, du consentement et des règles de traitement. Le carnet de contacts central est connecté, mais aucun visage n’est reconnu ni relié automatiquement à un contact.
+8. Construire une recherche unifiée fiable sur fichiers, dates, catégories confirmées, contacts et conversations.
+9. Ajouter les parcours de migration documentés pour Google Photos, Photos iCloud, WhatsApp, Messenger et Messages/iMessage, en respectant les exports et API officiels.
+10. Exécuter les tests de bout en bout sur l'adresse Cloudflare de test et corriger tous les défauts avant de commencer le relooking.
+
+Le relooking visuel est engagé sur la branche prototype avant la fin des parcours fonctionnels, afin de stabiliser l'identité et l'ergonomie de l'application. Les travaux de raccordement et les fonctions métier listés ci-dessus seront repris ensuite. Une fonction encore absente doit rester clairement signalée comme telle ; aucune carte statique ne doit laisser croire qu'elle est opérationnelle.
+
+## Architecture fonctionnelle cible
+
+### Fichiers et import
+
+1. Lire les informations du fichier sur l'appareil sans en modifier l'original.
+2. Envoyer l'original vers le stockage privé central dans l'espace logique `mon-nuage`.
+3. Vérifier la taille et l'empreinte SHA-256 du fichier distant.
+4. Enregistrer le catalogue et les métadonnées via les services centraux.
+5. Déclencher l'analyse de contenu après confirmation de l'enregistrement.
+6. Recharger la bibliothèque depuis Mon Univers au démarrage : l'interface ne doit pas dépendre d'un tableau en mémoire pour retrouver les contenus.
+
+Les métadonnées propres à cette interface doivent être structurées dans `app_records` (modules distincts pour médias, collections, associations, classification et suivi d'import), avec des clés stables. Les fichiers binaires restent exclusivement dans Storage. Ne pas réutiliser les anciennes tables métier sans validation de leur schéma, de leurs politiques RLS et de leur compatibilité avec l'architecture centrale.
+
+### Classement intelligent des photos
+
+- Classification multi-étiquette : une image peut être à la fois dans plusieurs catégories.
+- Animaux : chiens, chats, oiseaux, chevaux et équidés, lapins, petits mammifères, animaux sauvages, poissons et animaux aquatiques, reptiles, insectes et papillons.
+- Ajouter paysages, cuisine, bâtiments, véhicules et documents lorsque le modèle fournit une confiance suffisante.
+- Distinguer la catégorie générale de l'identification d'un animal précis. Le modèle peut proposer « chien » ou « chat » ; il ne doit pas inventer une race ou une espèce précise lorsque le niveau de confiance est insuffisant.
+- Repérer les animaux récurrents comme suggestions de groupes distincts, sans leur attribuer un nom. L'utilisateur peut confirmer, nommer, fusionner ou séparer ces groupes.
+- Traiter plusieurs animaux présents dans une même photo sans imposer une catégorie exclusive.
+- Enregistrer la version du modèle, les catégories proposées, les scores, la date d'analyse et l'état de validation. Les corrections de l'utilisateur priment sur les propositions automatiques.
+- Une analyse incertaine reste « à vérifier » ou « non classée » ; elle ne doit pas polluer les albums.
+
+### Personnes et confidentialité
+
+Le regroupement de visages est une fonction distincte et facultative, soumise à une information claire et à une activation volontaire. Aucune identité ni aucun contact ne sont devinés. Toute association à un contact exige une confirmation explicite. Ne pas stocker de signatures biométriques dans `localStorage` ou IndexedDB ; définir une politique de traitement, d'accès et d'effacement avant d'activer cette fonction. Une alternative sans reconnaissance faciale doit rester disponible.
+
+### Collections, documents et recherche
+
+- Collections persistantes dans Mon Univers, modifiables depuis Photos et depuis la rubrique Collections.
+- Dossiers et documents réellement listés, créés, déplacés et téléchargés via les services centraux.
+- Recherche par nom, date, type et métadonnées disponibles ; recherche sémantique sur le contenu uniquement quand un index fiable est réellement raccordé.
+- Favoris, tris et filtres persistants ; les tris par date utilisent les vraies dates, pas l'ordre d'un tableau temporaire.
+- Les personnes, animaux, partages, atelier créatif et conversations ne doivent pas afficher de fonctions fictives : chaque action doit être connectée ou explicitement indiquée comme indisponible.
+
+## Ordre de réalisation
+
+1. Stabiliser le relooking visuel et l'ergonomie sur la branche prototype, sans modifier `main`.
+2. Résoudre et vérifier le raccordement central (registre, URL, droits, bucket unique, lecture/écriture).
+3. Remplacer les écritures métier héritées par les services centraux validés et charger la bibliothèque depuis Mon Univers.
+4. Rendre collections, favoris, dossiers et métadonnées persistants.
+5. Fiabiliser le classement multi-étiquette et le déclenchement automatique après import vérifié.
+6. Construire les groupes d'animaux récurrents et la recherche sur les métadonnées confirmées.
+7. Concevoir séparément la fonction Personnes avec ses protections de confidentialité.
+8. Construire la messagerie et les partages réels, puis les imports externes et les appels compatibles.
+9. Tester les parcours réels sur la branche prototype avant toute publication.
+
+## Sécurité et limites
+
+Les intégrations Google Photos, Photos iCloud, WhatsApp, Messenger, Messages et iMessage doivent respecter les exports et API officiels de chaque fournisseur. Les données non accessibles par API nécessiteront un export manuel officiel. Les originaux, dates, contacts, pièces jointes, doublons et état de migration doivent être préservés et suivis.
+
+L'enregistrement des appels et conversations n'est envisageable qu'avec information visible, consentement des participants, conformité légale et compatibilité de la plateforme.
+
+Aucune connexion, synchronisation, migration ou analyse n'est déclarée terminée sans test réel concluant.

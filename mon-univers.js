@@ -1,0 +1,162 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const db=createClient("https://lsvfgknxxbhpsgptfxwt.supabase.co","sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM",{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const APP="mon-nuage",BUCKET="mon-univers-private";let user=null,modelPromise=null;
+function announce(message,state="info"){window.dispatchEvent(new CustomEvent("mon-univers-status",{detail:{message,state}}))}
+async function handoff(){const p=new URLSearchParams(location.hash.slice(1));if(p.get("token_hash")&&p.get("type")==="magiclink"){history.replaceState(null,"",location.pathname+location.search);const r=await db.auth.verifyOtp({token_hash:p.get("token_hash"),type:"magiclink"});if(r.error)throw r.error;}else if(p.get("mu_sso")==="1"){const a=p.get("mu_access_token"),r=p.get("mu_refresh_token");history.replaceState(null,"",location.pathname+location.search);if(!a||!r)throw Error("Transfert de session incomplet. Rouvre Mon Nuage depuis Mon Univers.");const x=await db.auth.setSession({access_token:a,refresh_token:r});if(x.error)throw x.error;}}
+async function connect(){await handoff();const r=await db.auth.getUser();if(r.error||!r.data?.user){announce("Connexion requise : ouvre cette application depuis Mon Univers pour accéder à ton espace privé.","disconnected");return false;}const a=await db.from("app_access").select("access_level,managed_apps!inner(slug)").eq("user_id",r.data.user.id).eq("managed_apps.slug",APP).maybeSingle();if(a.error)throw a.error;if(!a.data||!["admin","user","viewer"].includes(a.data.access_level))throw Error("Ce compte ne possède pas les autorisations nécessaires pour Mon Nuage.");user=r.data.user;announce("Connecté à Mon Univers · espace Mon Nuage sécurisé.","connected");return true;}
+const safeName=n=>String(n||"fichier").normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,160)||"fichier";
+const typeOf=f=>f.type.startsWith("image/")?"image":f.type.startsWith("video/")?"video":f.type.startsWith("audio/")?"audio":"document";
+async function hash(b){const d=await crypto.subtle.digest("SHA-256",await b.arrayBuffer());return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const labels=[
+["Chiens","a photo of one or more dogs"],["Chats","a photo of one or more cats"],["Oiseaux","a photo of birds"],["Chevaux et équidés","a photo of horses, ponies or donkeys"],["Lapins","a photo of rabbits or hares"],["Petits mammifères","a photo of hamsters, guinea pigs or squirrels"],["Animaux sauvages","a photo of wild mammals such as deer or foxes"],["Poissons et animaux aquatiques","a photo of fish or aquatic animals"],["Reptiles","a photo of reptiles such as turtles, lizards or snakes"],["Insectes et papillons","a photo of insects or butterflies"],["Paysages","a photo of a natural landscape"],["Documents","a photo or scan of a document containing text"],["Cuisine","a photo of food or a meal"],["Bâtiments","a photo of a building or architecture"],["Véhicules","a photo of a vehicle"]
+];
+async function classify(file){
+ if(!file.type.startsWith("image/")||file.size>30*1048576)return[];
+ const u=URL.createObjectURL(file);
+ try{
+  const im=new Image();im.src=u;await im.decode();
+  if(!im.naturalWidth||im.naturalWidth*im.naturalHeight>32000000)return[];
+  const scale=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  if(!modelPromise)modelPromise=import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2").then(({pipeline})=>pipeline("zero-shot-image-classification","Xenova/clip-vit-base-patch32",{device:"wasm"}));
+  const model=await modelPromise,data=c.toDataURL("image/jpeg",.86),found=[];
+  for(const candidate of labels.slice(0,10)){
+   const pair=await model(data,[candidate[1],"a photo without "+candidate[1].replace(/^a photo of /,"")]);
+   if(pair[0]?.label===candidate[1]&&pair[0].score>=.72)found.push({name:candidate[0],kind:"animals",confidence:pair[0].score});
+  }
+  const other=await model(data,labels.slice(10).map(x=>x[1])),best=other[0],match=labels.find(x=>x[1]===best?.label);
+  if(match&&best.score>=.38)found.push({name:match[0],kind:match[0]==="Paysages"?"landscapes":"custom",confidence:best.score});
+  return found;
+ }finally{URL.revokeObjectURL(u);}
+}
+async function saveCategories(fileId,cats){const saved=[];for(const c of cats){let q=await db.from("photo_collections").select("id").eq("user_id",user.id).eq("kind",c.kind).eq("name",c.name).limit(1).maybeSingle();if(q.error)throw q.error;let album=q.data;if(!album){q=await db.from("photo_collections").insert({user_id:user.id,kind:c.kind,name:c.name}).select("id").single();if(q.error)throw q.error;album=q.data;}q=await db.from("photo_collection_items").upsert({collection_id:album.id,file_id:fileId,user_id:user.id,source:"automatic",confidence:c.confidence},{onConflict:"collection_id,file_id",ignoreDuplicates:true});if(q.error)throw q.error;saved.push(c.name);}return saved;}
+async function analyzeStoredFile(file){
+ if(!user||!file?.id||!file.url)throw Error("Fichier central introuvable.");
+ const response=await fetch(file.url);
+ if(!response.ok)throw Error("Lecture de la photo impossible ("+response.status+").");
+ const blob=await response.blob();
+ const source=new File([blob],file.name||"photo", {type:blob.type||"image/jpeg",lastModified:file.lastModified||Date.now()});
+ const categories=await classify(source);
+ const saved=categories.length?await saveCategories(file.id,categories):[];
+ return{categories:saved,classified:categories.length>0};
+}
+async function readCaptureDate(file){
+ if(!file?.type?.startsWith("image/"))return null;
+ try{
+  const exifr=await import("https://cdn.jsdelivr.net/npm/exifr@7.1.3/+esm");
+  const data=await exifr.parse(file,{pick:["DateTimeOriginal","CreateDate"]});
+  const value=data?.DateTimeOriginal||data?.CreateDate;
+  if(!value)return null;
+  const date=value instanceof Date?value:new Date(value);
+  return Number.isNaN(date.getTime())?null:date.toISOString();
+ }catch{return null;}
+}
+async function importFile(file){if(!user)throw Error("Mon Univers n'est pas connecté : aucun fichier n'a été enregistré.");if(!file?.size)throw Error("Fichier vide.");const digest=await hash(file);const prior=await db.from("storage_file_index").select("canonical_path").eq("owner_id",user.id).eq("app_slug",APP).filter("metadata->>sha256","eq",digest).limit(1).maybeSingle();if(prior.error)throw prior.error;if(prior.data?.canonical_path){const existing=await db.from("files").select("id,name,type,size,storage_path,is_favorite,created_at").eq("user_id",user.id).eq("storage_path",prior.data.canonical_path).maybeSingle();if(existing.error)throw existing.error;if(existing.data){const signedExisting=await db.storage.from(BUCKET).createSignedUrl(existing.data.storage_path,3600);if(signedExisting.error)throw signedExisting.error;return{id:existing.data.id,path:existing.data.storage_path,name:existing.data.name,size:existing.data.size,type:typeOf(file),url:signedExisting.data.signedUrl,duplicate:true,analysisNote:"Ce fichier existe déjà dans votre bibliothèque : aucun nouvel original n’a été créé."};}}const relativeFolder=(file.webkitRelativePath||"").split("/").slice(0,-1).filter(Boolean).map(safeName).join("/");const id=crypto.randomUUID(),path=user.id+"/"+APP+(relativeFolder?"/"+relativeFolder:"")+"/"+id+"-"+safeName(file.name),captureDate=await readCaptureDate(file);let rowCreated=false,indexId=null;const up=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type||"application/octet-stream",upsert:false});if(up.error)throw up.error;try{const check=await db.storage.from(BUCKET).download(path);if(check.error||!check.data||check.data.size!==file.size||await hash(check.data)!==digest)throw check.error||Error("Vérification du fichier central échouée.");const row=await db.from("files").insert({id,user_id:user.id,name:file.name,type:typeOf(file),size:file.size,mime_type:file.type||null,storage_path:path,folder:relativeFolder,tags:[],is_favorite:false});if(row.error)throw row.error;rowCreated=true;const cat=await db.from("storage_file_index").insert({owner_id:user.id,app_slug:APP,canonical_path:path,file_name:file.name,mime_type:file.type||null,size_bytes:file.size,modified_at:file.lastModified?new Date(file.lastModified).toISOString():null,metadata:{source:APP,mon_nuage_file_id:id,capture_date:captureDate,sha256:digest}}).select("id").single();if(cat.error)throw cat.error;indexId=cat.data.id;const rep=await db.from("storage_file_replicas").insert({owner_id:user.id,file_id:cat.data.id,target:"cloud",bucket_id:BUCKET,object_path:path,size_bytes:file.size,replica_status:"verified"});if(rep.error)throw rep.error;}catch(e){if(indexId)await db.from("storage_file_index").delete().eq("id",indexId).eq("owner_id",user.id);if(rowCreated)await db.from("files").delete().eq("id",id).eq("user_id",user.id);await db.storage.from(BUCKET).remove([path]);throw e;}
+let categories=[],analysisNote="Enregistré dans Mon Univers.";if(typeOf(file)==="image"){try{announce("Analyse de "+file.name+"…","working");categories=await classify(file);const names=categories.length?await saveCategories(id,categories):[];analysisNote=names.length?"Classé automatiquement : "+names.join(", ")+".":"Photo enregistrée ; aucun thème suffisamment fiable n'a été détecté.";}catch(e){analysisNote="Photo enregistrée, mais analyse non terminée : "+e.message;}}
+const signed=await db.storage.from(BUCKET).createSignedUrl(path,3600);if(signed.error)throw signed.error;return{id,path,name:file.name,size:file.size,type:typeOf(file),lastModified:file.lastModified||Date.now(),url:signed.data.signedUrl,captureDate,categories:categories.map(x=>x.name),analysisNote};}
+async function contactsAction(body){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const result=await db.functions.invoke("central-contacts",{body});
+ if(result.error)throw result.error;
+ if(!result.data?.ok)throw Error(result.data?.error||"Carnet de contacts indisponible.");
+ return result.data;
+}
+async function listContacts(search=""){
+ const result=await contactsAction({action:"list",search,limit:100,offset:0});
+ return result.data||[];
+}
+async function createContact(contact){
+ const result=await contactsAction({action:"create",...contact});
+ return result.data;
+}
+async function updateContact(contactId,patch){
+ const result=await contactsAction({action:"update",contact_id:contactId,...patch});
+ return result.data;
+}
+async function archiveContact(contactId){
+ const result=await contactsAction({action:"archive",contact_id:contactId});
+ return result.data;
+}
+async function mergeContacts(keepId,mergeId){
+ const result=await contactsAction({action:"merge",keep_contact_id:keepId,merge_contact_id:mergeId});
+ return result.data;
+}
+async function storageAction(body){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const result=await db.functions.invoke("app-storage",{body:{...body,app_slug:APP}});
+ if(result.error)throw result.error;
+ if(!result.data?.ok)throw Error(result.data?.error||"Service de fichiers indisponible.");
+ return result.data.data;
+}
+async function listStorage(folder=""){
+ const data=await storageAction({action:"list",folder,limit:100,offset:0});
+ const prefix=data.folder||user.id+"/"+APP;
+ return{folders:(data.folders||[]).map(x=>({...x,path:prefix+"/"+x.name})),files:(data.objects||[]).map(x=>({...x,path:prefix+"/"+x.name})),folder};
+}
+async function createFolder(name,parent=""){
+ return storageAction({action:"create-folder",folder_name:String(name).trim(),parent_folder:parent});
+}
+async function downloadFile(path){
+ return storageAction({action:"download",file_path:path});
+}
+async function moveFile(path,destinationFolder){
+ return storageAction({action:"move",file_path:path,destination_folder:destinationFolder});
+}
+async function listFiles(){
+ if(!user)return[];
+ const [files,index]=await Promise.all([
+  db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).like("storage_path",user.id+"/"+APP+"/%").order("created_at",{ascending:false}).limit(500),
+  db.from("storage_file_index").select("canonical_path,modified_at,metadata").eq("owner_id",user.id).eq("app_slug",APP).limit(500)
+ ]);
+ if(files.error)throw files.error;if(index.error)throw index.error;
+ const metadataByPath=new Map((index.data||[]).map(x=>[x.canonical_path,x]));
+ const rows=[];
+ for(const f of files.data||[]){const s=await db.storage.from(BUCKET).createSignedUrl(f.storage_path,3600);if(s.error)continue;const meta=metadataByPath.get(f.storage_path);rows.push({...f,modified_at:meta?.modified_at||null,capture_date:meta?.metadata?.capture_date||null,url:s.data.signedUrl});}
+ return rows;
+}
+async function listCollections(){
+ if(!user)return[];
+ const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).eq("kind","album").order("name");
+ if(q.error)throw q.error;
+ const ids=(q.data||[]).map(x=>x.id);
+ if(!ids.length)return[];
+ const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",ids);
+ if(links.error)throw links.error;
+ const byId=new Map((q.data||[]).map(x=>[x.id,{id:x.id,name:x.name,fileIds:[]}]));
+ (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
+ return [...byId.values()];
+}
+async function listClassifications(){
+ if(!user)return[];
+ const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).in("kind",["animals","people","landscapes","custom"]).order("name");
+ if(q.error)throw q.error;
+ const ids=(q.data||[]).map(x=>x.id);
+ if(!ids.length)return[];
+ const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",ids);
+ if(links.error)throw links.error;
+ const byId=new Map((q.data||[]).map(x=>[x.id,{id:x.id,name:x.name,kind:x.kind,fileIds:[]}]));
+ (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
+ return [...byId.values()];
+}
+async function createCollection(name){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("photo_collections").insert({user_id:user.id,name:String(name).trim(),kind:"album"}).select("id,name,kind").single();
+ if(q.error)throw q.error;
+ return{id:q.data.id,name:q.data.name,fileIds:[]};
+}
+async function setCollectionItem(collectionId,fileId,include=true){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ if(include){
+  const q=await db.from("photo_collection_items").upsert({collection_id:collectionId,file_id:fileId,user_id:user.id,source:"manual",confidence:null},{onConflict:"collection_id,file_id"});
+  if(q.error)throw q.error;
+ }else{
+  const q=await db.from("photo_collection_items").delete().eq("collection_id",collectionId).eq("file_id",fileId).eq("user_id",user.id).eq("source","manual");
+  if(q.error)throw q.error;
+ }
+}
+async function setFavorite(fileId,value){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
+ if(q.error)throw q.error;
+}
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
