@@ -1496,3 +1496,16 @@ body{
 .contact-extra-details{margin:8px 0;padding:10px 12px;border:1px solid #e4edf5;border-radius:12px;background:#fbfdff;color:#71869a}
 .contact-extra-details>summary{cursor:pointer;color:#55718a;font-weight:600;font-size:13px}
 .contact-extra-details p{margin:7px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+.vcard-import-dialog{width:min(720px,94vw);max-height:88vh;overflow:auto;border:1px solid #e1edf5;border-radius:20px;padding:22px;background:#fbfdff;color:#55718a;box-shadow:0 20px 70px #54728a2b}
+.vcard-import-dialog::backdrop{background:#52708a55;backdrop-filter:blur(4px)}
+.vcard-import-dialog h2{margin:0 0 10px;color:#496b88;font-size:20px}
+.vcard-import-dialog p{font-size:13px;line-height:1.55;color:#71869a}
+.vcard-import-list{display:grid;gap:7px;max-height:42vh;overflow:auto;margin:14px 0}
+.vcard-import-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:10px 12px;border:1px solid #e4edf5;border-radius:12px;background:#fff}
+.vcard-import-row b{color:#55718a;font-size:13px}
+.vcard-import-row small{color:#8296a8;overflow-wrap:anywhere}
+.vcard-import-row span{grid-column:2;grid-row:1/3;align-self:center;font-size:11px;text-align:right}
+.vcard-duplicate{color:#b17d72}.vcard-new{color:#5d9a83}
+.vcard-import-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}
