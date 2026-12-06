@@ -703,3 +703,11 @@ body{
  color:#168fe8;
  text-shadow:0 0 7px rgba(22,143,232,.28),0 0 16px rgba(22,143,232,.18);
 }
+
+
+/* Titres Retrouvez vos espaces et Vos souvenirs : même bleu électrique */
+.section-heading h2,
+.library-head h2{
+ color:#168fe8;
+ text-shadow:0 0 7px rgba(22,143,232,.28),0 0 16px rgba(22,143,232,.18);
+}
