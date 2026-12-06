@@ -56,7 +56,7 @@ Le service central `app-storage` et le client utilisent désormais le bucket pri
 - Première classification multi-étiquette et recherche sur les catégories déjà enregistrées.
 - Affichage des documents réellement importés et des dossiers issus d'un import de répertoire.
 
-### Encore nécessaire avant le relooking
+### Travaux fonctionnels à reprendre après le relooking
 1. Déployer et tester les Edge Functions centrales modifiées sur l'environnement de test, puis valider le parcours SSO complet depuis Mon Univers.
 2. Migrer les métadonnées métier des tables historiques vers `app-records` après validation des contrats et des politiques RLS.
 3. Compléter les dossiers : création, déplacement, navigation, téléchargement et classement depuis l'interface.
@@ -68,7 +68,7 @@ Le service central `app-storage` et le client utilisent désormais le bucket pri
 9. Ajouter les parcours de migration documentés pour Google Photos, Photos iCloud, WhatsApp, Messenger et Messages/iMessage, en respectant les exports et API officiels.
 10. Exécuter les tests de bout en bout sur l'adresse Cloudflare de test et corriger tous les défauts avant de commencer le relooking.
 
-Le relooking ne commence pas tant que les parcours fonctionnels essentiels ne sont pas validés. Une fonction encore absente doit rester clairement signalée comme telle ; aucune carte statique ne doit laisser croire qu'elle est opérationnelle.
+Le relooking visuel est engagé sur la branche prototype avant la fin des parcours fonctionnels, afin de stabiliser l'identité et l'ergonomie de l'application. Les travaux de raccordement et les fonctions métier listés ci-dessus seront repris ensuite. Une fonction encore absente doit rester clairement signalée comme telle ; aucune carte statique ne doit laisser croire qu'elle est opérationnelle.
 
 ## Architecture fonctionnelle cible
 
@@ -108,14 +108,15 @@ Le regroupement de visages est une fonction distincte et facultative, soumise à
 
 ## Ordre de réalisation
 
-1. Résoudre et vérifier le raccordement central (registre, URL, droits, bucket unique, lecture/écriture).
-2. Remplacer les écritures métier héritées par les services centraux validés et charger la bibliothèque depuis Mon Univers.
-3. Rendre collections, favoris, dossiers et métadonnées persistants.
-4. Fiabiliser le classement multi-étiquette et le déclenchement automatique après import vérifié.
-5. Construire les groupes d'animaux récurrents et la recherche sur les métadonnées confirmées.
-6. Concevoir séparément la fonction Personnes avec ses protections de confidentialité.
-7. Tester les parcours réels sur la branche prototype.
-8. Une fois les fonctions intuitives validées, effectuer le relooking complet.
+1. Stabiliser le relooking visuel et l'ergonomie sur la branche prototype, sans modifier `main`.
+2. Résoudre et vérifier le raccordement central (registre, URL, droits, bucket unique, lecture/écriture).
+3. Remplacer les écritures métier héritées par les services centraux validés et charger la bibliothèque depuis Mon Univers.
+4. Rendre collections, favoris, dossiers et métadonnées persistants.
+5. Fiabiliser le classement multi-étiquette et le déclenchement automatique après import vérifié.
+6. Construire les groupes d'animaux récurrents et la recherche sur les métadonnées confirmées.
+7. Concevoir séparément la fonction Personnes avec ses protections de confidentialité.
+8. Construire la messagerie et les partages réels, puis les imports externes et les appels compatibles.
+9. Tester les parcours réels sur la branche prototype avant toute publication.
 
 ## Sécurité et limites
 
