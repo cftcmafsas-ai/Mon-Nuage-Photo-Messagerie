@@ -36,7 +36,7 @@ async function hydrateCentralLibrary(){
    const kindMap={image:"photo",video:"video",audio:"music",document:"file"};
    const kind=kindMap[f.type]||"file",labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
    const albumIds=collections.filter(c=>(c.fileIds||[]).includes(f.id)).map(c=>c.id);
-   return{id:index+1,centralId:f.id,storagePath:f.storage_path,file:{name:f.name,size:f.size||0,lastModified:f.last_modified?new Date(f.last_modified).getTime():(f.created_at?new Date(f.created_at).getTime():0),webkitRelativePath:""},url:f.url,favorite:!!f.is_favorite,kind,kindLabel:labels[kind],collectionIds:albumIds,createdAt:f.created_at?new Date(f.created_at).getTime():0,autoCategories:[...(Array.isArray(f.tags)?f.tags:[]),...(classifications||[]).filter(c=>(c.fileIds||[]).includes(f.id)).map(c=>c.name)]};
+   return{id:index+1,centralId:f.id,storagePath:f.storage_path,file:{name:f.name,size:f.size||0,lastModified:f.capture_date?new Date(f.capture_date).getTime():(f.modified_at?new Date(f.modified_at).getTime():(f.created_at?new Date(f.created_at).getTime():0)),webkitRelativePath:""},captureDate:f.capture_date||null,url:f.url,favorite:!!f.is_favorite,kind,kindLabel:labels[kind],collectionIds:albumIds,createdAt:f.created_at?new Date(f.created_at).getTime():0,autoCategories:[...(Array.isArray(f.tags)?f.tags:[]),...(classifications||[]).filter(c=>(c.fileIds||[]).includes(f.id)).map(c=>c.name)]};
   });
   nextPhotoId=importedPhotos.length+1;
   renderImportedLibrary();renderCollections();renderImportPreview();
@@ -86,7 +86,7 @@ async function addSelectedFiles(fileList){
  for(const file of files){
   if(importedPhotos.some(p=>p.file.name===file.name&&p.file.size===file.size&&p.file.lastModified===file.lastModified)){skipped++;continue}
   try{const saved=await window.monUnivers.importFile(file),kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
-   importedPhotos.push({id:nextPhotoId++,centralId:saved.id,storagePath:saved.path,file:{name:file.name,size:file.size,lastModified:file.lastModified||Date.now(),webkitRelativePath:file.webkitRelativePath||""},url:saved.url,favorite:false,kind,kindLabel:labels[kind],autoCategories:saved.categories,analysisNote:saved.analysisNote});
+   importedPhotos.push({id:nextPhotoId++,centralId:saved.id,storagePath:saved.path,file:{name:file.name,size:file.size,lastModified:saved.captureDate?new Date(saved.captureDate).getTime():(file.lastModified||Date.now()),webkitRelativePath:file.webkitRelativePath||""},captureDate:saved.captureDate||null,url:saved.url,favorite:false,kind,kindLabel:labels[kind],autoCategories:saved.categories,analysisNote:saved.analysisNote});
    added++;renderImportPreview();renderImportedLibrary();notify(saved.analysisNote);
   }catch(error){failed++;notify("Import de "+file.name+" impossible : "+(error.message||error))}
  }
