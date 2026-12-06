@@ -217,3 +217,9 @@ body{background:radial-gradient(ellipse at 82% 4%,var(--page-glow) 0,transparent
 .local-gallery-grid.is-list .local-gallery-item b,.local-gallery-grid.is-list .local-gallery-item small{grid-column:1/-1}
 .local-gallery-grid.is-list .local-gallery-item .soft-action{grid-column:1;justify-self:start}
 .local-gallery-grid.is-list .local-gallery-item select{grid-column:2;grid-row:3;max-width:180px}
+
+/* Connexion centrale Mon Univers */
+.central-status{margin:0 0 10px auto;max-width:min(100%,720px);padding:8px 14px;border:1px solid #ffffffd9;border-radius:999px;background:rgba(255,255,255,.62);color:#68859e;font-size:12px;box-shadow:0 8px 24px #7298b414;backdrop-filter:blur(16px)}
+.central-status[data-state="connected"]{color:#477d69;border-color:#d6eee1;background:#f4fcf7}
+.central-status[data-state="error"],.central-status[data-state="disconnected"]{color:#9a6d55;border-color:#f0dfd2;background:#fffaf6}
+.central-status[data-state="working"]{color:#5785aa}
