@@ -147,9 +147,13 @@ async function storageAction(body){
  return result.data.data;
 }
 async function listStorage(folder=""){
- const data=await storageAction({action:"list",folder,limit:100,offset:0});
- const prefix=data.folder||user.id+"/"+APP;
- return{folders:(data.folders||[]).map(x=>({...x,path:prefix+"/"+x.name})),files:(data.objects||[]).map(x=>({...x,path:prefix+"/"+x.name})),folder};
+ const folders=[],objects=[];let prefix=user.id+"/"+APP;
+ for(let offset=0;offset<10000;offset+=100){
+  const page=await storageAction({action:"list",folder,limit:100,offset});prefix=page.folder||prefix;
+  folders.push(...(page.folders||[]));objects.push(...(page.objects||[]));
+  if((page.files||[]).length<100)break;
+ }
+ return{folders:folders.map(x=>({...x,path:prefix+"/"+x.name})),files:objects.map(x=>({...x,path:prefix+"/"+x.name})),folder};
 }
 async function createFolder(name,parent=""){
  return storageAction({action:"create-folder",folder_name:String(name).trim(),parent_folder:parent});
