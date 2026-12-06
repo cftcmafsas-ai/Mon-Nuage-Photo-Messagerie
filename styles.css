@@ -1278,48 +1278,54 @@ body{
 }
 
 
-/* Partagés avec moi : turquoise électrique, y compris à l’intérieur des cadres */
+/* Partagés avec moi : cadres clairs, accents turquoise électrique et animations renforcées */
 #generic:has(.shared-workspace) #generic-title,
 #generic:has(.shared-workspace) #generic-title span{
  color:#00a9c2;
- text-shadow:0 0 3px rgba(0,225,245,.62),0 0 11px rgba(0,205,235,.58),0 0 23px rgba(0,190,230,.34);
- animation:sharedTitleGlow 3.2s ease-in-out infinite;
+ text-shadow:0 0 4px rgba(0,225,245,.72),0 0 13px rgba(0,205,235,.68),0 0 27px rgba(0,190,230,.42);
+ animation:sharedTitleGlow 2.2s ease-in-out infinite;
 }
 #generic-content .shared-workspace .feature-grid>.feature-card{
- border:1.5px solid #00c6df;
- background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(174,250,255,.9) 54%,rgba(112,235,250,.84));
- box-shadow:0 0 0 1px rgba(0,198,223,.42),0 0 14px rgba(0,205,230,.48),0 0 30px rgba(0,190,230,.3),0 13px 30px rgba(0,115,145,.13),inset 0 1px 0 rgba(255,255,255,.99);
- animation:sharedCardDrift 6.4s ease-in-out infinite;
+ border:1.8px solid #00c6df;
+ background:rgba(255,255,255,.97);
+ box-shadow:0 0 0 1px rgba(0,198,223,.36),0 0 13px rgba(0,205,230,.4),0 0 27px rgba(0,190,230,.22),0 13px 30px rgba(0,115,145,.12),inset 0 1px 0 #fff;
+ animation:sharedCardPulse 3.8s ease-in-out infinite,sharedCardDrift 4.2s ease-in-out infinite;
+ will-change:transform,box-shadow;
 }
-#generic-content .shared-workspace .feature-grid>.feature-card:nth-child(2){animation-delay:-2.1s}
-#generic-content .shared-workspace .feature-grid>.feature-card:nth-child(3){animation-delay:-4.2s}
+#generic-content .shared-workspace .feature-grid>.feature-card:nth-child(2){animation-delay:-1.25s,-1.4s}
+#generic-content .shared-workspace .feature-grid>.feature-card:nth-child(3){animation-delay:-2.5s,-2.8s}
 #generic-content .shared-workspace .feature-grid>.feature-card h3,
 #generic-content .shared-workspace .feature-grid>.feature-card b{color:#005c70}
 #generic-content .shared-workspace .feature-grid>.feature-card p{color:#176b7b}
 #generic-content .shared-workspace .feature-grid>.feature-card:hover{
  border-color:#00eaff;
- box-shadow:0 0 0 1px rgba(0,220,245,.66),0 0 19px rgba(0,205,235,.72),0 0 38px rgba(0,190,230,.44),0 17px 36px rgba(0,115,145,.17),inset 0 1px 0 #fff;
+ background:rgba(255,255,255,.99);
+ box-shadow:0 0 0 2px rgba(0,220,245,.58),0 0 22px rgba(0,205,235,.78),0 0 42px rgba(0,190,230,.46),0 18px 38px rgba(0,115,145,.2),inset 0 1px 0 #fff;
 }
-#generic-content .shared-workspace .feature-icon{filter:drop-shadow(0 0 9px rgba(0,190,220,.76))}
+#generic-content .shared-workspace .feature-icon{filter:drop-shadow(0 0 11px rgba(0,190,220,.88))}
 #generic-content .shared-workspace .feature-tag{
  color:#005c70;
  border-color:rgba(0,155,180,.72);
- background:rgba(205,250,255,.96);
- box-shadow:0 0 12px rgba(0,190,220,.3);
+ background:rgba(225,252,255,.96);
+ box-shadow:0 0 14px rgba(0,190,220,.36);
 }
 #generic-content .shared-workspace .feature-footnote{
  color:#005c70;
  border-left-color:#00bcd4;
- background:linear-gradient(90deg,rgba(190,248,255,.94),rgba(255,255,255,.7));
- box-shadow:0 5px 18px rgba(0,180,210,.22);
+ background:linear-gradient(90deg,rgba(225,252,255,.78),rgba(255,255,255,.72));
+ box-shadow:0 5px 20px rgba(0,180,210,.25);
 }
 @keyframes sharedTitleGlow{
- 0%,100%{text-shadow:0 0 3px rgba(0,225,245,.48),0 0 9px rgba(0,205,235,.4),0 0 18px rgba(0,190,230,.24)}
- 50%{text-shadow:0 0 4px rgba(0,235,250,.76),0 0 14px rgba(0,205,235,.66),0 0 27px rgba(0,190,230,.4)}
+ 0%,100%{text-shadow:0 0 3px rgba(0,225,245,.5),0 0 9px rgba(0,205,235,.42),0 0 18px rgba(0,190,230,.24)}
+ 50%{text-shadow:0 0 6px rgba(0,235,250,.92),0 0 19px rgba(0,205,235,.82),0 0 34px rgba(0,190,230,.54)}
 }
-@keyframes sharedCardDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes sharedCardDrift{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.012)}}
+@keyframes sharedCardPulse{
+ 0%,100%{border-color:rgba(0,198,223,.78);box-shadow:0 0 0 1px rgba(0,198,223,.3),0 0 12px rgba(0,205,230,.36),0 0 24px rgba(0,190,230,.2),0 13px 30px rgba(0,115,145,.12),inset 0 1px 0 #fff}
+ 50%{border-color:#00eaff;box-shadow:0 0 0 2px rgba(0,220,245,.5),0 0 23px rgba(0,205,235,.72),0 0 42px rgba(0,190,230,.4),0 16px 34px rgba(0,115,145,.17),inset 0 1px 0 #fff}
+}
 @media(prefers-reduced-motion:reduce){
  #generic:has(.shared-workspace) #generic-title,
  #generic:has(.shared-workspace) #generic-title span,
- #generic-content .shared-workspace .feature-grid>.feature-card{animation:none!important}
+ #generic-content .shared-workspace .feature-grid>.feature-card{animation:none!important;will-change:auto}
 }
