@@ -74,6 +74,10 @@ Les fonctions ci-dessous ont été reprises dans le prototype sous une forme com
 
 Les modules historiques d'authentification, de stockage, de synchronisation Google Drive/USB, de cache temporaire et de gestion de session ne doivent pas être importés tels quels : ils utilisent l'ancien modèle technique et risqueraient de recréer un stockage ou une identité parallèles. Les fonctions de messagerie électronique de l'ancien site (`central-mail.js`) ne constituent pas une messagerie instantanée et ne remplacent pas le futur service de conversations de Mon Univers.
 
+### Isolation des données historiques
+
+La table centrale `photo_collections` ne possède pas de colonne `app_slug` et contient déjà des collections de l'ancien Mon Nuage. Le prototype ne doit donc pas lire toutes ses lignes. Chaque collection créée, catégorie automatique et groupe de visages reçoit désormais un marqueur dans `app_records`, limité à `app_slug=mon-nuage` et à son module. Les listes du prototype ne retournent que les identifiants marqués par lui. Les anciennes catégories et les anciens groupes ne sont pas repris. Les albums utilisateur utilisent le type de base `custom` (type autorisé par le schéma), avec un marqueur de rôle album, au lieu de la valeur `album` non autorisée par la contrainte SQL.
+
 ### Modules historiques volontairement écartés
 
 Les modules suivants ont été examinés mais ne sont pas copiés tels quels, car ils reposent sur l'ancien modèle technique, doublonnent des fonctions déjà intégrées ou ne répondent pas au besoin actuel :
