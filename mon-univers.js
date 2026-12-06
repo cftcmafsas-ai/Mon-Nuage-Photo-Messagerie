@@ -41,4 +41,37 @@ async function listFiles(){
  for(const f of q.data||[]){const s=await db.storage.from(BUCKET).createSignedUrl(f.storage_path,3600);if(s.error)continue;rows.push({...f,url:s.data.signedUrl});}
  return rows;
 }
-const api={db,connect,importFile,listFiles,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+async function listCollections(){
+ if(!user)return[];
+ const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).eq("kind","album").order("name");
+ if(q.error)throw q.error;
+ const ids=(q.data||[]).map(x=>x.id);
+ if(!ids.length)return[];
+ const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",ids);
+ if(links.error)throw links.error;
+ const byId=new Map((q.data||[]).map(x=>[x.id,{id:x.id,name:x.name,fileIds:[]}]));
+ (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
+ return [...byId.values()];
+}
+async function createCollection(name){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("photo_collections").insert({user_id:user.id,name:String(name).trim(),kind:"album"}).select("id,name,kind").single();
+ if(q.error)throw q.error;
+ return{id:q.data.id,name:q.data.name,fileIds:[]};
+}
+async function setCollectionItem(collectionId,fileId,include=true){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ if(include){
+  const q=await db.from("photo_collection_items").upsert({collection_id:collectionId,file_id:fileId,user_id:user.id,source:"manual",confidence:null},{onConflict:"collection_id,file_id"});
+  if(q.error)throw q.error;
+ }else{
+  const q=await db.from("photo_collection_items").delete().eq("collection_id",collectionId).eq("file_id",fileId).eq("user_id",user.id).eq("source","manual");
+  if(q.error)throw q.error;
+ }
+}
+async function setFavorite(fileId,value){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
+ if(q.error)throw q.error;
+}
+const api={db,connect,importFile,listFiles,listCollections,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
