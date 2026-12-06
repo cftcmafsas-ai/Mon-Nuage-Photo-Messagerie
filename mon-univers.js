@@ -85,6 +85,22 @@ async function findDuplicateContacts(){
  const result=await contactsAction({action:"find-duplicates"});
  return result.data||{scanned_contacts:0,duplicates:[]};
 }
+async function listPhotoContactLinks(){
+ if(!user)return[];
+ const q=await db.from("app_records").select("record_key,payload").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key","photo-contact-links").limit(5000);
+ if(q.error)throw q.error;
+ return(q.data||[]).filter(row=>row.payload?.active!==false).map(row=>({record_key:row.record_key,file_id:row.payload?.file_id,contact_id:row.payload?.contact_id}));
+}
+async function setPhotoContactLink(fileId,contactId,include=true){
+ if(!user||!fileId||!contactId)throw Error("Photo et contact requis.");
+ const record_key=String(fileId)+":"+String(contactId);
+ const query=db.from("app_records");
+ const result=include
+  ?await query.upsert({owner_id:user.id,app_slug:APP,module_key:"photo-contact-links",record_key,payload:{file_id:String(fileId),contact_id:String(contactId),active:true}},{onConflict:"owner_id,app_slug,module_key,record_key"})
+  :await query.update({payload:{file_id:String(fileId),contact_id:String(contactId),active:false}}).eq("owner_id",user.id).eq("app_slug",APP).eq("module_key","photo-contact-links").eq("record_key",record_key);
+ if(result.error)throw result.error;
+ return true;
+}
 async function storageAction(body){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  const result=await db.functions.invoke("app-storage",{body:{...body,app_slug:APP}});
@@ -163,4 +179,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,findDuplicateContacts,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,findDuplicateContacts,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
