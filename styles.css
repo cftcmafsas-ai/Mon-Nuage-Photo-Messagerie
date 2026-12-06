@@ -170,3 +170,28 @@ body{background:radial-gradient(ellipse at 82% 4%,var(--page-glow) 0,transparent
 .local-gallery-item .import-file-icon{height:135px}
 .import-thumb small{line-height:1.5}
 @media(max-width:760px){.import-pickers{width:100%}.import-pickers button{flex:1}.import-thumb video{height:105px}}
+
+
+/* Collections : albums interactifs dans le prototype */
+.collections-workspace{display:grid;gap:15px}
+.collection-create{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:13px;border:1px solid #fff;border-radius:14px;background:#ffffffa8}
+.collection-create[hidden],.collection-detail[hidden]{display:none}
+.collection-create input{flex:1;min-width:170px;padding:10px 12px;border:1px solid #e0edf5;border-radius:10px;outline:none;background:#fbfdff;color:#607b91;font:inherit;font-size:10px}
+.collection-create input:focus{border-color:#9fc6df;box-shadow:0 0 0 3px #dceefa80}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px}
+.collection-card{display:flex;align-items:center;gap:12px;min-width:0;padding:13px;border:1px solid #fff;border-radius:16px;background:linear-gradient(145deg,#ffffffd9,#eef6fbd9);box-shadow:0 8px 20px #6289a315,inset 0 1px #fff;text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.collection-card:hover{transform:translateY(-2px);box-shadow:0 12px 25px #6289a326}
+.collection-card-art{display:grid;place-items:center;flex:0 0 43px;height:43px;border:1px solid white;border-radius:13px;background:linear-gradient(145deg,#fff,#e2f1fa);color:#83adcc;font-size:21px}
+.collection-card-copy{display:grid;gap:5px;flex:1;min-width:0}
+.collection-card-copy b{overflow:hidden;color:#5d7890;font:700 10px Manrope;text-overflow:ellipsis;white-space:nowrap}
+.collection-card-copy small{color:#9aabba;font-size:8px}
+.collection-card-arrow{color:#8eafc8;font-size:14px}
+.collection-empty{display:flex;grid-column:1/-1;min-height:145px;flex-direction:column;align-items:center;justify-content:center;padding:20px;border:1px dashed #c5dcea;border-radius:16px;background:#ffffff70;text-align:center}
+.collection-empty>span{display:grid;place-items:center;width:42px;height:42px;margin-bottom:9px;border:1px solid white;border-radius:14px;background:#edf6fc;color:#83adcc;font-size:21px}
+.collection-empty b{color:#607b91;font-size:10px}
+.collection-empty p,.collection-empty-note{max-width:430px;margin:6px 0 0;color:#97aabb;font-size:8px;line-height:1.7}
+.collection-detail{padding:15px;border:1px solid #fff;border-radius:17px;background:#ffffff9c;box-shadow:0 8px 20px #6289a315}
+.collection-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.collection-detail-head b{display:block;color:#526f86;font:700 12px Manrope}
+.collection-detail-head small{display:block;margin-top:4px;color:#96aaba;font-size:8px}
+@media(max-width:600px){.collection-grid{grid-template-columns:1fr}.collection-create{align-items:stretch}.collection-create input{flex-basis:100%}.collection-create button{flex:1}}
