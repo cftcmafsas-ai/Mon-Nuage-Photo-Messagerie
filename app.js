@@ -173,7 +173,7 @@ document.addEventListener("click",e=>{
 });
 let currentDocumentFolder="";
 let folderSymbols={};
-const folderSymbolChoices=["📁","📷","🎞️","🎵","📄","⭐","❤️","🔖","🏠","💼","🗂️","🪷","🌐","🍃"];
+const folderSymbolChoices=["▱","📁","📷","🎞️","🎵","📄","⭐","❤️","🔖","🏠","💼","🗂️","🪷","🌐","🍃"];
 async function renderDocuments(){
  const root=$("#document-list");if(!root)return;
  try{
