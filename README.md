@@ -2,7 +2,7 @@
 
 Interface unifiée de consultation et d'utilisation des espaces Photos et Messagerie, raccordée à Mon Univers.
 
-(https://99bf5d1b.mon-nuage-photo-messagerie.pages.dev/)
+[(https://99bf5d1b.mon-nuage-photo-messagerie.pages.dev/)](https://prototype-initial-app-shell.mon-nuage-photo-messagerie.pages.dev)
 ## Règles essentielles
 
 - Mon Univers est l'unique cerveau, système d'identité, autorisations, stockage et gestion.
