@@ -168,9 +168,9 @@ function renderImportedLibrary(){
 async function addSelectedFiles(fileList){
  const files=Array.from(fileList||[]);if(!files.length)return;
  if(importBusy){notify("Un import est déjà en cours. Attendez sa fin avant d’en lancer un autre.");return;}
- const connected=await(window.monUniversReady||Promise.resolve(false));
- if(!connected||!window.monUnivers?.connected){notify("Ouvre Mon Nuage depuis Mon Univers pour importer dans ton espace sécurisé. Aucun fichier ne sera conservé uniquement dans cette interface.");return;}
- importBusy=true;let added=0,skipped=0,failed=0;
+ importBusy=true;let connected=false;try{connected=await(window.monUniversReady||Promise.resolve(false));}catch(error){importBusy=false;notify("Connexion à Mon Univers indisponible : "+(error.message||error));return;}
+ if(!connected||!window.monUnivers?.connected){importBusy=false;notify("Ouvre Mon Nuage depuis Mon Univers pour importer dans ton espace sécurisé. Aucun fichier ne sera conservé uniquement dans cette interface.");return;}
+ let added=0,skipped=0,failed=0;
  const pickers=[$("#photo-file-input"),$("#folder-file-input")].filter(Boolean);pickers.forEach(input=>input.disabled=true);
  importProgress={total:files.length,done:0,added:0,skipped:0,failed:0,current:""};renderImportPreview();
  try{
