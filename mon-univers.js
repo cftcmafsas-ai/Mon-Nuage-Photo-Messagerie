@@ -240,11 +240,15 @@ async function listClassifications(){
 }
 async function listFaceGroups(){
  if(!user)throw Error("Connexion à Mon Univers requise.");
- const q=await db.from("photo_collections").select("id,name,contact_id").eq("user_id",user.id).eq("kind","person").order("name");
+ const q=await db.from("photo_collections").select("id,name").eq("user_id",user.id).eq("kind","person").order("name");
  if(q.error)throw q.error;const ids=(q.data||[]).map(x=>x.id);if(!ids.length)return[];
- const links=await db.from("photo_collection_items").select("collection_id,file_id,source").eq("user_id",user.id).in("collection_id",ids);
- if(links.error)throw links.error;
- return(q.data||[]).map(g=>({...g,fileIds:(links.data||[]).filter(x=>x.collection_id===g.id).map(x=>x.file_id)}));
+ const [links,associations]=await Promise.all([
+  db.from("photo_collection_items").select("collection_id,file_id,source").eq("user_id",user.id).in("collection_id",ids),
+  db.from("app_records").select("record_key,payload").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key","face-group-contact").in("record_key",ids)
+ ]);
+ if(links.error)throw links.error;if(associations.error)throw associations.error;
+ const contactByGroup=new Map((associations.data||[]).map(x=>[x.record_key,x.payload?.contact_id]));
+ return(q.data||[]).map(g=>{const rows=(links.data||[]).filter(x=>x.collection_id===g.id);return{...g,contact_id:contactByGroup.get(g.id)||null,fileIds:rows.map(x=>x.file_id),automaticFileIds:rows.filter(x=>x.source==="automatic").map(x=>x.file_id)};});
 }
 async function createFaceGroup(name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
@@ -259,12 +263,16 @@ async function addFacePhoto(groupId,fileId){
 async function removeFaceSuggestions(groupId,fileIds){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  if(!Array.isArray(fileIds)||!fileIds.length)return true;
+ const group=await db.from("photo_collections").select("id").eq("id",groupId).eq("user_id",user.id).eq("kind","person").maybeSingle();
+ if(group.error)throw group.error;if(!group.data)throw Error("Groupe de visages introuvable.");
  const q=await db.rpc("review_collection_members",{p_collection:groupId,p_add:[],p_remove:fileIds,p_confirm:[]});
  if(q.error)throw q.error;return q.data;
 }
 async function linkFaceGroupContact(groupId,contactId,name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
- const q=await db.from("photo_collections").update({contact_id:contactId,name:String(name||"").slice(0,100)}).eq("id",groupId).eq("user_id",user.id).eq("kind","person");
+ const group=await db.from("photo_collections").select("id").eq("id",groupId).eq("user_id",user.id).eq("kind","person").maybeSingle();
+ if(group.error)throw group.error;if(!group.data)throw Error("Groupe de visages introuvable.");
+ const q=await db.from("app_records").upsert({owner_id:user.id,app_slug:APP,module_key:"face-group-contact",record_key:String(groupId),payload:{contact_id:String(contactId),display_name:String(name||"").slice(0,180),confirmed_by_user:true}},{onConflict:"owner_id,app_slug,module_key,record_key"});
  if(q.error)throw q.error;return true;
 }
 async function createCollection(name){
