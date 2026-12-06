@@ -84,9 +84,7 @@ function renderPage(name){
  if(!p||!root){if(root)root.innerHTML='<div class="notice-panel"><b>Rubrique indisponible</b><p>Cette page ne possède pas de contenu valide.</p></div>';return}
  try{
   $("#generic-title").innerHTML=p.title+'<span>.</span>';
-  $("#generic-heading").textContent=p.title;
   $("#generic-subtitle").textContent=p.subtitle;
-  $("#generic-copy").textContent="";
   root.innerHTML='<div class="feature-eyebrow">'+p.kicker+'</div>'+p.html();
   if(name==="collections")renderCollections();
   $$("[data-not-ready]").forEach(b=>b.addEventListener("click",()=>notify(b.dataset.notReady)));
