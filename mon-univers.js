@@ -30,15 +30,30 @@ async function classify(file){
  }finally{URL.revokeObjectURL(u);}
 }
 async function saveCategories(fileId,cats){const saved=[];for(const c of cats){let q=await db.from("photo_collections").select("id").eq("user_id",user.id).eq("kind",c.kind).eq("name",c.name).limit(1).maybeSingle();if(q.error)throw q.error;let album=q.data;if(!album){q=await db.from("photo_collections").insert({user_id:user.id,kind:c.kind,name:c.name}).select("id").single();if(q.error)throw q.error;album=q.data;}q=await db.from("photo_collection_items").upsert({collection_id:album.id,file_id:fileId,user_id:user.id,source:"automatic",confidence:c.confidence},{onConflict:"collection_id,file_id",ignoreDuplicates:true});if(q.error)throw q.error;saved.push(c.name);}return saved;}
-async function importFile(file){if(!user)throw Error("Mon Univers n'est pas connecté : aucun fichier n'a été enregistré.");if(!file?.size)throw Error("Fichier vide.");const id=crypto.randomUUID(),path=user.id+"/"+APP+"/"+id+"-"+safeName(file.name);let rowCreated=false;const up=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type||"application/octet-stream",upsert:false});if(up.error)throw up.error;try{const check=await db.storage.from(BUCKET).download(path);if(check.error||!check.data||check.data.size!==file.size||await hash(check.data)!==await hash(file))throw check.error||Error("Vérification du fichier central échouée.");const row=await db.from("files").insert({id,user_id:user.id,name:file.name,type:typeOf(file),size:file.size,mime_type:file.type||null,storage_path:path,folder:"",tags:[],is_favorite:false});if(row.error)throw row.error;rowCreated=true;const cat=await db.from("storage_file_index").insert({owner_id:user.id,app_slug:APP,canonical_path:path,file_name:file.name,mime_type:file.type||null,size_bytes:file.size,modified_at:file.lastModified?new Date(file.lastModified).toISOString():null,metadata:{source:APP,mon_nuage_file_id:id}}).select("id").single();if(cat.error)throw cat.error;const rep=await db.from("storage_file_replicas").insert({owner_id:user.id,file_id:cat.data.id,target:"cloud",bucket_id:BUCKET,object_path:path,size_bytes:file.size,replica_status:"verified"});if(rep.error)throw rep.error;}catch(e){if(rowCreated)await db.from("files").delete().eq("id",id).eq("user_id",user.id);await db.storage.from(BUCKET).remove([path]);throw e;}
+async function readCaptureDate(file){
+ if(!file?.type?.startsWith("image/"))return null;
+ try{
+  const exifr=await import("https://cdn.jsdelivr.net/npm/exifr@7.1.3/+esm");
+  const data=await exifr.parse(file,{pick:["DateTimeOriginal","CreateDate"]});
+  const value=data?.DateTimeOriginal||data?.CreateDate;
+  if(!value)return null;
+  const date=value instanceof Date?value:new Date(value);
+  return Number.isNaN(date.getTime())?null:date.toISOString();
+ }catch{return null;}
+}
+async function importFile(file){if(!user)throw Error("Mon Univers n'est pas connecté : aucun fichier n'a été enregistré.");if(!file?.size)throw Error("Fichier vide.");const id=crypto.randomUUID(),path=user.id+"/"+APP+"/"+id+"-"+safeName(file.name),captureDate=await readCaptureDate(file);let rowCreated=false;const up=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type||"application/octet-stream",upsert:false});if(up.error)throw up.error;try{const check=await db.storage.from(BUCKET).download(path);if(check.error||!check.data||check.data.size!==file.size||await hash(check.data)!==await hash(file))throw check.error||Error("Vérification du fichier central échouée.");const row=await db.from("files").insert({id,user_id:user.id,name:file.name,type:typeOf(file),size:file.size,mime_type:file.type||null,storage_path:path,folder:"",tags:[],is_favorite:false});if(row.error)throw row.error;rowCreated=true;const cat=await db.from("storage_file_index").insert({owner_id:user.id,app_slug:APP,canonical_path:path,file_name:file.name,mime_type:file.type||null,size_bytes:file.size,modified_at:file.lastModified?new Date(file.lastModified).toISOString():null,metadata:{source:APP,mon_nuage_file_id:id,capture_date:captureDate}}).select("id").single();if(cat.error)throw cat.error;const rep=await db.from("storage_file_replicas").insert({owner_id:user.id,file_id:cat.data.id,target:"cloud",bucket_id:BUCKET,object_path:path,size_bytes:file.size,replica_status:"verified"});if(rep.error)throw rep.error;}catch(e){if(rowCreated)await db.from("files").delete().eq("id",id).eq("user_id",user.id);await db.storage.from(BUCKET).remove([path]);throw e;}
 let categories=[],analysisNote="Enregistré dans Mon Univers.";if(typeOf(file)==="image"){try{announce("Analyse de "+file.name+"…","working");categories=await classify(file);const names=categories.length?await saveCategories(id,categories):[];analysisNote=names.length?"Classé automatiquement : "+names.join(", ")+".":"Photo enregistrée ; aucun thème suffisamment fiable n'a été détecté.";}catch(e){analysisNote="Photo enregistrée, mais analyse non terminée : "+e.message;}}
 const signed=await db.storage.from(BUCKET).createSignedUrl(path,3600);if(signed.error)throw signed.error;return{id,path,name:file.name,size:file.size,type:typeOf(file),lastModified:file.lastModified||Date.now(),url:signed.data.signedUrl,categories:categories.map(x=>x.name),analysisNote};}
 async function listFiles(){
  if(!user)return[];
- const q=await db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(500);
- if(q.error)throw q.error;
+ const [files,index]=await Promise.all([
+  db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(500),
+  db.from("storage_file_index").select("canonical_path,modified_at,metadata").eq("owner_id",user.id).eq("app_slug",APP).limit(500)
+ ]);
+ if(files.error)throw files.error;if(index.error)throw index.error;
+ const metadataByPath=new Map((index.data||[]).map(x=>[x.canonical_path,x]));
  const rows=[];
- for(const f of q.data||[]){const s=await db.storage.from(BUCKET).createSignedUrl(f.storage_path,3600);if(s.error)continue;rows.push({...f,url:s.data.signedUrl});}
+ for(const f of files.data||[]){const s=await db.storage.from(BUCKET).createSignedUrl(f.storage_path,3600);if(s.error)continue;const meta=metadataByPath.get(f.storage_path);rows.push({...f,modified_at:meta?.modified_at||null,capture_date:meta?.metadata?.capture_date||null,url:s.data.signedUrl});}
  return rows;
 }
 async function listCollections(){
