@@ -14,11 +14,12 @@ Cette application est une interface Photos & Messagerie de l'écosystème Mon Un
 
 ## Services centraux à réutiliser
 
-- `create-app-session` pour la session inter-applications.
-- `app-records` pour les métadonnées et données métier structurées.
-- `app-preferences` pour les préférences.
+- Authentification et transfert de session depuis Mon Univers, avec contrôle du droit `app_access`.
+- `app_records` pour les associations et marqueurs métier propres à l'application.
+- `app_preferences` pour les préférences propres à l'application.
 - `app-storage` pour les opérations de fichiers du stockage central.
-- `mail-hub` pour la messagerie centralisée.
+- `central-contacts` et `central_contacts` pour le carnet d'adresses partagé.
+- `mail-hub` uniquement pour les e-mails ; il ne fournit pas la messagerie instantanée.
 - `storage_file_index` et `storage_file_replicas` pour le catalogue central des fichiers et l'état de vérification des répliques.
 
 L'espace logique de l'application reste `mon-nuage`, sous le chemin propriétaire/application du stockage central. Aucun bucket, projet Supabase ou schéma parallèle ne doit être créé.
@@ -27,7 +28,7 @@ L'espace logique de l'application reste `mon-nuage`, sous le chemin propriétair
 
 Le client `mon-univers.js` réalise actuellement :
 - l'authentification centrale et le contrôle de `app_access` pour le slug `mon-nuage` ;
-- l'envoi des originaux dans le bucket privé commun `mon-univers-private` ;
+- l'envoi des originaux dans le bucket central `mon-univers` ;
 - une vérification de taille et d'empreinte SHA-256 après envoi ;
 - l'inscription dans le catalogue central `storage_file_index` et le suivi `storage_file_replicas` ;
 - une première analyse d'images locale dans le navigateur, avec propositions de catégories animales et générales ;
@@ -97,7 +98,7 @@ Les modules suivants ont été examinés mais ne sont pas copiés tels quels, ca
 - `auto-collections.js` : ancien classificateur plus général ; le classificateur multi-zones actuel reconnaît davantage de catégories animales et visuelles.
 - Les modules d'apparence et de raccourcis redondants ne sont pas importés : l'interface actuelle est déjà construite autour du nouveau design clair.
 
-### Travaux fonctionnels à reprendre après le relooking
+### Travaux fonctionnels restants
 1. Déployer et tester les Edge Functions centrales modifiées sur l'environnement de test, puis valider le parcours SSO complet depuis Mon Univers.
 2. Migrer les métadonnées métier des tables historiques vers `app-records` après validation des contrats et des politiques RLS.
 3. Compléter les dossiers : création, déplacement, navigation, téléchargement et classement depuis l'interface.
@@ -109,7 +110,7 @@ Les modules suivants ont été examinés mais ne sont pas copiés tels quels, ca
 9. Ajouter les parcours de migration documentés pour Google Photos, Photos iCloud, WhatsApp, Messenger et Messages/iMessage, en respectant les exports et API officiels.
 10. Exécuter les tests de bout en bout sur l'adresse Cloudflare de test et corriger tous les défauts avant de commencer le relooking.
 
-Le relooking visuel est engagé sur la branche prototype avant la fin des parcours fonctionnels, afin de stabiliser l'identité et l'ergonomie de l'application. Les travaux de raccordement et les fonctions métier listés ci-dessus seront repris ensuite. Une fonction encore absente doit rester clairement signalée comme telle ; aucune carte statique ne doit laisser croire qu'elle est opérationnelle.
+La priorité actuelle est la fiabilité fonctionnelle et le raccordement central, pas un nouveau relooking. Les fonctions absentes doivent rester clairement signalées ; aucune carte statique ne doit laisser croire qu'un service est opérationnel.
 
 ## Architecture fonctionnelle cible
 
@@ -122,7 +123,7 @@ Le relooking visuel est engagé sur la branche prototype avant la fin des parcou
 5. Déclencher l'analyse de contenu après confirmation de l'enregistrement.
 6. Recharger la bibliothèque depuis Mon Univers au démarrage : l'interface ne doit pas dépendre d'un tableau en mémoire pour retrouver les contenus.
 
-Les métadonnées propres à cette interface doivent être structurées dans `app_records` (modules distincts pour médias, collections, associations, classification et suivi d'import), avec des clés stables. Les fichiers binaires restent exclusivement dans Storage. Ne pas réutiliser les anciennes tables métier sans validation de leur schéma, de leurs politiques RLS et de leur compatibilité avec l'architecture centrale.
+Cible : structurer les métadonnées propres à l'application dans `app_records` avec des clés stables et des modules distincts. État actuel : les fichiers et leurs dates restent catalogués dans `files` et `storage_file_index` ; les collections et catégories utilisent `photo_collections` et `photo_collection_items`, isolés par marqueurs `app_records` propres au prototype ; les préférences utilisent `app_preferences`. Les fichiers binaires restent exclusivement dans Storage. Toute migration ultérieure doit préserver les politiques RLS et être testée avant suppression des anciennes tables.
 
 ### Classement intelligent des photos
 
