@@ -195,7 +195,7 @@ function renderPage(name){
   $$("[data-not-ready]").forEach(b=>b.addEventListener("click",()=>notify(b.dataset.notReady)));
   $$(".theme-choice").forEach(b=>b.addEventListener("click",()=>{applyTheme(b.dataset.theme);notify("Ambiance appliquée à cet aperçu.")}));
   $("#theme-reset")?.addEventListener("click",()=>{applyTheme("sky");notify("Ambiance bleu pastel réinitialisée.")});
-  $("#feature-search")?.addEventListener("click",()=>notify($("#feature-query")?.value.trim()?"La recherche sera exécutée après le raccordement à Mon Univers.":"Décrivez le contenu que vous recherchez."));
+
   $("#feature-query")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("#feature-search")?.click()});
  }catch(error){console.error("Erreur d’affichage de la rubrique "+name,error);root.innerHTML='<div class="notice-panel"><b>Impossible de charger cette rubrique</b><p>Une erreur d’affichage a été interceptée. La navigation reste disponible.</p></div>'}
 }
