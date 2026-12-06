@@ -36,9 +36,10 @@ function addImageFiles(files,collectionId=null){
 function renderPhotoLibrary(){
  const root=$("#library-empty");if(!root)return;
  if(!localImportFiles.length){root.innerHTML='<div class="library-empty-art"><span>▧</span><i>✧</i></div><b>Votre médiathèque apparaîtra ici</b><p>Importez quelques photos pour les voir apparaître ici et les classer dans vos albums.</p><button class="soft-action" data-go="imports">Importer des photos <span>↗</span></button>';return}
- let list=localImportFiles.filter(x=>activeLibraryFilter!=="favorites"||x.favorite);
+ let list=localImportFiles.filter(x=>activeLibraryFilter==="videos"?false:activeLibraryFilter!=="favorites"||x.favorite);
  if(activeLibrarySort==="name")list=list.slice().sort((a,b)=>a.file.name.localeCompare(b.file.name));
  if(activeLibrarySort==="old")list=list.slice().reverse();
+ if(!list.length){root.innerHTML=activeLibraryFilter==="videos"?'<b>Aucune vidéo importée dans cette session</b><p>Le test actuel accepte les photos. La prise en charge des vidéos sera ajoutée ensuite.</p>':'<b>Aucun favori pour le moment</b><p>Ajoutez une photo à vos favoris depuis sa vignette.</p>';return}
  root.innerHTML='<div class="local-gallery-grid">'+list.map(x=>'<article class="local-gallery-item"><img src="'+x.url+'" alt="'+escapeHtml(x.file.name)+'"><div><b>'+escapeHtml(x.file.name)+'</b><small>'+formatBytes(x.file.size)+'</small><select data-assign-photo="'+x.id+'" aria-label="Ajouter à une collection"><option value="">Sans album</option>'+localCollections.map(c=>'<option value="'+c.id+'" '+(x.collectionId===c.id?'selected':'')+'>'+escapeHtml(c.name)+'</option>').join("")+'</select><button class="soft-action" data-favorite-photo="'+x.id+'">'+(x.favorite?"♥ Favori":"♡ Ajouter aux favoris")+'</button></div></article>').join("")+'</div>';
 }
 function renderLocalImport(){
