@@ -27,6 +27,9 @@ async function loadImage(url,max=1024){
   return {canvas,width:img.naturalWidth,height:img.naturalHeight,blob};
  }finally{URL.revokeObjectURL(objectUrl);}
 }
+async function getAllImageFiles(){
+ const all=[];for(let offset=0;offset<10000;offset+=500){const batch=await window.monUnivers.listFiles(500,offset);all.push(...batch.filter(f=>f.type==="image"));if(batch.length<500)break;}return all;
+}
 function mountFaceAnalysis(root){
  const host=$(root,"#face-analysis");if(!host||host.dataset.mounted)return;host.dataset.mounted="true";
  const intro=node("p","L’analyse des visages est effectuée localement sur cet appareil. Les signatures biométriques restent dans ce navigateur et ne sont pas envoyées à Mon Univers. Les groupes sont des propositions : aucun nom n’est deviné. Vérifiez chaque photo et choisissez vous-même le contact.");
@@ -45,7 +48,7 @@ function mountFaceAnalysis(root){
  }
  function save(){try{localStorage.setItem(stateKey(),JSON.stringify(state));}catch(e){status.textContent="Mémoire locale insuffisante : les signatures ne peuvent pas être conservées. Libérez de l’espace ou effacez l’analyse.";throw e;}}
  async function draw(){
-  const [groups,contacts,files]=await Promise.all([window.monUnivers.listFaceGroups(),window.monUnivers.listContacts(""),window.monUnivers.listFiles()]);
+  const [groups,contacts,files]=await Promise.all([window.monUnivers.listFaceGroups(),window.monUnivers.listContacts(""),getAllImageFiles()]);
   const fileById=new Map(files.map(f=>[f.id,f]));groupsRoot.replaceChildren();
   if(!groups.length){groupsRoot.append(node("p","Aucun groupe de visages pour le moment."));return;}
   for(const group of groups){
@@ -59,7 +62,7 @@ function mountFaceAnalysis(root){
    const preview=node("div");preview.className="feature-grid";
    for(const id of (group.fileIds||[]).slice(0,12)){const f=fileById.get(id);if(!f)continue;const img=node("img");img.src=f.url;img.alt=f.name;img.loading="lazy";img.style.cssText="width:100%;height:100px;object-fit:cover;border-radius:10px";preview.append(img);}
    card.append(preview);
-   const reject=node("button","Refuser les propositions de ce groupe");reject.type="button";reject.className="soft-action";reject.addEventListener("click",async()=>{if(!window.confirm("Retirer les associations automatiques de ce groupe ? Les photos et autres associations ne seront pas supprimées."))return;reject.disabled=true;try{await window.monUnivers.removeFaceSuggestions(group.id,group.fileIds||[]);status.textContent="Propositions retirées. Les photos sont conservées.";await draw();}catch(e){status.textContent="Retrait impossible : "+safeError(e);reject.disabled=false;}});
+   const reject=node("button","Refuser les propositions de ce groupe");reject.type="button";reject.className="soft-action";reject.addEventListener("click",async()=>{if(!window.confirm("Retirer les associations automatiques de ce groupe ? Les photos et autres associations ne seront pas supprimées."))return;reject.disabled=true;try{await window.monUnivers.removeFaceSuggestions(group.id,group.automaticFileIds||[]);status.textContent="Propositions retirées. Les photos sont conservées.";await draw();}catch(e){status.textContent="Retrait impossible : "+safeError(e);reject.disabled=false;}});
    card.append(reject);groupsRoot.append(card);
   }
  }
@@ -70,7 +73,7 @@ function mountFaceAnalysis(root){
   try{
    loadState();status.textContent="Chargement du moteur de détection local…";
    if(!human){const mod=await import("https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.esm.js");const Human=mod.Human||mod.default;human=new Human({backend:"webgl",modelBasePath:"https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/models/",cacheSensitivity:0,face:{enabled:true,detector:{rotation:true,maxDetected:20},mesh:{enabled:true},description:{enabled:true},iris:{enabled:false},emotion:{enabled:false},age:{enabled:false},gender:{enabled:false}},body:{enabled:false},hand:{enabled:false},object:{enabled:false},gesture:{enabled:false}});await human.load();}
-   const [accountGroups,files]=await Promise.all([window.monUnivers.listFaceGroups(),window.monUnivers.listFiles()]);
+   const [accountGroups,files]=await Promise.all([window.monUnivers.listFaceGroups(),getAllImageFiles()]);
    const valid=new Set(accountGroups.map(g=>g.id)),localIds=new Set(state.groups.map(g=>g.id));
    const preventNew=accountGroups.some(g=>!localIds.has(g.id))&&!allow.checked;
    const pending=files.filter(f=>f.type==="image"&&!state.done.includes(f.id));
