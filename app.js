@@ -186,6 +186,7 @@ document.addEventListener("change",e=>{
  const source=decodeURIComponent(move.dataset.moveFile),destination=decodeURIComponent(move.value);move.disabled=true;
  (async()=>{try{await window.monUnivers.moveFile(source,destination);notify("Fichier déplacé et catalogue central mis à jour.");await renderDocuments()}catch(error){notify("Déplacement impossible : "+(error.message||error));move.disabled=false}})();
 });
+document.addEventListener("keydown",e=>{if(e.target?.id==="feature-query"&&e.key==="Enter"){e.preventDefault();runSmartSearch();}});
 document.addEventListener("click",e=>{
  if(e.target.closest("#feature-search")){runSmartSearch();return;}
  const searchFilter=e.target.closest("[data-search-filter]");if(searchFilter){runSmartSearch(searchFilter.dataset.searchFilter);return;}
