@@ -163,5 +163,6 @@ $("#library-sort").addEventListener("change",e=>{librarySort=e.target.value;rend
 $("#search-open").addEventListener("click",()=>{show("search");$("#feature-query")?.focus()});
 $("#search-go").addEventListener("click",()=>{show("search");const q=$("#query").value.trim();if(q)$("#feature-query").value=q;$("#feature-query")?.focus()});
 $("#query").addEventListener("keydown",e=>{if(e.key==="Enter")$("#search-go").click()});
+window.addEventListener("mon-univers-ready",hydrateCentralLibrary);
 hydrateCentralLibrary();
 })();
