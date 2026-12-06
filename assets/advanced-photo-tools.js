@@ -53,7 +53,7 @@ function mountFaceAnalysis(root){
    const local=state.groups.find(x=>x.id===group.id);
    if(local?.facePreview){const img=node("img");img.src=local.facePreview;img.alt="Aperçu de référence proposé, identité non confirmée";img.loading="lazy";img.style.cssText="width:120px;height:120px;object-fit:contain;border-radius:12px";card.append(img);}
    const select=node("select");select.setAttribute("aria-label","Contact à associer après vérification");const blank=node("option","Choisir un contact après vérification");blank.value="";select.append(blank);
-   for(const c of contacts){const option=node("option",c.display_name);option.value=c.id;option.selected=group.contact_id===c.id;select.append(option);}
+   for(const c of contacts){const option=node("option",[c.display_name,c.email,c.phone].filter(Boolean).join(" · "));option.value=c.id;option.selected=group.contact_id===c.id;select.append(option);}
    const link=node("button","Associer ce contact au groupe");link.type="button";link.className="soft-action";link.addEventListener("click",async()=>{const c=contacts.find(x=>x.id===select.value);if(!c){status.textContent="Choisissez d’abord un contact.";return;}link.disabled=true;try{await window.monUnivers.linkFaceGroupContact(group.id,c.id,c.display_name);status.textContent="Contact associé. Vérifiez les photos du groupe séparément.";}catch(e){status.textContent="Association impossible : "+safeError(e);}finally{link.disabled=false;}});
    card.append(select,link);
    const preview=node("div");preview.className="feature-grid";
