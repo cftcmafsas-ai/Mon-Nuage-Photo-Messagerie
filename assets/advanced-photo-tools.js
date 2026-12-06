@@ -145,6 +145,19 @@ function mountVisualComparison(root){
  function render(groups){
   output.replaceChildren();
   if(!groups.length){output.append(node("p","Aucun groupe similaire trouvé parmi les photos analysées."));return;}
+  const exportCsv=node("button","Exporter le rapport des ressemblances (CSV)");exportCsv.type="button";exportCsv.className="soft-action";
+  exportCsv.addEventListener("click",()=>{
+   const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+   const rows=[["Groupe","Type","Fichier","Identifiant","Largeur px","Hauteur px","Taille octets","Netteté indicative","Date de prise de vue","Appareil","Empreinte SHA-256","Empreinte perceptuelle","URL temporaire"]];
+   groups.forEach((group,index)=>{
+    const exact=group.every(file=>file.hash===group[0].hash);
+    group.forEach(file=>rows.push([index+1,exact?"Copie strictement identique":"Version visuellement proche",file.name,file.id,file.width,file.height,file.actualSize,file.sharpness,file.meta?.DateTimeOriginal||"",[file.meta?.Make,file.meta?.Model].filter(Boolean).join(" "),file.hash,(file.phash||[]).join(""),file.url]));
+   });
+   const csv="\\uFEFF"+rows.map(row=>row.map(quote).join(";")).join("\\r\\n");
+   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+   const link=node("a");link.href=url;link.download="rapport-comparaison-visuelle.csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  });
+  output.append(exportCsv);
   groups.forEach((group,index)=>{
    const exact=group.every(f=>f.hash===group[0].hash);
    const sorted=[...group].sort((a,b)=>b.width*b.height-a.width*a.height||b.sharpness-a.sharpness);
