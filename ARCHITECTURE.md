@@ -74,6 +74,18 @@ Les fonctions ci-dessous ont été reprises dans le prototype sous une forme com
 
 Les modules historiques d'authentification, de stockage, de synchronisation Google Drive/USB, de cache temporaire et de gestion de session ne doivent pas être importés tels quels : ils utilisent l'ancien modèle technique et risqueraient de recréer un stockage ou une identité parallèles. Les fonctions de messagerie électronique de l'ancien site (`central-mail.js`) ne constituent pas une messagerie instantanée et ne remplacent pas le futur service de conversations de Mon Univers.
 
+### Modules historiques volontairement écartés
+
+Les modules suivants ont été examinés mais ne sont pas copiés tels quels, car ils reposent sur l'ancien modèle technique, doublonnent des fonctions déjà intégrées ou ne répondent pas au besoin actuel :
+
+- `central-auth.js`, `central-storage.js`, `central-preferences.js`, `drive.js` et `sync-usb.js` : ancienne couche d'authentification, de stockage ou de synchronisation ; Mon Univers reste l'unique service central.
+- `files.js`, `document-local.js`, `duplicate-resolution.js` et `collections-browser.js` : dépendances à l'ancien carnet, à d'anciennes tables, RPC et composants de stockage ; seules les fonctions pertinentes sont réécrites autour des API centrales disponibles.
+- `contact-details.js` : les portraits Base64 enregistrés dans l'ancienne table photo_contacts ne sont pas repris ; les portraits du prototype pointent vers des photos déjà stockées dans Mon Univers.
+- `folder-covers.js` et `folder-symbols.js` : préférences `localStorage` écartées au profit des préférences centrales.
+- `central-mail.js` : messagerie électronique, et non messagerie instantanée ; elle ne doit pas être présentée comme une fonction de chat.
+- `auto-collections.js` : ancien classificateur plus général ; le classificateur multi-zones actuel reconnaît davantage de catégories animales et visuelles.
+- Les modules d'apparence et de raccourcis redondants ne sont pas importés : l'interface actuelle est déjà construite autour du nouveau design clair.
+
 ### Travaux fonctionnels à reprendre après le relooking
 1. Déployer et tester les Edge Functions centrales modifiées sur l'environnement de test, puis valider le parcours SSO complet depuis Mon Univers.
 2. Migrer les métadonnées métier des tables historiques vers `app-records` après validation des contrats et des politiques RLS.
