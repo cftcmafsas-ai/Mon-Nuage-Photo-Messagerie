@@ -48,6 +48,7 @@ function mountFaceAnalysis(root){
  }
  function save(){try{localStorage.setItem(stateKey(),JSON.stringify(state));}catch(e){status.textContent="Mémoire locale insuffisante : les signatures ne peuvent pas être conservées. Libérez de l’espace ou effacez l’analyse.";throw e;}}
  async function draw(){
+  const ready=await(window.monUniversReady||Promise.resolve(false));if(!ready||!window.monUnivers?.connected)throw Error("Connexion à Mon Univers requise.");
   const [groups,contacts,files]=await Promise.all([window.monUnivers.listFaceGroups(),window.monUnivers.listContacts(""),getAllImageFiles()]);
   const fileById=new Map(files.map(f=>[f.id,f]));groupsRoot.replaceChildren();
   if(!groups.length){groupsRoot.append(node("p","Aucun groupe de visages pour le moment."));return;}
@@ -71,6 +72,7 @@ function mountFaceAnalysis(root){
   busy=true;stopRequested=false;start.disabled=true;stop.disabled=false;reset.disabled=true;allow.disabled=true;
   let count=0,errors=0,deferred=0;
   try{
+   const ready=await(window.monUniversReady||Promise.resolve(false));if(!ready||!window.monUnivers?.connected)throw Error("Connexion à Mon Univers requise.");
    loadState();status.textContent="Chargement du moteur de détection local…";
    if(!human){const mod=await import("https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.esm.js");const Human=mod.Human||mod.default;human=new Human({backend:"webgl",modelBasePath:"https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/models/",cacheSensitivity:0,face:{enabled:true,detector:{rotation:true,maxDetected:20},mesh:{enabled:true},description:{enabled:true},iris:{enabled:false},emotion:{enabled:false},age:{enabled:false},gender:{enabled:false}},body:{enabled:false},hand:{enabled:false},object:{enabled:false},gesture:{enabled:false}});await human.load();}
    const [accountGroups,files]=await Promise.all([window.monUnivers.listFaceGroups(),getAllImageFiles()]);
