@@ -68,7 +68,7 @@ async function archiveContact(contactId){
  return result.data;
 }
 async function mergeContacts(keepId,mergeId){
- const result=await contactsAction({action:"merge",keep_id:keepId,merge_id:mergeId});
+ const result=await contactsAction({action:"merge",keep_contact_id:keepId,merge_contact_id:mergeId});
  return result.data;
 }
 async function storageAction(body){
