@@ -201,11 +201,12 @@ async function findDuplicateFiles(){
  return [...groups.entries()].filter(([,files])=>files.length>1).map(([sha256,files])=>({sha256,files}));
 }
 
-async function listFiles(){
+async function listFiles(limit=500,offset=0){
  if(!user)return[];
+ const safeLimit=Math.max(1,Math.min(500,Number(limit)||500)),safeOffset=Math.max(0,Number(offset)||0);
  const [files,index]=await Promise.all([
-  db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).like("storage_path",user.id+"/"+APP+"/%").order("created_at",{ascending:false}).limit(500),
-  db.from("storage_file_index").select("canonical_path,modified_at,metadata").eq("owner_id",user.id).eq("app_slug",APP).limit(500)
+  db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).like("storage_path",user.id+"/"+APP+"/%").order("created_at",{ascending:false}).range(safeOffset,safeOffset+safeLimit-1),
+  db.from("storage_file_index").select("canonical_path,modified_at,metadata").eq("owner_id",user.id).eq("app_slug",APP).limit(5000)
  ]);
  if(files.error)throw files.error;if(index.error)throw index.error;
  const metadataByPath=new Map((index.data||[]).map(x=>[x.canonical_path,x]));
