@@ -35,7 +35,7 @@ Le client `mon-univers.js` réalise actuellement :
 
 L'interface recharge maintenant les fichiers après la fin de l'authentification, persiste les collections et associations manuelles, conserve les favoris et exploite les catégories automatiques pour la recherche. Les dates EXIF `DateTimeOriginal` / `CreateDate` sont lues quand elles existent et conservées dans les métadonnées du catalogue ; en leur absence, le tri retombe sur la date de modification ou d'importation. Il ne faut donc pas présenter la date d'importation comme une date de prise de vue.
 
-**Limites restantes :** les métadonnées métier utilisent encore les tables historiques `files`, `photo_collections` et `photo_collection_items`, et non le contrat générique `app-records`. Les dossiers, les partages, les conversations internes, la messagerie, les contacts/personnes, les groupes d'animaux récurrents et les imports depuis les fournisseurs ne sont pas encore des parcours complets. La classification CLIP reste une aide de classement à confirmer, pas une reconnaissance garantie ni une identification individuelle.
+**Limites restantes :** les métadonnées métier utilisent encore les tables historiques `files`, `photo_collections` et `photo_collection_items`, et non le contrat générique `app-records`. Les dossiers restent partiels, les partages et les conversations internes ne sont pas encore raccordés, et les imports fournisseurs ne sont pas encore des parcours guidés complets. Le carnet de contacts, les associations manuelles photo-contact, les groupes de visages facultatifs et la comparaison visuelle avancée sont présents dans le prototype. La classification CLIP reste une aide de classement à confirmer, pas une reconnaissance garantie ni une identification individuelle.
 
 ### Raccordement du prototype
 
@@ -56,6 +56,20 @@ Le service central `app-storage` et le client utilisent désormais le bucket pri
 - Première classification multi-étiquette et recherche sur les catégories déjà enregistrées.
 - Affichage des documents réellement importés et des dossiers issus d'un import de répertoire.
 
+### Fonctionnalités récupérées et adaptées depuis l'ancien Mon Nuage
+
+Les fonctions ci-dessous ont été reprises dans le prototype sous une forme compatible avec Mon Univers. Les fichiers historiques n'ont pas été copiés aveuglément lorsque leur code dépendait de l'ancienne authentification ou de l'ancien stockage.
+
+- **Classement automatique** : logique de catégories animales et générales reprise dans `mon-univers.js`, avec analyse multi-zones et enregistrement des catégories dans les collections centrales.
+- **Personnes et visages** : analyse facultative locale, consentement explicite, groupes de visages proposés, aperçu et association manuelle à un contact ; les signatures biométriques ne quittent pas la mémoire vive de la session.
+- **Photos et contacts** : associations photo-contact persistées dans Mon Univers, ajout/retrait manuel, contacts vCard, détection et fusion contrôlée des doublons.
+- **Recherche de contacts** : module `assets/contact-search.js` repris et activé pour les sélecteurs de contacts et de groupes de visages, avec recherche clavier et suggestions accessibles.
+- **Comparaison visuelle** : empreinte SHA-256, empreinte perceptuelle, dimensions, netteté indicative et métadonnées EXIF ; les ressemblances restent des propositions, aucune suppression automatique ; export du rapport CSV ajouté.
+- **Collections et documents** : collections, favoris, navigation, création de dossiers, déplacement, renommage et téléchargement raccordés aux fonctions centrales disponibles.
+- **Apparence des dossiers** : choix de symboles de dossiers récupéré, avec préférence enregistrée dans Mon Univers plutôt que dans `localStorage`.
+
+Les modules historiques d'authentification, de stockage, de synchronisation Google Drive/USB, de cache temporaire et de gestion de session ne doivent pas être importés tels quels : ils utilisent l'ancien modèle technique et risqueraient de recréer un stockage ou une identité parallèles. Les fonctions de messagerie électronique de l'ancien site (`central-mail.js`) ne constituent pas une messagerie instantanée et ne remplacent pas le futur service de conversations de Mon Univers.
+
 ### Travaux fonctionnels à reprendre après le relooking
 1. Déployer et tester les Edge Functions centrales modifiées sur l'environnement de test, puis valider le parcours SSO complet depuis Mon Univers.
 2. Migrer les métadonnées métier des tables historiques vers `app-records` après validation des contrats et des politiques RLS.
@@ -63,7 +77,7 @@ Le service central `app-storage` et le client utilisent désormais le bucket pri
 4. Construire la messagerie interne réelle : conversations, contacts, pièces jointes, notifications, appels et règles de consentement pour tout enregistrement.
 5. Construire les partages et permissions réels, et relier les documents et médias aux conversations.
 6. Compléter les groupes d'animaux récurrents avec validation, renommage, fusion et séparation ; distinguer ces groupes des simples catégories d'espèces.
-7. Concevoir la fonction Personnes uniquement après validation des protections de confidentialité, du consentement et des règles de traitement. Le carnet de contacts central est connecté, mais aucun visage n’est reconnu ni relié automatiquement à un contact.
+7. Valider sur appareils réels la fonction Personnes facultative : analyse locale des visages après consentement, groupes proposés sans nom automatique, association à un contact uniquement après confirmation. Les signatures biométriques restent en mémoire vive pendant la session et ne sont ni stockées durablement ni envoyées à Mon Univers.
 8. Construire une recherche unifiée fiable sur fichiers, dates, catégories confirmées, contacts et conversations.
 9. Ajouter les parcours de migration documentés pour Google Photos, Photos iCloud, WhatsApp, Messenger et Messages/iMessage, en respectant les exports et API officiels.
 10. Exécuter les tests de bout en bout sur l'adresse Cloudflare de test et corriger tous les défauts avant de commencer le relooking.
@@ -96,7 +110,7 @@ Les métadonnées propres à cette interface doivent être structurées dans `ap
 
 ### Personnes et confidentialité
 
-Le regroupement de visages est une fonction distincte et facultative, soumise à une information claire et à une activation volontaire. Aucune identité ni aucun contact ne sont devinés. Toute association à un contact exige une confirmation explicite. Ne pas stocker de signatures biométriques dans `localStorage` ou IndexedDB ; définir une politique de traitement, d'accès et d'effacement avant d'activer cette fonction. Une alternative sans reconnaissance faciale doit rester disponible.
+Le regroupement de visages est une fonction distincte et facultative, soumise à une information claire et à une activation volontaire. Aucune identité ni aucun contact ne sont devinés. Toute association à un contact exige une confirmation explicite. Ne pas stocker de signatures biométriques dans `localStorage`, `sessionStorage` ou IndexedDB. Le prototype garde les signatures uniquement en mémoire vive pendant la session ; elles disparaissent à la fermeture ou au rechargement. Les groupes et associations confirmées, sans signature biométrique, sont enregistrés dans Mon Univers. Une alternative sans reconnaissance faciale doit rester disponible.
 
 ### Collections, documents et recherche
 
