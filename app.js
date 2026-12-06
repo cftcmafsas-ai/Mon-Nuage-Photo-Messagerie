@@ -18,6 +18,7 @@ settings:{kicker:"VOTRE INTERFACE",title:"Apparence & réglages",subtitle:"Ajust
 const themes={sky:["#eaf4fb","#f6faff","#edf5fb","#7eafd5"],lagoon:["#e3f5f7","#f7fcfd","#eaf7f8","#72b8c5"],lilac:["#eeeafa","#fbfaff","#f3effb","#a99bd1"],pearl:["#f0f3f5","#fcfdfe","#f4f6f8","#9aafc1"],rose:["#faeeee","#fffafa","#f9f0f2","#d49eae"],mint:["#eaf4ef","#fbfdfb","#eff6f1","#88b8a0"]};
 function applyTheme(name){const v=themes[name]||themes.sky;document.documentElement.style.setProperty("--page-glow",v[0]);document.documentElement.style.setProperty("--page-base",v[1]);document.documentElement.style.setProperty("--page-mid",v[2]);document.documentElement.style.setProperty("--accent",v[3]);$$(".theme-choice").forEach(b=>b.classList.toggle("selected",b.dataset.theme===name))}
 let importedPhotos=[];
+let importProgress=null,importBusy=false;
 let collections=[];
 let photoContactLinks=[];
 
@@ -108,6 +109,7 @@ function renderImportPreview(){
  const grid=$("#import-preview-grid"),summary=$("#import-summary");if(!grid||!summary)return;
  const total=importedPhotos.reduce((n,p)=>n+p.file.size,0),counts={photo:0,video:0,music:0,file:0};importedPhotos.forEach(p=>counts[p.kind]++);
  summary.textContent=importedPhotos.length?importedPhotos.length+" élément(s) · "+counts.photo+" photo(s) · "+counts.video+" vidéo(s) · "+counts.music+" musique(s) · "+counts.file+" fichier(s) · "+photoSize(total):"Aucun contenu importé";
+ if(importProgress){const progress=document.createElement("progress");progress.className="import-progress";progress.max=importProgress.total;progress.value=importProgress.done;progress.setAttribute("aria-label","Progression de l’import");const status=document.createElement("small");status.className="import-progress-status";status.textContent="Import "+importProgress.done+" / "+importProgress.total+" · "+importProgress.added+" ajouté(s) · "+importProgress.skipped+" doublon(s) ignoré(s) · "+importProgress.failed+" échec(s)"+(importProgress.current?" · "+importProgress.current:"");summary.append(progress,status);}
  grid.innerHTML=importedPhotos.map(p=>'<article class="import-thumb">'+mediaVisual(p)+'<div><b title="'+escapePhotoName(p.file.name)+'">'+escapePhotoName(p.file.name)+'</b><small>'+p.kindLabel+' · '+photoSize(p.file.size)+(p.file.webkitRelativePath?' · '+escapePhotoName(p.file.webkitRelativePath.split('/').slice(0,-1).join('/')):'')+'</small></div><button type="button" data-remove-import="'+p.id+'" aria-label="Masquer de cet aperçu">×</button></article>').join("");
 }
 function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^\p{L}\p{N}\s._-]/gu," ").replace(/\s+/g," ").trim();}
@@ -164,17 +166,31 @@ function renderImportedLibrary(){
  root.innerHTML='<div class="local-gallery-grid '+(libraryView==="list"?"is-list":"")+'">'+list.map(p=>'<article class="local-gallery-item">'+mediaVisual(p)+'<div><b>'+escapePhotoName(p.file.name)+'</b><small>'+p.kindLabel+' · '+photoSize(p.file.size)+' · '+(p.kind==="photo"?"Espace Photos · analyse visuelle à connecter à Mon Univers":p.kind==="video"?"Espace Vidéos":p.kind==="music"?"Espace Musiques":"Espace Documents") +'</small><button class="soft-action" type="button" data-favorite-import="'+p.id+'">'+(p.favorite?"♥ Favori":"♡ Ajouter aux favoris")+'</button>'+(collections.length?'<select aria-label="Ajouter à une collection" data-collection-assign="'+p.id+'"><option value="">＋ Ajouter à une collection</option>'+collections.map(c=>'<option value="'+c.id+'" '+((p.collectionIds||[]).includes(c.id)?"selected":"")+'>'+escapePhotoName(c.name)+'</option>').join("")+'</select>':'')+'</div></article>').join("")+'</div>';
 }
 async function addSelectedFiles(fileList){
- const files=Array.from(fileList||[]);let added=0,skipped=0,failed=0;
- const connected=await (window.monUniversReady||Promise.resolve(false));
- if(!connected||!window.monUnivers?.connected){notify("Ouvre Mon Nuage depuis Mon Univers pour importer dans ton espace sécurisé. Aucun fichier ne sera conservé uniquement dans cette interface.");return}
- for(const file of files){
-  try{const saved=await window.monUnivers.importFile(file);if(saved.duplicate){skipped++;await hydrateCentralLibrary();continue}const kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
-   importedPhotos.push({id:nextPhotoId++,centralId:saved.id,storagePath:saved.path,folder:(file.webkitRelativePath||"").split("/").slice(0,-1).join("/"),file:{name:file.name,size:file.size,lastModified:saved.captureDate?new Date(saved.captureDate).getTime():(file.lastModified||Date.now()),webkitRelativePath:file.webkitRelativePath||""},captureDate:saved.captureDate||null,url:saved.url,favorite:false,kind,kindLabel:labels[kind],autoCategories:saved.categories,analysisNote:saved.analysisNote});
-   added++;renderImportPreview();renderImportedLibrary();notify(saved.analysisNote);
-  }catch(error){failed++;notify("Import de "+file.name+" impossible : "+(error.message||error))}
- }
+ const files=Array.from(fileList||[]);if(!files.length)return;
+ if(importBusy){notify("Un import est déjà en cours. Attendez sa fin avant d’en lancer un autre.");return;}
+ const connected=await(window.monUniversReady||Promise.resolve(false));
+ if(!connected||!window.monUnivers?.connected){notify("Ouvre Mon Nuage depuis Mon Univers pour importer dans ton espace sécurisé. Aucun fichier ne sera conservé uniquement dans cette interface.");return;}
+ importBusy=true;let added=0,skipped=0,failed=0;
+ const pickers=[$("#photo-file-input"),$("#folder-file-input")].filter(Boolean);pickers.forEach(input=>input.disabled=true);
+ importProgress={total:files.length,done:0,added:0,skipped:0,failed:0,current:""};renderImportPreview();
+ try{
+  for(const file of files){
+   importProgress.current=file.name;renderImportPreview();
+   try{
+    const saved=await window.monUnivers.importFile(file);
+    if(saved.duplicate){skipped++;}
+    else{
+     const kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
+     importedPhotos.push({id:nextPhotoId++,centralId:saved.id,storagePath:saved.path,folder:(file.webkitRelativePath||"").split("/").slice(0,-1).join("/"),file:{name:file.name,size:file.size,lastModified:saved.captureDate?new Date(saved.captureDate).getTime():(file.lastModified||Date.now()),webkitRelativePath:file.webkitRelativePath||""},captureDate:saved.captureDate||null,url:saved.url,favorite:false,kind,kindLabel:labels[kind],autoCategories:saved.categories,analysisNote:saved.analysisNote});
+     added++;
+    }
+   }catch(error){failed++;console.warn("Import impossible pour "+file.name,error);}
+   importProgress.done++;importProgress.added=added;importProgress.skipped=skipped;importProgress.failed=failed;renderImportPreview();renderImportedLibrary();
+  }
+ }finally{importProgress=null;importBusy=false;pickers.forEach(input=>input.disabled=false);}
+ await hydrateCentralLibrary();
  renderImportPreview();renderImportedLibrary();
- if(added||failed)notify(added+" fichier(s) confirmé(s) dans Mon Univers · "+failed+" échec(s) · "+skipped+" doublon(s) ignoré(s).");
+ notify(added+" fichier(s) confirmé(s) dans Mon Univers · "+failed+" échec(s) · "+skipped+" doublon(s) ignoré(s).");
 }
 document.addEventListener("change",e=>{
  if(e.target.id==="photo-file-input"||e.target.id==="folder-file-input"){addSelectedFiles(e.target.files);e.target.value="";return}
