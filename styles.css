@@ -1181,3 +1181,57 @@ body{
  #generic-content .people-workspace .feature-card,
  #generic-content .people-workspace .feature-toolbar::after{animation:none!important;transition:none!important}
 }
+
+
+/* Identité couleur des espaces : Collections orange électrique */
+#generic-content .collections-workspace .feature-toolbar,
+#generic-content .collections-workspace .collection-create,
+#generic-content .collections-workspace .collection-detail,
+#generic-content .collections-workspace .collection-empty{
+ border-color:#ff8a24;
+ background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(255,235,215,.66) 55%,rgba(255,246,231,.72));
+ box-shadow:0 0 0 1px rgba(255,138,36,.3),0 0 14px rgba(255,138,36,.4),0 0 30px rgba(255,170,75,.22),0 14px 34px rgba(180,105,45,.11),inset 0 1px 0 rgba(255,255,255,.98);
+}
+#generic-content .collections-workspace .feature-toolbar::before,
+#generic-content .collections-workspace .collection-detail::before,
+#generic-content .collections-workspace .collection-empty::before,
+#generic-content .collections-workspace .collection-card::after{
+ background:linear-gradient(112deg,transparent 12%,rgba(255,255,255,.92) 42%,rgba(255,190,120,.42) 50%,transparent 68%);
+}
+#generic-content .collections-workspace .collection-card{
+ border-color:rgba(255,138,36,.76);
+ background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,235,215,.7) 58%,rgba(255,246,231,.78));
+ box-shadow:0 0 0 1px rgba(255,138,36,.24),0 0 12px rgba(255,138,36,.32),0 0 25px rgba(255,170,75,.17),0 12px 27px rgba(150,100,55,.12),inset 0 1px #fff;
+}
+#generic-content .collections-workspace .collection-card:hover{border-color:#ff6a00;box-shadow:0 0 0 1px rgba(255,106,0,.5),0 0 18px rgba(255,138,36,.62),0 0 36px rgba(255,170,75,.36),0 17px 35px rgba(180,105,45,.16),inset 0 1px #fff}
+#generic-content .collections-workspace .collection-card-art{filter:drop-shadow(0 0 10px rgba(255,138,36,.48))}
+#generic-content .collections-workspace .collection-add-panel{border-color:rgba(255,138,36,.62);background:linear-gradient(130deg,rgba(255,255,255,.78),rgba(255,235,215,.54));box-shadow:0 0 15px rgba(255,138,36,.16),inset 0 1px #fff}
+#generic-content .collections-workspace .collection-add-list label,
+#generic-content .collections-workspace .local-gallery-item{border-color:rgba(255,138,36,.28)}
+#generic-content .collections-workspace .collection-add-list label:hover,
+#generic-content .collections-workspace .local-gallery-item:hover{border-color:rgba(255,138,36,.75);box-shadow:0 9px 20px rgba(220,125,45,.18),0 0 13px rgba(255,138,36,.2)}
+@keyframes collectionsElectricEdge{0%,100%{border-color:rgba(255,138,36,.7);box-shadow:0 0 0 1px rgba(255,138,36,.28),0 0 12px rgba(255,138,36,.34),0 0 24px rgba(255,170,75,.18),inset 0 1px #fff}50%{border-color:#ffc078;box-shadow:0 0 0 2px rgba(255,166,77,.5),0 0 19px rgba(255,138,36,.58),0 0 35px rgba(255,170,75,.32),inset 0 1px #fff}}
+
+/* Identité couleur des espaces : Personnes & animaux vert électrique */
+#generic-content .people-workspace>.feature-toolbar,
+#generic-content .people-workspace>.contact-create-form,
+#generic-content .people-workspace>#contact-search{
+ border-color:#20c978;
+ background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(220,255,237,.66) 55%,rgba(233,255,244,.72));
+ box-shadow:0 0 0 1px rgba(32,201,120,.28),0 0 14px rgba(32,201,120,.38),0 0 29px rgba(70,230,150,.2),0 13px 30px rgba(55,145,95,.11),inset 0 1px #fff;
+}
+#generic-content .people-workspace>.feature-toolbar::after{background:linear-gradient(112deg,transparent 12%,rgba(255,255,255,.9) 43%,rgba(120,255,185,.4) 51%,transparent 69%)}
+#generic-content .people-workspace .feature-grid>.feature-card,
+#generic-content .people-workspace #central-contact-list>.feature-card,
+#generic-content .people-workspace #classification-list>.feature-card{
+ border-color:rgba(32,201,120,.76);
+ background:linear-gradient(135deg,rgba(255,255,255,.89),rgba(220,255,237,.7) 58%,rgba(233,255,244,.78));
+ box-shadow:0 0 0 1px rgba(32,201,120,.22),0 0 13px rgba(32,201,120,.32),0 0 25px rgba(70,230,150,.17),0 12px 27px rgba(55,145,95,.12),inset 0 1px #fff;
+}
+#generic-content .people-workspace .feature-grid>.feature-card:hover{border-color:#00e879;box-shadow:0 0 0 1px rgba(0,232,121,.48),0 0 18px rgba(32,201,120,.6),0 0 35px rgba(70,230,150,.34),0 17px 35px rgba(55,145,95,.16),inset 0 1px #fff}
+#generic-content .people-workspace .contact-create-form input,
+#generic-content .people-workspace>#contact-search{border-color:rgba(32,201,120,.3)}
+#generic-content .people-workspace .soft-action{border-color:rgba(32,201,120,.45);box-shadow:0 0 12px rgba(32,201,120,.16),0 5px 13px rgba(55,145,95,.08)}
+#generic-content .people-workspace .soft-action:hover{border-color:#42e994;box-shadow:0 0 16px rgba(32,201,120,.34),0 8px 18px rgba(55,145,95,.12)}
+#generic-content .people-workspace .feature-footnote{border-left-color:#20c978;background:linear-gradient(90deg,rgba(220,255,237,.72),rgba(255,255,255,.4));box-shadow:0 5px 18px rgba(32,201,120,.1)}
+@keyframes peopleElectricEdge{0%,100%{border-color:rgba(32,201,120,.7);box-shadow:0 0 0 1px rgba(32,201,120,.25),0 0 12px rgba(32,201,120,.32),0 0 23px rgba(70,230,150,.17),inset 0 1px #fff}50%{border-color:#8af5bb;box-shadow:0 0 0 2px rgba(74,222,128,.48),0 0 19px rgba(32,201,120,.56),0 0 34px rgba(70,230,150,.3),inset 0 1px #fff}}
