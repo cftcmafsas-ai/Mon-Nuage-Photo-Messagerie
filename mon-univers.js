@@ -128,7 +128,7 @@ async function listCollections(){
 }
 async function listClassifications(){
  if(!user)return[];
- const q=await db.from("photo_collections").select("id,name,kind").in("kind",["animals","people","landscapes","custom"]).order("name");
+ const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).in("kind",["animals","people","landscapes","custom"]).order("name");
  if(q.error)throw q.error;
  const ids=(q.data||[]).map(x=>x.id);
  if(!ids.length)return[];
