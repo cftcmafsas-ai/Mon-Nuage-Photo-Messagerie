@@ -21,6 +21,15 @@ function renderPage(name){const p=pages[name];$("#generic-title").textContent=p.
 function show(name){if(!names[name])return;$$(".view").forEach(v=>v.classList.remove("active"));$$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$$(".mobile-dock button").forEach(b=>b.classList.toggle("dock-active",b.dataset.view===name));if(name==="photos"||name==="messages")$("#"+name).classList.add("active");else{renderPage(name);$("#generic").classList.add("active")}$("#crumb").textContent=names[name];window.scrollTo({top:0,behavior:"smooth"})}
 $$("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));$$("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
 $$("[data-connect]").forEach(b=>b.addEventListener("click",()=>notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")));
+
+const profileToggle=$("#profile-toggle"),profileMenu=$("#profile-menu"),menuScrim=$("#menu-scrim");
+function closeProfile(){profileMenu.hidden=true;menuScrim.hidden=true;profileToggle.setAttribute("aria-expanded","false")}
+profileToggle.addEventListener("click",()=>{const opening=profileMenu.hidden;profileMenu.hidden=!opening;menuScrim.hidden=!opening;profileToggle.setAttribute("aria-expanded",String(opening))});
+menuScrim.addEventListener("click",closeProfile);
+$("[data-profile-go]").forEach(b=>b.addEventListener("click",()=>{closeProfile();show(b.dataset.profileGo)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeProfile()});
+document.addEventListener("click",e=>{if(!profileMenu.hidden&&!profileMenu.contains(e.target)&&!profileToggle.contains(e.target))closeProfile()});
+
 $("#search-open").addEventListener("click",()=>{show("search");$("#feature-query")?.focus()});
 $("#search-go").addEventListener("click",()=>{show("search");const q=$("#query").value.trim();if(q)$("#feature-query").value=q;$("#feature-query")?.focus()});
 $("#query").addEventListener("keydown",e=>{if(e.key==="Enter")$("#search-go").click()});
