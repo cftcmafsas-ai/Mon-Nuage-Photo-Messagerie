@@ -228,9 +228,11 @@ async function listFiles(limit=500,offset=0){
  ]);
  if(files.error)throw files.error;if(index.error)throw index.error;
  const metadataByPath=new Map((index.data||[]).map(x=>[x.canonical_path,x]));
- const rows=[];
- for(const f of files.data||[]){const s=await db.storage.from(BUCKET).createSignedUrl(f.storage_path,3600);if(s.error)continue;const meta=metadataByPath.get(f.storage_path);rows.push({...f,modified_at:meta?.modified_at||null,capture_date:meta?.metadata?.capture_date||null,url:s.data.signedUrl});}
- return rows;
+ const sourceRows=files.data||[];if(!sourceRows.length)return[];
+ const signed=await db.storage.from(BUCKET).createSignedUrls(sourceRows.map(file=>file.storage_path),3600);
+ if(signed.error)throw signed.error;
+ const signedByPath=new Map((signed.data||[]).filter(item=>item.signedUrl).map(item=>[item.path,item.signedUrl]));
+ return sourceRows.map(file=>{const meta=metadataByPath.get(file.storage_path),url=signedByPath.get(file.storage_path);return url?{...file,modified_at:meta?.modified_at||null,capture_date:meta?.metadata?.capture_date||null,url}:null;}).filter(Boolean);
 }
 async function listCollections(){
  if(!user)return[];
