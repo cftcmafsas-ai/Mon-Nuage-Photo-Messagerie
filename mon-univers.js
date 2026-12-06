@@ -258,7 +258,7 @@ async function listFaceGroups(){
  if(q.error)throw q.error;const validIds=(q.data||[]).map(x=>x.id);if(!validIds.length)return[];
  const [links,associations]=await Promise.all([
   db.from("photo_collection_items").select("collection_id,file_id,source").eq("user_id",user.id).in("collection_id",validIds),
-  db.from("app_records").select("record_key,payload").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key","face-group-contact").in("record_key",ids)
+  db.from("app_records").select("record_key,payload").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key","face-group-contact").in("record_key",validIds)
  ]);
  if(links.error)throw links.error;if(associations.error)throw associations.error;
  const contactByGroup=new Map((associations.data||[]).map(x=>[x.record_key,x.payload?.contact_id]));
