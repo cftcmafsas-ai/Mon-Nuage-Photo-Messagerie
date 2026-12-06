@@ -44,6 +44,33 @@ async function readCaptureDate(file){
 async function importFile(file){if(!user)throw Error("Mon Univers n'est pas connecté : aucun fichier n'a été enregistré.");if(!file?.size)throw Error("Fichier vide.");const digest=await hash(file);const prior=await db.from("storage_file_index").select("canonical_path").eq("owner_id",user.id).eq("app_slug",APP).filter("metadata->>sha256","eq",digest).limit(1).maybeSingle();if(prior.error)throw prior.error;if(prior.data?.canonical_path){const existing=await db.from("files").select("id,name,type,size,storage_path,is_favorite,created_at").eq("user_id",user.id).eq("storage_path",prior.data.canonical_path).maybeSingle();if(existing.error)throw existing.error;if(existing.data){const signedExisting=await db.storage.from(BUCKET).createSignedUrl(existing.data.storage_path,3600);if(signedExisting.error)throw signedExisting.error;return{id:existing.data.id,path:existing.data.storage_path,name:existing.data.name,size:existing.data.size,type:typeOf(file),url:signedExisting.data.signedUrl,duplicate:true,analysisNote:"Ce fichier existe déjà dans votre bibliothèque : aucun nouvel original n’a été créé."};}}const relativeFolder=(file.webkitRelativePath||"").split("/").slice(0,-1).filter(Boolean).map(safeName).join("/");const id=crypto.randomUUID(),path=user.id+"/"+APP+(relativeFolder?"/"+relativeFolder:"")+"/"+id+"-"+safeName(file.name),captureDate=await readCaptureDate(file);let rowCreated=false,indexId=null;const up=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type||"application/octet-stream",upsert:false});if(up.error)throw up.error;try{const check=await db.storage.from(BUCKET).download(path);if(check.error||!check.data||check.data.size!==file.size||await hash(check.data)!==digest)throw check.error||Error("Vérification du fichier central échouée.");const row=await db.from("files").insert({id,user_id:user.id,name:file.name,type:typeOf(file),size:file.size,mime_type:file.type||null,storage_path:path,folder:relativeFolder,tags:[],is_favorite:false});if(row.error)throw row.error;rowCreated=true;const cat=await db.from("storage_file_index").insert({owner_id:user.id,app_slug:APP,canonical_path:path,file_name:file.name,mime_type:file.type||null,size_bytes:file.size,modified_at:file.lastModified?new Date(file.lastModified).toISOString():null,metadata:{source:APP,mon_nuage_file_id:id,capture_date:captureDate,sha256:digest}}).select("id").single();if(cat.error)throw cat.error;indexId=cat.data.id;const rep=await db.from("storage_file_replicas").insert({owner_id:user.id,file_id:cat.data.id,target:"cloud",bucket_id:BUCKET,object_path:path,size_bytes:file.size,replica_status:"verified"});if(rep.error)throw rep.error;}catch(e){if(indexId)await db.from("storage_file_index").delete().eq("id",indexId).eq("owner_id",user.id);if(rowCreated)await db.from("files").delete().eq("id",id).eq("user_id",user.id);await db.storage.from(BUCKET).remove([path]);throw e;}
 let categories=[],analysisNote="Enregistré dans Mon Univers.";if(typeOf(file)==="image"){try{announce("Analyse de "+file.name+"…","working");categories=await classify(file);const names=categories.length?await saveCategories(id,categories):[];analysisNote=names.length?"Classé automatiquement : "+names.join(", ")+".":"Photo enregistrée ; aucun thème suffisamment fiable n'a été détecté.";}catch(e){analysisNote="Photo enregistrée, mais analyse non terminée : "+e.message;}}
 const signed=await db.storage.from(BUCKET).createSignedUrl(path,3600);if(signed.error)throw signed.error;return{id,path,name:file.name,size:file.size,type:typeOf(file),lastModified:file.lastModified||Date.now(),url:signed.data.signedUrl,captureDate,categories:categories.map(x=>x.name),analysisNote};}
+async function contactsAction(body){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const result=await db.functions.invoke("central-contacts",{body});
+ if(result.error)throw result.error;
+ if(!result.data?.ok)throw Error(result.data?.error||"Carnet de contacts indisponible.");
+ return result.data;
+}
+async function listContacts(search=""){
+ const result=await contactsAction({action:"list",search,limit:100,offset:0});
+ return result.data||[];
+}
+async function createContact(contact){
+ const result=await contactsAction({action:"create",...contact});
+ return result.data;
+}
+async function updateContact(contactId,patch){
+ const result=await contactsAction({action:"update",contact_id:contactId,...patch});
+ return result.data;
+}
+async function archiveContact(contactId){
+ const result=await contactsAction({action:"archive",contact_id:contactId});
+ return result.data;
+}
+async function mergeContacts(keepId,mergeId){
+ const result=await contactsAction({action:"merge",keep_id:keepId,merge_id:mergeId});
+ return result.data;
+}
 async function storageAction(body){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  const result=await db.functions.invoke("app-storage",{body:{...body,app_slug:APP}});
@@ -119,4 +146,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
