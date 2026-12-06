@@ -82,6 +82,12 @@ Le nouveau carnet passe exclusivement par le service `central-contacts` et la ta
 
 La table centrale `photo_collections` ne possède pas de colonne `app_slug` et contient déjà des collections de l'ancien Mon Nuage. Le prototype ne doit donc pas lire toutes ses lignes. Chaque collection créée, catégorie automatique et groupe de visages reçoit désormais un marqueur dans `app_records`, limité à `app_slug=mon-nuage` et à son module. Les listes du prototype ne retournent que les identifiants marqués par lui. Les anciennes catégories et les anciens groupes ne sont pas repris. Les albums utilisateur utilisent le type de base `custom` (type autorisé par le schéma), avec un marqueur de rôle album, au lieu de la valeur `album` non autorisée par la contrainte SQL.
 
+### Messagerie instantanée : constat et architecture nécessaire
+
+L'audit du schéma central ne révèle pas de tables de conversations entre utilisateurs. `mail_messages` appartient à la messagerie électronique ; `ai_conversations` et `ai_messages` appartiennent à l'assistant IA. Aucun de ces ensembles ne doit être détourné pour fabriquer un faux chat.
+
+Le service de conversations doit donc être conçu comme une nouvelle fonction centrale Mon Univers, avec au minimum : conversations et participants, messages, pièces jointes autorisées via le stockage central, états envoyé/reçu/lu, notifications, signalisation d'appels et consentements individuels avant tout enregistrement. Les autorisations doivent être vérifiées côté serveur pour chaque membre et chaque pièce jointe. Les enregistrements éventuels doivent rester impossibles tant que tous les participants n'ont pas été clairement informés et n'ont pas consenti. Aucun stockage local parallèle ni faux échange de démonstration ne doit être présenté comme une messagerie opérationnelle.
+
 ### Déploiement et accès central
 
 Le déploiement Cloudflare Pages du prototype est validé. Le domaine officiel `mon-nuage.rodolphetorrestirado.com` figure dans la liste CORS de Mon Univers. Le domaine d'aperçu `*.pages.dev`, lui, n'y figure pas actuellement : le chargement statique peut réussir alors que les appels aux fonctions Edge `app-storage` et `central-contacts` sont refusés depuis cet aperçu. Le test fonctionnel complet doit donc utiliser le domaine officiel autorisé, ou faire ajouter l'origine d'aperçu exacte dans Mon Univers puis redéployer les fonctions concernées. Aucun élargissement CORS global ni origine générique `pages.dev` n'est ajouté.
