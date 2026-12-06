@@ -769,3 +769,118 @@ body{
  .section-heading:not(.library-head) h2,
  .compact-heading h2{animation:none!important;transform:none!important}
 }
+
+
+/* Messagerie : ambiance douce, lumineuse et animée */
+#messages .page-heading{
+ animation:messageHeadingIn .85s cubic-bezier(.2,.7,.25,1) both;
+}
+#messages .message-layout{
+ perspective:900px;
+}
+#messages .conversation-list,
+#messages .conversation-preview{
+ position:relative;
+ overflow:hidden;
+ animation:messagePanelIn .9s cubic-bezier(.2,.7,.25,1) both;
+}
+#messages .conversation-preview{animation-delay:.16s}
+#messages .conversation-list::before,
+#messages .conversation-preview::before{
+ content:"";
+ position:absolute;
+ inset:-1px;
+ border-radius:inherit;
+ pointer-events:none;
+ background:linear-gradient(112deg,transparent 20%,rgba(255,255,255,.62) 43%,transparent 62%);
+ transform:translateX(-115%);
+ animation:messageGlassSweep 7.5s ease-in-out 1s infinite;
+}
+#messages .empty-chat>span,
+#messages .conversation-preview>span{
+ position:relative;
+ animation:messageIconFloat 4.8s ease-in-out infinite;
+}
+#messages .empty-chat>span::after,
+#messages .conversation-preview>span::after{
+ content:"";
+ position:absolute;
+ inset:-7px;
+ border:1px solid rgba(133,190,226,.32);
+ border-radius:23px;
+ animation:messageIconHalo 3.8s ease-out infinite;
+}
+#messages .empty-chat h3,
+#messages .conversation-preview h3{
+ animation:messageTextIn .8s ease both;
+ animation-delay:.25s;
+}
+#messages .empty-chat p,
+#messages .conversation-preview p{
+ animation:messageTextIn .9s ease both;
+ animation-delay:.38s;
+}
+#messages .message-capabilities span{
+ animation:messageChipIn .7s cubic-bezier(.2,.7,.25,1) both;
+ transition:transform .25s ease,box-shadow .25s ease,background .25s ease;
+}
+#messages .message-capabilities span:nth-child(1){animation-delay:.12s}
+#messages .message-capabilities span:nth-child(2){animation-delay:.2s}
+#messages .message-capabilities span:nth-child(3){animation-delay:.28s}
+#messages .message-capabilities span:nth-child(4){animation-delay:.36s}
+#messages .message-capabilities span:nth-child(5){animation-delay:.44s}
+#messages .message-capabilities span:nth-child(6){animation-delay:.52s}
+#messages .message-capabilities span:hover{
+ transform:translateY(-3px);
+ background:#fff;
+ box-shadow:0 8px 18px rgba(105,157,193,.16);
+}
+#messages .message-security{
+ animation:messagePanelIn .9s ease both;
+ animation-delay:.3s;
+}
+@keyframes messageHeadingIn{
+ from{opacity:0;transform:translateY(16px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes messagePanelIn{
+ from{opacity:0;transform:translateY(22px) scale(.985)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes messageGlassSweep{
+ 0%,18%{transform:translateX(-115%)}
+ 58%,100%{transform:translateX(115%)}
+}
+@keyframes messageIconFloat{
+ 0%,100%{transform:translateY(0) rotate(0deg)}
+ 50%{transform:translateY(-6px) rotate(3deg)}
+}
+@keyframes messageIconHalo{
+ 0%{opacity:.55;transform:scale(.88)}
+ 75%,100%{opacity:0;transform:scale(1.3)}
+}
+@keyframes messageTextIn{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes messageChipIn{
+ from{opacity:0;transform:translateY(9px) scale(.96)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ #messages .page-heading,
+ #messages .conversation-list,
+ #messages .conversation-preview,
+ #messages .empty-chat>span,
+ #messages .conversation-preview>span,
+ #messages .empty-chat h3,
+ #messages .conversation-preview h3,
+ #messages .empty-chat p,
+ #messages .conversation-preview p,
+ #messages .message-capabilities span,
+ #messages .message-security,
+ #messages .conversation-list::before,
+ #messages .conversation-preview::before,
+ #messages .empty-chat>span::after,
+ #messages .conversation-preview>span::after{animation:none!important;transition:none!important}
+}
