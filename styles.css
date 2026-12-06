@@ -1235,3 +1235,44 @@ body{
 #generic-content .people-workspace .soft-action:hover{border-color:#42e994;box-shadow:0 0 16px rgba(32,201,120,.34),0 8px 18px rgba(55,145,95,.12)}
 #generic-content .people-workspace .feature-footnote{border-left-color:#20c978;background:linear-gradient(90deg,rgba(220,255,237,.72),rgba(255,255,255,.4));box-shadow:0 5px 18px rgba(32,201,120,.1)}
 @keyframes peopleElectricEdge{0%,100%{border-color:rgba(32,201,120,.7);box-shadow:0 0 0 1px rgba(32,201,120,.25),0 0 12px rgba(32,201,120,.32),0 0 23px rgba(70,230,150,.17),inset 0 1px #fff}50%{border-color:#8af5bb;box-shadow:0 0 0 2px rgba(74,222,128,.48),0 0 19px rgba(32,201,120,.56),0 0 34px rgba(70,230,150,.3),inset 0 1px #fff}}
+
+
+/* Titres des espaces : couleur électrique assortie à chaque univers */
+#generic:has(.collections-workspace) #generic-title,
+#generic:has(.collections-workspace) #generic-title span{
+ color:#ff7900;
+ text-shadow:0 0 7px rgba(255,121,0,.42),0 0 18px rgba(255,145,35,.38),0 0 32px rgba(255,170,75,.22);
+ animation:collectionTitleGlow 3.2s ease-in-out infinite;
+}
+#generic:has(.people-workspace) #generic-title,
+#generic:has(.people-workspace) #generic-title span{
+ color:#00b968;
+ text-shadow:0 0 7px rgba(0,185,104,.4),0 0 18px rgba(32,201,120,.38),0 0 32px rgba(70,230,150,.22);
+ animation:peopleTitleGlow 3.2s ease-in-out infinite;
+}
+#messages .page-heading h1,
+#messages .page-heading h1 span{
+ color:#963cff;
+ text-shadow:0 0 7px rgba(150,60,255,.42),0 0 18px rgba(168,85,247,.4),0 0 32px rgba(192,132,252,.24);
+ animation:messagesTitleGlow 3.2s ease-in-out infinite;
+}
+@keyframes collectionTitleGlow{
+ 0%,100%{text-shadow:0 0 6px rgba(255,121,0,.35),0 0 15px rgba(255,145,35,.28),0 0 26px rgba(255,170,75,.16)}
+ 50%{text-shadow:0 0 10px rgba(255,121,0,.62),0 0 24px rgba(255,145,35,.52),0 0 40px rgba(255,170,75,.3)}
+}
+@keyframes peopleTitleGlow{
+ 0%,100%{text-shadow:0 0 6px rgba(0,185,104,.32),0 0 15px rgba(32,201,120,.26),0 0 26px rgba(70,230,150,.15)}
+ 50%{text-shadow:0 0 10px rgba(0,220,120,.58),0 0 24px rgba(32,201,120,.5),0 0 40px rgba(70,230,150,.28)}
+}
+@keyframes messagesTitleGlow{
+ 0%,100%{text-shadow:0 0 6px rgba(150,60,255,.34),0 0 15px rgba(168,85,247,.28),0 0 26px rgba(192,132,252,.16)}
+ 50%{text-shadow:0 0 10px rgba(150,60,255,.62),0 0 24px rgba(168,85,247,.52),0 0 40px rgba(192,132,252,.3)}
+}
+@media(prefers-reduced-motion:reduce){
+ #generic:has(.collections-workspace) #generic-title,
+ #generic:has(.collections-workspace) #generic-title span,
+ #generic:has(.people-workspace) #generic-title,
+ #generic:has(.people-workspace) #generic-title span,
+ #messages .page-heading h1,
+ #messages .page-heading h1 span{animation:none!important}
+}
