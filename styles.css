@@ -159,3 +159,14 @@ body{background:radial-gradient(ellipse at 82% 4%,var(--page-glow) 0,transparent
 #folder-list .feature-card-body>p{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #folder-list .feature-card-body>p button{margin-left:auto}
 @media(max-width:600px){.local-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.local-gallery-item>img{height:115px}.feature-toolbar{align-items:flex-start;flex-direction:column;gap:12px}}
+
+
+/* Import multi-contenus : photos, vidéos, musiques, fichiers et dossiers */
+.import-pickers{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:5px 0}
+.import-pickers button{cursor:pointer}
+.import-thumb video,.local-gallery-item video{display:block;width:100%;height:112px;object-fit:cover;background:#eaf2f7}
+.local-gallery-item video{height:135px}
+.import-file-icon{display:grid;place-items:center;width:100%;height:112px;background:linear-gradient(145deg,#f8fcff,#e6f2fa);color:#83adcc;font-size:38px}
+.local-gallery-item .import-file-icon{height:135px}
+.import-thumb small{line-height:1.5}
+@media(max-width:760px){.import-pickers{width:100%}.import-pickers button{flex:1}.import-thumb video{height:105px}}
