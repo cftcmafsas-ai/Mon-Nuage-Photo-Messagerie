@@ -25,26 +25,23 @@ L'espace logique de l'application reste `mon-nuage`, sous le chemin propriétair
 
 ## Audit technique — 6 décembre 2026
 
-Le prototype a un premier client `mon-univers.js` qui :
-- vérifie la session Supabase et le droit `app_access` pour le slug `mon-nuage` ;
-- envoie les fichiers dans Storage ;
-- vérifie le contenu par taille et empreinte SHA-256 ;
-- inscrit ensuite des métadonnées dans les anciennes tables `files`, `photo_collections` et `photo_collection_items) ;
-- lance une première classification locale à l'import avec Transformers.js / CLIP.
+Le client `mon-univers.js` réalise actuellement :
+- l'authentification centrale et le contrôle de `app_access` pour le slug `mon-nuage` ;
+- l'envoi des originaux dans le bucket privé commun `mon-univers-private` ;
+- une vérification de taille et d'empreinte SHA-256 après envoi ;
+- l'inscription dans le catalogue central `storage_file_index` et le suivi `storage_file_replicas` ;
+- une première analyse d'images locale dans le navigateur, avec propositions de catégories animales et générales ;
+- la lecture de la bibliothèque, des collections manuelles, des catégories automatiques et des favoris depuis les tables existantes.
 
-Cette base est utile pour comprendre le flux, mais elle ne peut pas être considérée comme le raccordement final : elle reprend des tables et conventions de l'ancien Mon Nuage, et ses écritures métier ne passent pas encore par le contrat générique `app-records`.
+L'interface recharge maintenant les fichiers après la fin de l'authentification, persiste les collections et associations manuelles, conserve les favoris et exploite les catégories automatiques pour la recherche. Les dates EXIF `DateTimeOriginal` / `CreateDate` sont lues quand elles existent et conservées dans les métadonnées du catalogue ; en leur absence, le tri retombe sur la date de modification ou d'importation. Il ne faut donc pas présenter la date d'importation comme une date de prise de vue.
 
-### Blocage central à résoudre avant d'activer les imports
+**Limites restantes :** les métadonnées métier utilisent encore les tables historiques `files`, `photo_collections` et `photo_collection_items`, et non le contrat générique `app-records`. Les dossiers, les partages, les conversations internes, la messagerie, les contacts/personnes, les groupes d'animaux récurrents et les imports depuis les fournisseurs ne sont pas encore des parcours complets. La classification CLIP reste une aide de classement à confirmer, pas une reconnaissance garantie ni une identification individuelle.
 
-Les sources actuelles de Mon Univers ne sont pas cohérentes sur le nom du bucket :
-- la migration centrale `20261205094500_central_storage_single_bucket.sql` définit le bucket privé `mon-univers-private` ;
-- `app-storage/index.ts` utilise encore `mon-univers` ;
-- le client actuel `mon-univers.js` utilise également `mon-univers` ;
-- `register-managed-app/index.ts` prépare en plus un bucket `<slug>-private`, alors que la migration de stockage unique impose un bucket commun.
+### Raccordement du prototype
 
-Le document central de raccordement indique aussi que l'application prototype n'est pas encore inscrite dans `managed_apps`, que son URL Cloudflare n'est pas définie et que son accès n'est pas confirmé. Il ne faut donc ni enregistrer l'application à une URL supposée, ni annoncer la connexion comme opérationnelle, ni contourner les contrôles avec un stockage local.
+Le service central `app-storage` et le client utilisent désormais le bucket privé unique `mon-univers-private`. La branche de test Mon Univers autorise explicitement et uniquement l'origine Cloudflare Pages du prototype Mon Nuage, et `create-app-session` redirige une demande provenant de cette origine vers le même hôte de test pour le slug `mon-nuage`. Cette exception est limitée à l'URL de test exacte ; elle ne permet pas d'autres domaines `pages.dev`.
 
-**Condition préalable :** harmoniser le service central et le client sur le bucket privé unique réellement déployé, confirmer le slug et l'URL Cloudflare définitifs, puis enregistrer l'application et vérifier les droits. Cette correction doit être faite dans le dépôt Mon Univers par une intervention autorisée distincte ; le présent prototype ne doit pas masquer ce défaut.
+**Important :** ces modifications GitHub sont uniquement présentes sur les branches de prototype. Elles ne signifient pas que les Edge Functions ont été déployées, que le registre central et les droits ont été vérifiés en production, ni que l'URL Cloudflare affiche déjà les derniers commits. Le test réel de bout en bout reste à effectuer avant de déclarer le raccordement opérationnel.
 
 ## Architecture fonctionnelle cible
 
