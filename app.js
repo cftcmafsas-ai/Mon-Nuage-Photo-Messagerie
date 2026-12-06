@@ -110,11 +110,15 @@ document.addEventListener("change",e=>{
  if(e.target.id==="photo-file-input"||e.target.id==="folder-file-input"){addSelectedFiles(e.target.files);e.target.value="";return}
  if(e.target.id==="library-sort"){librarySort=e.target.value;renderImportedLibrary()}
 });
+document.addEventListener("change",e=>{
+ const move=e.target.closest("[data-move-file]");if(!move)return;
+ const source=decodeURIComponent(move.dataset.moveFile),destination=decodeURIComponent(move.value);move.disabled=true;
+ (async()=>{try{await window.monUnivers.moveFile(source,destination);notify("Fichier déplacé et catalogue central mis à jour.");await renderDocuments()}catch(error){notify("Déplacement impossible : "+(error.message||error));move.disabled=false}})();
+});
 document.addEventListener("click",e=>{
  if(e.target.closest("#create-folder")){const field=$("#new-folder-name"),name=field.value.trim();if(!name){notify("Indiquez un nom de dossier.");field.focus();return}(async()=>{try{await window.monUnivers.createFolder(name,currentDocumentFolder);field.value="";notify("Dossier créé dans Mon Univers.");await renderDocuments()}catch(error){notify("Création du dossier impossible : "+(error.message||error))}})();return}
  const openFolder=e.target.closest("[data-open-folder]");if(openFolder){const name=decodeURIComponent(openFolder.dataset.openFolder);currentDocumentFolder=[currentDocumentFolder,name].filter(Boolean).join("/");renderDocuments();return}
  if(e.target.closest("#folder-up")){currentDocumentFolder=currentDocumentFolder.split("/").slice(0,-1).join("/");renderDocuments();return}
- const move=e.target.closest("[data-move-file]");if(move&&move.value!==undefined){const source=decodeURIComponent(move.dataset.moveFile),destination=decodeURIComponent(move.value);move.disabled=true;(async()=>{try{await window.monUnivers.moveFile(source,destination);notify("Fichier déplacé et catalogue central mis à jour.");await renderDocuments()}catch(error){notify("Déplacement impossible : "+(error.message||error));move.disabled=false}})();return}
  const download=e.target.closest("[data-download-path]");if(download){(async()=>{try{const result=await window.monUnivers.downloadFile(decodeURIComponent(download.dataset.downloadPath));const link=document.createElement("a");link.href=result.signedUrl;link.target="_blank";link.rel="noopener";link.click()}catch(error){notify("Téléchargement impossible : "+(error.message||error))}})();return}
 });
 document.addEventListener("click",e=>{
