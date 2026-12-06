@@ -26,14 +26,14 @@ const profileToggle=$("#profile-toggle"),profileMenu=$("#profile-menu"),menuScri
 function closeProfile(){profileMenu.hidden=true;menuScrim.hidden=true;profileToggle.setAttribute("aria-expanded","false")}
 profileToggle.addEventListener("click",()=>{const opening=profileMenu.hidden;profileMenu.hidden=!opening;menuScrim.hidden=!opening;profileToggle.setAttribute("aria-expanded",String(opening))});
 menuScrim.addEventListener("click",closeProfile);
-$("[data-profile-go]").forEach(b=>b.addEventListener("click",()=>{closeProfile();show(b.dataset.profileGo)}));
+$$("[data-profile-go]").forEach(b=>b.addEventListener("click",()=>{closeProfile();show(b.dataset.profileGo)}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeProfile()});
 document.addEventListener("click",e=>{if(!profileMenu.hidden&&!profileMenu.contains(e.target)&&!profileToggle.contains(e.target))closeProfile()});
 
 
 let libraryFilter="all",libraryView="grid";
-$("[data-library-filter]").forEach(b=>b.addEventListener("click",()=>{libraryFilter=b.dataset.libraryFilter;$("[data-library-filter]").forEach(x=>x.classList.toggle("active",x===b));const labels={all:"Tous les médias",photos:"Vos photos",videos:"Vos vidéos",favorites:"Vos favoris"};$("#library-empty b").textContent=labels[libraryFilter]+" apparaîtront ici";notify("Filtre « "+b.textContent+" » sélectionné. Les médias seront chargés depuis Mon Univers.")}));
-$("[data-library-view]").forEach(b=>b.addEventListener("click",()=>{libraryView=b.dataset.libraryView;$("[data-library-view]").forEach(x=>x.classList.toggle("active",x===b));$("#library-empty").classList.toggle("list-mode",libraryView==="list");notify(libraryView==="grid"?"Affichage en grille sélectionné.":"Affichage en liste sélectionné.")}));
+$$("[data-library-filter]").forEach(b=>b.addEventListener("click",()=>{libraryFilter=b.dataset.libraryFilter;$$("[data-library-filter]").forEach(x=>x.classList.toggle("active",x===b));const labels={all:"Tous les médias",photos:"Vos photos",videos:"Vos vidéos",favorites:"Vos favoris"};$("#library-empty b").textContent=labels[libraryFilter]+" apparaîtront ici";notify("Filtre « "+b.textContent+" » sélectionné. Les médias seront chargés depuis Mon Univers.")}));
+$$("[data-library-view]").forEach(b=>b.addEventListener("click",()=>{libraryView=b.dataset.libraryView;$$("[data-library-view]").forEach(x=>x.classList.toggle("active",x===b));$("#library-empty").classList.toggle("list-mode",libraryView==="list");notify(libraryView==="grid"?"Affichage en grille sélectionné.":"Affichage en liste sélectionné.")}));
 $("#library-sort").addEventListener("change",e=>notify("Tri « "+e.target.options[e.target.selectedIndex].text+" » sélectionné."));
 
 $("#search-open").addEventListener("click",()=>{show("search");$("#feature-query")?.focus()});
