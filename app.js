@@ -66,7 +66,8 @@ async async function renderPeopleCategories(){
   if(!contacts.length){const empty=document.createElement("div");empty.className="notice-panel";empty.textContent="Aucun contact pour le moment. Ajoutez vos premiers contacts ci-dessus.";contactsRoot.append(empty);}
   for(const contact of contacts){const card=document.createElement("article");card.className="feature-card";const title=document.createElement("h3");title.textContent=contact.display_name;const details=document.createElement("p");details.textContent=[contact.email,contact.phone,contact.company].filter(Boolean).join(" · ")||"Fiche contact";const archive=document.createElement("button");archive.type="button";archive.className="soft-action";archive.textContent="Archiver";archive.dataset.archiveContact=contact.id;card.append(title,details,archive);contactsRoot.append(card);}
  }catch(error){groupsRoot.textContent="Chargement impossible : "+(error.message||error);contactsRoot.textContent="Le carnet central est indisponible pour le moment.";}
- $("#analyze-uncategorized")?.addEventListener("click",async event=>{
+ const analyzeButton=$("#analyze-uncategorized");
+ if(analyzeButton&&!analyzeButton.dataset.bound){analyzeButton.dataset.bound="true";analyzeButton.addEventListener("click",async event=>{
   const button=event.currentTarget,queue=importedPhotos.filter(photo=>photo.kind==="photo"&&photo.centralId&&!(photo.autoCategories||[]).length).slice(0,100);
   if(!queue.length){notify("Aucune photo non classée à analyser.");return;}
   button.disabled=true;let done=0,classified=0,failed=0;
@@ -79,9 +80,9 @@ async async function renderPeopleCategories(){
    }
    renderImportedLibrary();notify(done+" photo(s) analysée(s), "+classified+" avec catégories proposées"+(failed?" · "+failed+" échec(s)":"")+".");await renderPeopleCategories();
   }finally{button.disabled=false;button.textContent="Analyser les photos non classées";}
- });
+ });}
  const form=$("#contact-create-form");
- form?.addEventListener("submit",async event=>{event.preventDefault();const data=new FormData(form);const display_name=String(data.get("display_name")||"").trim();if(!display_name)return;const button=form.querySelector('button[type="submit"]');button.disabled=true;try{await window.monUnivers.createContact({display_name,email:String(data.get("email")||"").trim()||null,phone:String(data.get("phone")||"").trim()||null,source_app:"mon-nuage"});form.reset();notify("Contact enregistré dans Mon Univers.");await renderPeopleCategories();}catch(error){notify("Création du contact impossible : "+(error.message||error));}finally{button.disabled=false;}});
+ if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async event=>{event.preventDefault();const data=new FormData(form);const display_name=String(data.get("display_name")||"").trim();if(!display_name)return;const button=form.querySelector('button[type="submit"]');button.disabled=true;try{await window.monUnivers.createContact({display_name,email:String(data.get("email")||"").trim()||null,phone:String(data.get("phone")||"").trim()||null,source_app:"mon-nuage"});form.reset();notify("Contact enregistré dans Mon Univers.");await renderPeopleCategories();}catch(error){notify("Création du contact impossible : "+(error.message||error));}finally{button.disabled=false;}});
  $("#contact-search")?.addEventListener("input",()=>{clearTimeout(window.__monNuageContactSearch);window.__monNuageContactSearch=setTimeout(()=>renderPeopleCategories(),250);});
  contactsRoot.querySelectorAll("[data-archive-contact]").forEach(button=>button.addEventListener("click",async()=>{button.disabled=true;try{await window.monUnivers.archiveContact(button.dataset.archiveContact);notify("Contact archivé.");await renderPeopleCategories();}catch(error){notify("Archivage impossible : "+(error.message||error));button.disabled=false;}}));
 }
