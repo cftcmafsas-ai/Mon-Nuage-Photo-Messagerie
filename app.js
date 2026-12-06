@@ -52,7 +52,7 @@ function renderCollections(){
  detail.hidden=false;const items=importedPhotos.filter(p=>(p.collectionIds||[]).includes(active.id));
  detail.innerHTML='<div class="collection-detail-head"><div><b>'+escapePhotoName(active.name)+'</b><small>'+items.length+' élément(s) dans cette collection</small></div><button type="button" class="soft-action" data-close-collection>Fermer</button></div><div class="collection-add-panel"><b>Ajouter des contenus</b><small>Sélectionnez les éléments importés à réunir dans cet album.</small>'+(importedPhotos.length?'<div class="collection-add-list">'+importedPhotos.filter(p=>!(p.collectionIds||[]).includes(active.id)).map(p=>'<label><input type="checkbox" data-collection-pick="'+p.id+'"><span>'+escapePhotoName(p.file.name)+'</span><small>'+p.kindLabel+' · '+photoSize(p.file.size)+'</small></label>').join("")+'</div><button type="button" class="soft-action" data-add-selected-collection>Ajouter la sélection</button>':'<p>Aucun contenu importé pour le moment. Importez des photos ou fichiers pour les retrouver ici.</p>')+'</div>'+(items.length?'<div class="local-gallery-grid">'+items.map(p=>'<article class="local-gallery-item">'+mediaVisual(p)+'<div><b>'+escapePhotoName(p.file.name)+'</b><small>'+p.kindLabel+' · '+photoSize(p.file.size)+'</small><button type="button" class="soft-action" data-remove-from-collection="'+p.id+'">Retirer de la collection</button></div></article>').join("")+'</div>':'<p class="collection-empty-note">Cette collection est vide. Choisissez des contenus ci-dessus pour la remplir.</p>');
 }
-async async function renderPeopleCategories(){
+async function renderPeopleCategories(){
  const groupsRoot=$("#classification-list"),contactsRoot=$("#central-contact-list");
  if(!groupsRoot||!contactsRoot)return;
  try{
@@ -155,7 +155,7 @@ document.addEventListener("click",e=>{
  if(favorite){const item=importedPhotos.find(p=>String(p.id)===String(favorite.dataset.favoriteImport));if(item&&item.centralId){const next=!item.favorite;(async()=>{try{await window.monUnivers.setFavorite(item.centralId,next);item.favorite=next;renderImportedLibrary();notify(next?"Ajouté aux favoris.":"Retiré des favoris.")}catch(error){notify("Modification du favori impossible : "+(error.message||error))}})()}return}
 });
 let currentDocumentFolder="";
-async async function renderDocuments(){
+async function renderDocuments(){
  const root=$("#document-list");if(!root)return;
  try{
   const ready=await (window.monUniversReady||Promise.resolve(false));
