@@ -81,6 +81,10 @@ Le nouveau carnet passe exclusivement par le service `central-contacts` et la ta
 
 La table centrale `photo_collections` ne possède pas de colonne `app_slug` et contient déjà des collections de l'ancien Mon Nuage. Le prototype ne doit donc pas lire toutes ses lignes. Chaque collection créée, catégorie automatique et groupe de visages reçoit désormais un marqueur dans `app_records`, limité à `app_slug=mon-nuage` et à son module. Les listes du prototype ne retournent que les identifiants marqués par lui. Les anciennes catégories et les anciens groupes ne sont pas repris. Les albums utilisateur utilisent le type de base `custom` (type autorisé par le schéma), avec un marqueur de rôle album, au lieu de la valeur `album` non autorisée par la contrainte SQL.
 
+### Déploiement et accès central
+
+Le déploiement Cloudflare Pages du prototype est validé. Le domaine officiel `mon-nuage.rodolphetorrestirado.com` figure dans la liste CORS de Mon Univers. Le domaine d'aperçu `*.pages.dev`, lui, n'y figure pas actuellement : le chargement statique peut réussir alors que les appels aux fonctions Edge `app-storage` et `central-contacts` sont refusés depuis cet aperçu. Le test fonctionnel complet doit donc utiliser le domaine officiel autorisé, ou faire ajouter l'origine d'aperçu exacte dans Mon Univers puis redéployer les fonctions concernées. Aucun élargissement CORS global ni origine générique `pages.dev` n'est ajouté.
+
 ### Modules historiques volontairement écartés
 
 Les modules suivants ont été examinés mais ne sont pas copiés tels quels, car ils reposent sur l'ancien modèle technique, doublonnent des fonctions déjà intégrées ou ne répondent pas au besoin actuel :
