@@ -69,7 +69,7 @@ function mountFaceAnalysis(root){
   let count=0,errors=0,deferred=0;
   try{
    const ready=await(window.monUniversReady||Promise.resolve(false));if(!ready||!window.monUnivers?.connected)throw Error("Connexion à Mon Univers requise.");
-   loadState();status.textContent="Chargement du moteur de détection local…";
+   status.textContent="Chargement du moteur de détection local…";
    if(!human){const mod=await import("https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.esm.js");const Human=mod.Human||mod.default;human=new Human({backend:"webgl",modelBasePath:"https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/models/",cacheSensitivity:0,face:{enabled:true,detector:{rotation:true,maxDetected:20},mesh:{enabled:true},description:{enabled:true},iris:{enabled:false},emotion:{enabled:false},age:{enabled:false},gender:{enabled:false}},body:{enabled:false},hand:{enabled:false},object:{enabled:false},gesture:{enabled:false}});await human.load();}
    const [accountGroups,files]=await Promise.all([window.monUnivers.listFaceGroups(),getAllImageFiles()]);
    const valid=new Set(accountGroups.map(g=>g.id)),localIds=new Set(state.groups.map(g=>g.id));
