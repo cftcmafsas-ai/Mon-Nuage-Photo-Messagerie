@@ -66,7 +66,7 @@ function mountFaceAnalysis(root){
  async function restoreGroupReferences(accountGroups,files){
   const fileById=new Map(files.map(file=>[file.id,file]));let restored=0,ambiguous=0;
   for(const group of accountGroups){
-   if(state.groups.some(item=>item.id===group.id))continue;
+   if(!group.contact_id||state.groups.some(item=>item.id===group.id))continue;
    for(const fileId of (group.fileIds||[]).slice(0,5)){
     const file=fileById.get(fileId);if(!file?.url)continue;
     try{
