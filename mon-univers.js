@@ -44,7 +44,20 @@ async function classify(file){
   return [...found.values()];
  }finally{URL.revokeObjectURL(objectUrl);}
 }
-async function saveCategories(fileId,cats){const saved=[];for(const c of cats){let q=await db.from("photo_collections").select("id").eq("user_id",user.id).eq("kind",c.kind).eq("name",c.name).limit(1).maybeSingle();if(q.error)throw q.error;let album=q.data;if(!album){q=await db.from("photo_collections").insert({user_id:user.id,kind:c.kind,name:c.name}).select("id").single();if(q.error)throw q.error;album=q.data;}q=await db.from("photo_collection_items").upsert({collection_id:album.id,file_id:fileId,user_id:user.id,source:"automatic",confidence:c.confidence},{onConflict:"collection_id,file_id",ignoreDuplicates:true});if(q.error)throw q.error;saved.push(c.name);}return saved;}
+async function scopedCollectionIds(moduleKey){
+ if(!user)return[];
+ const q=await db.from("app_records").select("record_key").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key",moduleKey).limit(5000);
+ if(q.error)throw q.error;return(q.data||[]).map(row=>String(row.record_key));
+}
+async function markScopedCollection(id,moduleKey,payload={}){
+ const q=await db.from("app_records").upsert({owner_id:user.id,app_slug:APP,module_key:moduleKey,record_key:String(id),payload},{onConflict:"owner_id,app_slug,module_key,record_key"});
+ if(q.error)throw q.error;return true;
+}
+async function requireScopedCollection(id,moduleKey){
+ const q=await db.from("app_records").select("record_key").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key",moduleKey).eq("record_key",String(id)).maybeSingle();
+ if(q.error)throw q.error;if(!q.data)throw Error("Collection non rattachée à cette application.");return true;
+}
+async function saveCategories(fileId,cats){const saved=[];for(const c of cats){const ids=await scopedCollectionIds("photo-classification-scope");let albumId=null;if(ids.length){const q=await db.from("photo_collections").select("id").eq("user_id",user.id).eq("kind",c.kind).eq("name",c.name).in("id",ids).limit(1).maybeSingle();if(q.error)throw q.error;albumId=q.data?.id||null;}if(!albumId){const q=await db.from("photo_collections").insert({user_id:user.id,kind:c.kind,name:c.name}).select("id").single();if(q.error)throw q.error;albumId=q.data.id;try{await markScopedCollection(albumId,"photo-classification-scope",{kind:c.kind,name:c.name});}catch(error){await db.from("photo_collections").delete().eq("id",albumId).eq("user_id",user.id);throw error;}}const q=await db.from("photo_collection_items").upsert({collection_id:albumId,file_id:fileId,user_id:user.id,source:"automatic",confidence:c.confidence},{onConflict:"collection_id,file_id",ignoreDuplicates:true});if(q.error)throw q.error;saved.push(c.name);}return saved;}
 async function analyzeStoredFile(file){
  if(!user||!file?.id||!file.url)throw Error("Fichier central introuvable.");
  const response=await fetch(file.url);
@@ -216,11 +229,11 @@ async function listFiles(limit=500,offset=0){
 }
 async function listCollections(){
  if(!user)return[];
- const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).eq("kind","album").order("name");
+ const ids=await scopedCollectionIds("photo-collection-scope");if(!ids.length)return[];
+ const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).in("id",ids).order("name");
  if(q.error)throw q.error;
- const ids=(q.data||[]).map(x=>x.id);
- if(!ids.length)return[];
- const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",ids);
+ const validIds=(q.data||[]).map(x=>x.id);if(!validIds.length)return[];
+ const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",validIds);
  if(links.error)throw links.error;
  const byId=new Map((q.data||[]).map(x=>[x.id,{id:x.id,name:x.name,fileIds:[]}]));
  (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
@@ -228,11 +241,11 @@ async function listCollections(){
 }
 async function listClassifications(){
  if(!user)return[];
- const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).in("kind",["animals","people","landscapes","custom"]).order("name");
+ const ids=await scopedCollectionIds("photo-classification-scope");if(!ids.length)return[];
+ const q=await db.from("photo_collections").select("id,name,kind").eq("user_id",user.id).in("id",ids).order("name");
  if(q.error)throw q.error;
- const ids=(q.data||[]).map(x=>x.id);
- if(!ids.length)return[];
- const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",ids);
+ const validIds=(q.data||[]).map(x=>x.id);if(!validIds.length)return[];
+ const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",validIds);
  if(links.error)throw links.error;
  const byId=new Map((q.data||[]).map(x=>[x.id,{id:x.id,name:x.name,kind:x.kind,fileIds:[]}]));
  (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
@@ -240,10 +253,11 @@ async function listClassifications(){
 }
 async function listFaceGroups(){
  if(!user)throw Error("Connexion à Mon Univers requise.");
- const q=await db.from("photo_collections").select("id,name").eq("user_id",user.id).eq("kind","person").order("name");
- if(q.error)throw q.error;const ids=(q.data||[]).map(x=>x.id);if(!ids.length)return[];
+ const ids=await scopedCollectionIds("face-group-scope");if(!ids.length)return[];
+ const q=await db.from("photo_collections").select("id,name").eq("user_id",user.id).eq("kind","person").in("id",ids).order("name");
+ if(q.error)throw q.error;const validIds=(q.data||[]).map(x=>x.id);if(!validIds.length)return[];
  const [links,associations]=await Promise.all([
-  db.from("photo_collection_items").select("collection_id,file_id,source").eq("user_id",user.id).in("collection_id",ids),
+  db.from("photo_collection_items").select("collection_id,file_id,source").eq("user_id",user.id).in("collection_id",validIds),
   db.from("app_records").select("record_key,payload").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key","face-group-contact").in("record_key",ids)
  ]);
  if(links.error)throw links.error;if(associations.error)throw associations.error;
@@ -253,7 +267,7 @@ async function listFaceGroups(){
 async function createFaceGroup(name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  const q=await db.from("photo_collections").insert({user_id:user.id,kind:"person",name:String(name||"Visage à vérifier").slice(0,100)}).select("id,name").single();
- if(q.error)throw q.error;return q.data;
+ if(q.error)throw q.error;try{await markScopedCollection(q.data.id,"face-group-scope",{kind:"person"});}catch(error){await db.from("photo_collections").delete().eq("id",q.data.id).eq("user_id",user.id);throw error;}return q.data;
 }
 async function addFacePhoto(groupId,fileId){
  if(!user)throw Error("Connexion à Mon Univers requise.");
@@ -277,12 +291,14 @@ async function linkFaceGroupContact(groupId,contactId,name){
 }
 async function createCollection(name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
- const q=await db.from("photo_collections").insert({user_id:user.id,name:String(name).trim(),kind:"album"}).select("id,name,kind").single();
- if(q.error)throw q.error;
- return{id:q.data.id,name:q.data.name,fileIds:[]};
+ const cleanName=String(name||"").trim();if(!cleanName||cleanName.length>60)throw Error("Nom de collection invalide.");
+ const q=await db.from("photo_collections").insert({user_id:user.id,name:cleanName,kind:"custom"}).select("id,name,kind").single();
+ if(q.error)throw q.error;try{await markScopedCollection(q.data.id,"photo-collection-scope",{kind:"album"});}catch(error){await db.from("photo_collections").delete().eq("id",q.data.id).eq("user_id",user.id);throw error;}
+ return{id:q.data.id,name:q.data.name,kind:"album",fileIds:[]};
 }
 async function setCollectionItem(collectionId,fileId,include=true){
  if(!user)throw Error("Connexion à Mon Univers requise.");
+ await requireScopedCollection(collectionId,"photo-collection-scope");
  if(include){
   const q=await db.from("photo_collection_items").upsert({collection_id:collectionId,file_id:fileId,user_id:user.id,source:"manual",confidence:null},{onConflict:"collection_id,file_id"});
   if(q.error)throw q.error;
