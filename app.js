@@ -32,14 +32,14 @@ async function hydrateCentralLibrary(){
  const ready=await (window.monUniversReady||Promise.resolve(false));
  if(!ready||!window.monUnivers?.connected)return;
  try{
-  const [files,albums,classifications,contactLinks]=await Promise.all([window.monUnivers.listFiles(),window.monUnivers.listCollections(),window.monUnivers.listClassifications(),window.monUnivers.listPhotoContactLinks()]);
+  const [files,albums,classifications,contactLinks,faceGroups]=await Promise.all([window.monUnivers.listFiles(),window.monUnivers.listCollections(),window.monUnivers.listClassifications(),window.monUnivers.listPhotoContactLinks(),window.monUnivers.listFaceGroups()]);
   try{const savedTheme=await window.monUnivers.getPreference("appearance-theme");if(typeof savedTheme==="string"&&themes[savedTheme])applyTheme(savedTheme);}catch(error){console.warn("Préférence d’apparence non chargée",error)}
   collections=albums||[];photoContactLinks=contactLinks||[];
   importedPhotos=(files||[]).map((f,index)=>{
    const kindMap={image:"photo",video:"video",audio:"music",document:"file"};
    const kind=kindMap[f.type]||"file",labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
    const albumIds=collections.filter(c=>(c.fileIds||[]).includes(f.id)).map(c=>c.id);
-   return{id:index+1,centralId:f.id,storagePath:f.storage_path,folder:f.folder||"",file:{name:f.name,size:f.size||0,lastModified:f.capture_date?new Date(f.capture_date).getTime():(f.modified_at?new Date(f.modified_at).getTime():(f.created_at?new Date(f.created_at).getTime():0)),webkitRelativePath:""},captureDate:f.capture_date||null,url:f.url,favorite:!!f.is_favorite,kind,kindLabel:labels[kind],collectionIds:albumIds,contactIds:photoContactLinks.filter(link=>link.file_id===f.id).map(link=>link.contact_id),createdAt:f.created_at?new Date(f.created_at).getTime():0,autoCategories:[...(Array.isArray(f.tags)?f.tags:[]),...(classifications||[]).filter(c=>(c.fileIds||[]).includes(f.id)).map(c=>c.name)]};
+   return{id:index+1,centralId:f.id,storagePath:f.storage_path,folder:f.folder||"",file:{name:f.name,size:f.size||0,lastModified:f.capture_date?new Date(f.capture_date).getTime():(f.modified_at?new Date(f.modified_at).getTime():(f.created_at?new Date(f.created_at).getTime():0)),webkitRelativePath:""},captureDate:f.capture_date||null,url:f.url,favorite:!!f.is_favorite,kind,kindLabel:labels[kind],collectionIds:albumIds,contactIds:[...new Set([...photoContactLinks.filter(link=>link.file_id===f.id).map(link=>link.contact_id),...(faceGroups||[]).filter(group=>(group.fileIds||[]).includes(f.id)&&group.contact_id).map(group=>group.contact_id)])],createdAt:f.created_at?new Date(f.created_at).getTime():0,autoCategories:[...(Array.isArray(f.tags)?f.tags:[]),...(classifications||[]).filter(c=>(c.fileIds||[]).includes(f.id)).map(c=>c.name)]};
   });
   nextPhotoId=importedPhotos.length+1;
   renderImportedLibrary();renderCollections();renderImportPreview();
