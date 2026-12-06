@@ -2,7 +2,7 @@
 const names={photos:"Mes photos",messages:"Messagerie",collections:"Collections",people:"Personnes & animaux",shared:"Partagés avec moi",documents:"Documents & dossiers",search:"Recherche intuitive",creative:"Atelier créatif",imports:"Importer",settings:"Apparence & réglages"};
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 let toastTimer;
-function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3000)}
+function notify(msg){const t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3000)}
 const icon=(symbol)=>'<span class="feature-icon">'+symbol+'</span>';
 const card=(symbol,title,copy,tag="À connecter")=>'<article class="feature-card">'+icon(symbol)+'<div class="feature-card-body"><h3>'+title+'</h3><p>'+copy+'</p></div><span class="feature-tag">'+tag+'</span></article>';
 const pages={
@@ -58,13 +58,13 @@ function addSelectedFiles(fileList){
  renderImportPreview();renderImportedLibrary();
  notify(added?added+" élément(s) ajouté(s) à votre espace de test."+(skipped?" "+skipped+" doublon(s) ignoré(s).":""):"Aucun nouvel élément à ajouter.");
 }
-$("#pick-files")?.addEventListener("click",()=>$("#photo-file-input").click());
-$("#pick-folder")?.addEventListener("click",()=>$("#folder-file-input").click());
 document.addEventListener("change",e=>{
  if(e.target.id==="photo-file-input"||e.target.id==="folder-file-input"){addSelectedFiles(e.target.files);e.target.value="";return}
  if(e.target.id==="library-sort"){librarySort=e.target.value;renderImportedLibrary()}
 });
 document.addEventListener("click",e=>{
+ if(e.target.closest("#pick-files")){$("#photo-file-input")?.click();return}
+ if(e.target.closest("#pick-folder")){$("#folder-file-input")?.click();return}
  if(e.target.closest("#new-collection")){$("#collection-create").hidden=false;$("#collection-name").focus();return}
  if(e.target.closest("#cancel-collection")){$("#collection-create").hidden=true;$("#collection-name").value="";return}
  if(e.target.closest("#save-collection")){const field=$("#collection-name"),name=field.value.trim();if(!name){notify("Donnez un nom à votre collection.");field.focus();return}collections.push({id:nextCollectionId++,name});field.value="";$("#collection-create").hidden=true;renderCollections();renderImportedLibrary();notify("Collection créée.");return}
@@ -79,8 +79,34 @@ document.addEventListener("click",e=>{
  const favorite=e.target.closest("[data-favorite-import]");
  if(favorite){const item=importedPhotos.find(p=>p.id===Number(favorite.dataset.favoriteImport));if(item)item.favorite=!item.favorite;renderImportedLibrary();return}
 });
-function renderPage(name){const p=pages[name];$("#generic-title").textContent=p.title+".";$("#generic-title").innerHTML=p.title+'<span>.</span>';$("#generic-heading").textContent=p.title;$("#generic-subtitle").textContent=p.subtitle;$("#generic-copy").textContent="";const root=$("#generic-content");if(!root){notify("Zone de contenu introuvable.");return}root.innerHTML='<div class="feature-eyebrow">'+p.kicker+'</div>'+p.html();if(name==="collections")renderCollections();$$("[data-not-ready]").forEach(b=>b.addEventListener("click",()=>notify(b.dataset.notReady)));$$(".theme-choice").forEach(b=>b.addEventListener("click",()=>{applyTheme(b.dataset.theme);notify("Ambiance appliquée à cet aperçu.")}));$("#theme-reset")?.addEventListener("click",()=>{applyTheme("sky");notify("Ambiance bleu pastel réinitialisée.")});$("#feature-search")?.addEventListener("click",()=>notify($("#feature-query").value.trim()?"La recherche sera exécutée après le raccordement à Mon Univers.":"Décrivez le contenu que vous recherchez."));$("#feature-query")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("#feature-search").click()})}
-function show(name){if(!names[name])return;$$(".view").forEach(v=>v.classList.remove("active"));$$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$$(".mobile-dock button").forEach(b=>b.classList.toggle("dock-active",b.dataset.view===name));if(name==="photos"||name==="messages")$("#"+name).classList.add("active");else{renderPage(name);$("#generic").classList.add("active");if(name==="imports")renderImportPreview()}if(name==="photos")renderImportedLibrary();$("#crumb").textContent=names[name];window.scrollTo({top:0,behavior:"smooth"})}
+function renderPage(name){
+ const p=pages[name],root=$("#generic-content");
+ if(!p||!root){if(root)root.innerHTML='<div class="notice-panel"><b>Rubrique indisponible</b><p>Cette page ne possède pas de contenu valide.</p></div>';return}
+ try{
+  $("#generic-title").innerHTML=p.title+'<span>.</span>';
+  $("#generic-heading").textContent=p.title;
+  $("#generic-subtitle").textContent=p.subtitle;
+  $("#generic-copy").textContent="";
+  root.innerHTML='<div class="feature-eyebrow">'+p.kicker+'</div>'+p.html();
+  if(name==="collections")renderCollections();
+  $$("[data-not-ready]").forEach(b=>b.addEventListener("click",()=>notify(b.dataset.notReady)));
+  $$(".theme-choice").forEach(b=>b.addEventListener("click",()=>{applyTheme(b.dataset.theme);notify("Ambiance appliquée à cet aperçu.")}));
+  $("#theme-reset")?.addEventListener("click",()=>{applyTheme("sky");notify("Ambiance bleu pastel réinitialisée.")});
+  $("#feature-search")?.addEventListener("click",()=>notify($("#feature-query")?.value.trim()?"La recherche sera exécutée après le raccordement à Mon Univers.":"Décrivez le contenu que vous recherchez."));
+  $("#feature-query")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("#feature-search")?.click()});
+ }catch(error){console.error("Erreur d’affichage de la rubrique "+name,error);root.innerHTML='<div class="notice-panel"><b>Impossible de charger cette rubrique</b><p>Une erreur d’affichage a été interceptée. La navigation reste disponible.</p></div>'}
+}
+function show(name){
+ if(!names[name])return;
+ $$(".view").forEach(v=>v.classList.remove("active"));
+ $$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ $$(".mobile-dock button").forEach(b=>b.classList.toggle("dock-active",b.dataset.view===name));
+ if(name==="photos"||name==="messages")$("#"+name)?.classList.add("active");
+ else{$("#generic")?.classList.add("active");renderPage(name);if(name==="imports")renderImportPreview()}
+ if(name==="photos")renderImportedLibrary();
+ $("#crumb").textContent=names[name];
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 document.addEventListener("click",e=>{const target=e.target.closest("[data-view],[data-go]");if(!target)return;const name=target.dataset.view||target.dataset.go;if(name&&names[name]){e.preventDefault();show(name)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")});
 
