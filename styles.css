@@ -747,3 +747,25 @@ body{
 @media(prefers-reduced-motion:reduce){
  .library-head h2{animation:none!important;transform:none!important}
 }
+
+
+/* Même balayage lent pour les deux autres grands titres */
+.section-heading:not(.library-head)>div:first-child,
+.compact-heading>div:first-child{
+ flex:1 1 auto;
+ min-width:0;
+ container-type:inline-size;
+ overflow:hidden;
+}
+.section-heading:not(.library-head) h2,
+.compact-heading h2{
+ display:block;
+ width:max-content;
+ max-width:none;
+ white-space:nowrap;
+ animation:souvenirsBalayage 7.2s ease-in-out infinite alternate;
+}
+@media(prefers-reduced-motion:reduce){
+ .section-heading:not(.library-head) h2,
+ .compact-heading h2{animation:none!important;transform:none!important}
+}
