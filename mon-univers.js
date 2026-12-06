@@ -147,13 +147,15 @@ async function storageAction(body){
  return result.data.data;
 }
 async function listStorage(folder=""){
- const folders=[],objects=[];let prefix=user.id+"/"+APP;
+ const folders=[],objects=[],fileInfo=new Map();let prefix=user.id+"/"+APP;
  for(let offset=0;offset<10000;offset+=100){
   const page=await storageAction({action:"list",folder,limit:100,offset});prefix=page.folder||prefix;
-  folders.push(...(page.folders||[]));objects.push(...(page.objects||[]));
+  folders.push(...(page.folders||[]));const batch=page.objects||[];objects.push(...batch);
+  const paths=batch.map(item=>prefix+"/"+item.name);
+  if(paths.length){const rows=await db.from("files").select("id,storage_path,is_favorite").eq("user_id",user.id).in("storage_path",paths);if(rows.error)throw rows.error;(rows.data||[]).forEach(row=>fileInfo.set(row.storage_path,row));}
   if((page.files||[]).length<100)break;
  }
- return{folders:folders.map(x=>({...x,path:prefix+"/"+x.name})),files:objects.map(x=>({...x,path:prefix+"/"+x.name})),folder};
+ return{folders:folders.map(x=>({...x,path:prefix+"/"+x.name})),files:objects.map(x=>{const path=prefix+"/"+x.name,info=fileInfo.get(path);return{...x,path,fileId:info?.id||null,is_favorite:!!info?.is_favorite};}),folder};
 }
 async function createFolder(name,parent=""){
  return storageAction({action:"create-folder",folder_name:String(name).trim(),parent_folder:parent});
