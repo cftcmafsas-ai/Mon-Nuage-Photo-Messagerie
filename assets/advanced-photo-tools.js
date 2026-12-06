@@ -63,6 +63,23 @@ function mountFaceAnalysis(root){
    card.append(reject);groupsRoot.append(card);
   }
  }
+ async function restoreGroupReferences(accountGroups,files){
+  const fileById=new Map(files.map(file=>[file.id,file]));let restored=0,ambiguous=0;
+  for(const group of accountGroups){
+   if(state.groups.some(item=>item.id===group.id))continue;
+   for(const fileId of (group.fileIds||[]).slice(0,5)){
+    const file=fileById.get(fileId);if(!file?.url)continue;
+    try{
+     const {canvas}=await loadImage(file.url,1024);const detected=await human.detect(canvas);
+     const faces=(detected.face||[]).filter(face=>Array.isArray(face.embedding)&&face.embedding.length);
+     if(faces.length===1){const face=faces[0];state.groups.push({id:group.id,embedding:Array.from(face.embedding),facePreview:cropPreview(canvas,face.box)});restored++;break;}
+     if(faces.length>1)ambiguous++;
+    }catch(error){console.warn("Référence de visage non restaurée",file.name,error);}
+    await wait();
+   }
+  }
+  return{restored,ambiguous};
+ }
  start.addEventListener("click",async()=>{
   if(busy)return;if(!consentBox.checked){status.textContent="Cochez votre accord avant de lancer l’analyse locale.";return;}
   busy=true;stopRequested=false;start.disabled=true;stop.disabled=false;reset.disabled=true;allow.disabled=true;
@@ -72,6 +89,7 @@ function mountFaceAnalysis(root){
    status.textContent="Chargement du moteur de détection local…";
    if(!human){const mod=await import("https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.esm.js");const Human=mod.Human||mod.default;human=new Human({backend:"webgl",modelBasePath:"https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/models/",cacheSensitivity:0,face:{enabled:true,detector:{rotation:true,maxDetected:20},mesh:{enabled:true},description:{enabled:true},iris:{enabled:false},emotion:{enabled:false},age:{enabled:false},gender:{enabled:false}},body:{enabled:false},hand:{enabled:false},object:{enabled:false},gesture:{enabled:false}});await human.load();}
    const [accountGroups,files]=await Promise.all([window.monUnivers.listFaceGroups(),getAllImageFiles()]);
+   status.textContent="Reconstruction temporaire des références à partir des photos déjà associées…";const restored=await restoreGroupReferences(accountGroups,files);
    const valid=new Set(accountGroups.map(g=>g.id)),localIds=new Set(state.groups.map(g=>g.id));
    const preventNew=accountGroups.some(g=>!localIds.has(g.id))&&!allow.checked;
    const pending=files.filter(f=>f.type==="image"&&!state.done.includes(f.id));
@@ -96,7 +114,7 @@ function mountFaceAnalysis(root){
     }catch(e){errors++;console.warn("Analyse visage",file.name,e);}
     count++;await wait();
    }
-   status.textContent=(stopRequested?"Analyse arrêtée. ":"Analyse terminée. ")+count+" photo(s) examinée(s), "+errors+" erreur(s), "+deferred+" visage(s) laissés sans groupe car une référence locale manque. Les propositions doivent être vérifiées.";
+   status.textContent=(stopRequested?"Analyse arrêtée. ":"Analyse terminée. ")+count+" photo(s) examinée(s), "+errors+" erreur(s), "+deferred+" visage(s) laissés sans groupe ; "+restored.restored+" référence(s) restaurée(s) temporairement depuis une photo sans ambiguïté. Les propositions doivent être vérifiées.";
    await draw();
   }catch(e){status.textContent="Analyse impossible : "+safeError(e);}
   finally{busy=false;start.disabled=false;stop.disabled=true;reset.disabled=false;allow.disabled=false;}
