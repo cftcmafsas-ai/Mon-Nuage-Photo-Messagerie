@@ -53,6 +53,18 @@ async function listCollections(){
  (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
  return [...byId.values()];
 }
+async function listClassifications(){
+ if(!user)return[];
+ const q=await db.from("photo_collections").select("id,name,kind").in("kind",["animals","people","landscapes","custom"]).order("name");
+ if(q.error)throw q.error;
+ const ids=(q.data||[]).map(x=>x.id);
+ if(!ids.length)return[];
+ const links=await db.from("photo_collection_items").select("collection_id,file_id").eq("user_id",user.id).in("collection_id",ids);
+ if(links.error)throw links.error;
+ const byId=new Map((q.data||[]).map(x=>[x.id,{id:x.id,name:x.name,kind:x.kind,fileIds:[]}]));
+ (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
+ return [...byId.values()];
+}
 async function createCollection(name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  const q=await db.from("photo_collections").insert({user_id:user.id,name:String(name).trim(),kind:"album"}).select("id,name,kind").single();
@@ -74,4 +86,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
