@@ -1276,3 +1276,45 @@ body{
  #messages .page-heading h1,
  #messages .page-heading h1 span{animation:none!important}
 }
+
+
+/* Partagés avec moi : jaune électrique lumineux */
+#generic:has(.shared-workspace) #generic-title,
+#generic:has(.shared-workspace) #generic-title span{
+ color:#dfff00;
+ text-shadow:0 0 7px rgba(205,235,0,.62),0 0 18px rgba(220,255,0,.58),0 0 34px rgba(235,255,70,.34);
+ animation:sharedTitleGlow 3.2s ease-in-out infinite;
+}
+#generic-content .shared-workspace .feature-grid>.feature-card{
+ border-color:rgba(205,225,0,.88);
+ background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(250,255,205,.76) 56%,rgba(244,255,220,.82));
+ box-shadow:0 0 0 1px rgba(205,225,0,.34),0 0 14px rgba(205,235,0,.42),0 0 30px rgba(225,255,65,.24),0 13px 30px rgba(145,150,40,.12),inset 0 1px 0 rgba(255,255,255,.98);
+ animation:sharedCardDrift 6.4s ease-in-out infinite;
+}
+#generic-content .shared-workspace .feature-grid>.feature-card:nth-child(2){animation-delay:-2.1s}
+#generic-content .shared-workspace .feature-grid>.feature-card:nth-child(3){animation-delay:-4.2s}
+#generic-content .shared-workspace .feature-grid>.feature-card:hover{
+ border-color:#eaff00;
+ box-shadow:0 0 0 1px rgba(220,245,0,.62),0 0 19px rgba(220,245,0,.68),0 0 38px rgba(235,255,70,.4),0 17px 36px rgba(145,150,40,.16),inset 0 1px 0 #fff;
+}
+#generic-content .shared-workspace .feature-icon{filter:drop-shadow(0 0 9px rgba(205,235,0,.65))}
+#generic-content .shared-workspace .feature-tag{
+ border-color:rgba(190,215,0,.58);
+ background:rgba(245,255,190,.7);
+ box-shadow:0 0 12px rgba(205,235,0,.18);
+}
+#generic-content .shared-workspace .feature-footnote{
+ border-left-color:#d6ef00;
+ background:linear-gradient(90deg,rgba(247,255,195,.8),rgba(255,255,255,.48));
+ box-shadow:0 5px 18px rgba(205,235,0,.16);
+}
+@keyframes sharedTitleGlow{
+ 0%,100%{text-shadow:0 0 6px rgba(205,235,0,.42),0 0 15px rgba(220,255,0,.36),0 0 27px rgba(235,255,70,.2)}
+ 50%{text-shadow:0 0 11px rgba(205,235,0,.78),0 0 25px rgba(220,255,0,.7),0 0 42px rgba(235,255,70,.42)}
+}
+@keyframes sharedCardDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){
+ #generic:has(.shared-workspace) #generic-title,
+ #generic:has(.shared-workspace) #generic-title span,
+ #generic-content .shared-workspace .feature-grid>.feature-card{animation:none!important}
+}
