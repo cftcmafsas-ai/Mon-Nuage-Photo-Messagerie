@@ -12,22 +12,37 @@ const labels=[
 ];
 async function classify(file){
  if(!file.type.startsWith("image/")||file.size>30*1048576)return[];
- const u=URL.createObjectURL(file);
+ const objectUrl=URL.createObjectURL(file);
  try{
-  const im=new Image();im.src=u;await im.decode();
-  if(!im.naturalWidth||im.naturalWidth*im.naturalHeight>32000000)return[];
-  const scale=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
-  c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  const image=new Image();image.src=objectUrl;await image.decode();
+  if(!image.naturalWidth||image.naturalWidth*image.naturalHeight>32000000)return[];
+  const width=image.naturalWidth,height=image.naturalHeight;
+  const regions=[[0,0,width,height],...(width>=height?[[0,0,width/2,height],[width/2,0,width/2,height]]:[[0,0,width,height/2],[0,height/2,width,height/2]])];
+  const views=regions.map(([x,y,w,h])=>{
+   const scale=Math.min(1,512/Math.max(w,h)),canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   const context=canvas.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
+   context.drawImage(image,x,y,w,h,0,0,canvas.width,canvas.height);
+   const data=canvas.toDataURL("image/jpeg",.84);canvas.width=canvas.height=1;return data;
+  });
   if(!modelPromise)modelPromise=import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2").then(({pipeline})=>pipeline("zero-shot-image-classification","Xenova/clip-vit-base-patch32",{device:"wasm"}));
-  const model=await modelPromise,data=c.toDataURL("image/jpeg",.86),found=[];
-  for(const candidate of labels.slice(0,10)){
-   const pair=await model(data,[candidate[1],"a photo without "+candidate[1].replace(/^a photo of /,"")]);
-   if(pair[0]?.label===candidate[1]&&pair[0].score>=.72)found.push({name:candidate[0],kind:"animals",confidence:pair[0].score});
+  const model=await modelPromise,found=new Map();
+  const animalLabels=labels.slice(0,10),sceneLabels=labels.slice(10);
+  for(const view of views){
+   const animalScores=await model(view,animalLabels.map(x=>x[1]));
+   const animalBest=animalScores[0],animal=labels.find(x=>x[1]===animalBest?.label);
+   if(animal&&animalBest.score>=.72){
+    const prior=found.get(animal[0]);if(!prior||animalBest.score>prior.confidence)found.set(animal[0],{name:animal[0],kind:"animals",confidence:animalBest.score});
+   }
+   const sceneScores=await model(view,sceneLabels.map(x=>x[1]));
+   const sceneBest=sceneScores[0],scene=labels.find(x=>x[1]===sceneBest?.label);
+   if(scene&&sceneBest.score>=.42){
+    const kind=scene[0]==="Paysages"?"landscapes":"custom",prior=found.get(scene[0]);
+    if(!prior||sceneBest.score>prior.confidence)found.set(scene[0],{name:scene[0],kind,confidence:sceneBest.score});
+   }
   }
-  const other=await model(data,labels.slice(10).map(x=>x[1])),best=other[0],match=labels.find(x=>x[1]===best?.label);
-  if(match&&best.score>=.38)found.push({name:match[0],kind:match[0]==="Paysages"?"landscapes":"custom",confidence:best.score});
-  return found;
- }finally{URL.revokeObjectURL(u);}
+  return [...found.values()];
+ }finally{URL.revokeObjectURL(objectUrl);}
 }
 async function saveCategories(fileId,cats){const saved=[];for(const c of cats){let q=await db.from("photo_collections").select("id").eq("user_id",user.id).eq("kind",c.kind).eq("name",c.name).limit(1).maybeSingle();if(q.error)throw q.error;let album=q.data;if(!album){q=await db.from("photo_collections").insert({user_id:user.id,kind:c.kind,name:c.name}).select("id").single();if(q.error)throw q.error;album=q.data;}q=await db.from("photo_collection_items").upsert({collection_id:album.id,file_id:fileId,user_id:user.id,source:"automatic",confidence:c.confidence},{onConflict:"collection_id,file_id",ignoreDuplicates:true});if(q.error)throw q.error;saved.push(c.name);}return saved;}
 async function analyzeStoredFile(file){
@@ -122,6 +137,19 @@ async function downloadFile(path){
 async function moveFile(path,destinationFolder){
  return storageAction({action:"move",file_path:path,destination_folder:destinationFolder});
 }
+
+async function findDuplicateFiles(){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("storage_file_index").select("canonical_path,file_name,size_bytes,metadata").eq("owner_id",user.id).eq("app_slug",APP).limit(5000);
+ if(q.error)throw q.error;
+ const groups=new Map();
+ for(const row of q.data||[]){
+  const digest=row.metadata?.sha256;if(typeof digest!=="string"||!/^[a-f0-9]{64}$/i.test(digest))continue;
+  const list=groups.get(digest)||[];list.push({path:row.canonical_path,name:row.file_name,size:Number(row.size_bytes)||0});groups.set(digest,list);
+ }
+ return [...groups.entries()].filter(([,files])=>files.length>1).map(([sha256,files])=>({sha256,files}));
+}
+
 async function listFiles(){
  if(!user)return[];
  const [files,index]=await Promise.all([
@@ -179,4 +207,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,findDuplicateContacts,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
