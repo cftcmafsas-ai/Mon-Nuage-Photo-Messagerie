@@ -711,3 +711,16 @@ body{
  color:#168fe8;
  text-shadow:0 0 7px rgba(22,143,232,.28),0 0 16px rgba(22,143,232,.18);
 }
+
+
+/* Animation du titre Vos souvenirs : arrivée de droite vers la gauche */
+@keyframes souvenirsSlideRightToLeft{
+ from{opacity:0;transform:translateX(72px)}
+ to{opacity:1;transform:translateX(0)}
+}
+.library-head h2{
+ animation:souvenirsSlideRightToLeft 1.15s cubic-bezier(.22,.75,.25,1) both;
+}
+@media(prefers-reduced-motion:reduce){
+ .library-head h2{animation:none!important}
+}
