@@ -698,8 +698,8 @@ body{
 }
 
 
-/* Titre Documents et dossiers : bleu électrique clair */
+/* Titre Documents et dossiers : bleu électrique légèrement plus soutenu */
 .compact-heading h2{
- color:#35aaff;
- text-shadow:0 0 7px rgba(53,170,255,.22),0 0 16px rgba(53,170,255,.12);
+ color:#168fe8;
+ text-shadow:0 0 7px rgba(22,143,232,.28),0 0 16px rgba(22,143,232,.18);
 }
