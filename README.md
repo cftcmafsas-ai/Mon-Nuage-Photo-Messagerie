@@ -19,3 +19,4 @@ Dépôt nouvellement créé. Le prototype sera développé sur une branche de te
 ## Aperçu Cloudflare
 
 La branche `prototype/initial-app-shell` est réservée aux déploiements de prévisualisation Cloudflare Pages. La branche `main` reste la branche de production et ne doit pas être modifiée ni remplacée lors des essais du prototype.
+Déploiement de prévisualisation Cloudflare du prototype initial.
