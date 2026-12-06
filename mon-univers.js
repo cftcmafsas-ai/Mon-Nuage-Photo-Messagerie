@@ -100,8 +100,7 @@ async function contactsAction(body){
  return result.data;
 }
 async function listContacts(search="",includeArchived=false){
- const result=await contactsAction({action:"list",search,include_archived:!!includeArchived,limit:100,offset:0});
- return result.data||[];
+ const all=[];for(let offset=0;offset<10000;offset+=100){const result=await contactsAction({action:"list",search,include_archived:!!includeArchived,limit:100,offset});const page=result.data||[];all.push(...page);if(page.length<100)break;}return all;
 }
 async function createContact(contact){
  const result=await contactsAction({action:"create",...contact});
