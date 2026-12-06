@@ -121,7 +121,7 @@ async function runSmartSearch(filter=""){
  try{
   const contacts=await window.monUnivers.listContacts("");
   const contactById=new Map(contacts.map(contact=>[contact.id,contact]));
-  const aliases={"chiens":["chien","chienne","chiens"],"chats":["chat","chatte","chats"],"animaux":["animal","animaux","chien","chat","cheval","oiseau"]};
+  const aliases={"chien":["chien","chienne","chiens"],"chienne":["chien","chienne","chiens"],"chiens":["chien","chienne","chiens"],"chat":["chat","chatte","chats"],"chatte":["chat","chatte","chats"],"chats":["chat","chatte","chats"],"animaux":["animal","animaux","chien","chat","cheval","oiseau"]};
   const expanded=[...new Set(tokens.flatMap(token=>aliases[token]||[token]))];
   const year=tokens.find(token=>/^(19|20)\d{2}$/.test(token));
   const season=tokens.find(token=>["printemps","ete","automne","hiver"].includes(token));
