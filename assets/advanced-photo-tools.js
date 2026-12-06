@@ -135,9 +135,9 @@ function mountVisualComparison(root){
    return {...file,...computed,width,height,actualSize:blob.size,format:blob.type||"Non indiqué"};
   }finally{URL.revokeObjectURL(objectUrl);}
  }
- function groupResults(results){
+ async function groupResults(results){
   const used=new Set(),groups=[];
-  for(let i=0;i<results.length;i++){if(used.has(i))continue;const base=results[i],group=[base];for(let j=i+1;j<results.length;j++){if(used.has(j))continue;const other=results[j],ratio=Math.abs(base.width/base.height-other.width/other.height)/(base.width/base.height);if(base.hash===other.hash||(ratio<.01&&hamming(base.phash,other.phash)<=4)){group.push(other);used.add(j);}}if(group.length>1)groups.push(group);}
+  for(let i=0;i<results.length;i++){if(used.has(i))continue;const base=results[i],group=[base];for(let j=i+1;j<results.length;j++){if(used.has(j))continue;const other=results[j],ratio=Math.abs(base.width/base.height-other.width/other.height)/(base.width/base.height);if(base.hash===other.hash||(ratio<.01&&hamming(base.phash,other.phash)<=4)){group.push(other);used.add(j);}}if(group.length>1)groups.push(group);if(i%25===0){status.textContent="Regroupement visuel : "+(i+1)+" / "+results.length;await wait();}}
   return groups;
  }
  function render(groups){
@@ -159,11 +159,19 @@ function mountVisualComparison(root){
   if(start.disabled)return;start.disabled=true;stop.disabled=false;cancelled=false;output.replaceChildren();let files=[],errors=0,results=[];
   try{
    const ready=await(window.monUniversReady||Promise.resolve(false));if(!ready||!window.monUnivers.connected)throw Error("Connexion à Mon Univers requise.");
-   files=(await window.monUnivers.listFiles()).filter(f=>f.type==="image");
+   files=await getAllImageFiles();
    if(!files.length){status.textContent="Aucune photo indexée dans Mon Univers.";return;}
-   status.textContent="Initialisation du moteur de comparaison…";await call({type:"init"});
-   for(let i=0;i<files.length;i++){if(cancelled)break;const f=files[i];status.textContent="Comparaison "+(i+1)+" / "+files.length+" : "+f.name;try{results.push(await analyse(f));}catch(e){errors++;console.warn("Comparaison",f.name,e);}await wait();}
-   if(!cancelled){const groups=groupResults(results);render(groups);status.textContent=results.length+" photo(s) analysée(s), "+groups.length+" groupe(s), "+errors+" erreur(s). Aucun fichier supprimé.";}
+   let cache={};const cacheKey="mon-nuage-visual-compare-v1:"+window.monUnivers.user.id;
+   try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))cache=parsed;}catch{}
+   status.textContent="Initialisation du moteur de comparaison…";let workerReady=false;
+   for(let i=0;i<files.length;i++){if(cancelled)break;const f=files[i],key=JSON.stringify([f.id,f.path,f.size,f.created_at]);
+    status.textContent="Comparaison "+(i+1)+" / "+files.length+" : "+f.name;
+    try{const cached=cache[key];if(cached&&/^[a-f0-9]{64}$/.test(cached.hash||"")&&/^[01]{64}$/.test(cached.phash||"")&&Number.isFinite(cached.sharpness)&&cached.width>0&&cached.height>0){results.push({...f,...cached});}
+     else{if(!workerReady){await call({type:"init"});workerReady=true;}const computed=await analyse(f);results.push(computed);const {hash,phash,sharpness,meta,metadataStatus,width,height,actualSize,format}=computed;cache[key]={hash,phash,sharpness,meta,metadataStatus,width,height,actualSize,format};}
+    }catch(e){errors++;console.warn("Comparaison",f.name,e);}await wait();
+   }
+   try{const entries=Object.entries(cache).slice(-1000);localStorage.setItem(cacheKey,JSON.stringify(Object.fromEntries(entries)));}catch(e){status.textContent="Analyse terminée, mais le cache local est plein.";}
+   if(!cancelled){const groups=await groupResults(results);render(groups);status.textContent=results.length+" photo(s) analysée(s), "+groups.length+" groupe(s), "+errors+" erreur(s). Aucun fichier supprimé.";}
    else status.textContent="Analyse arrêtée. "+results.length+" résultat(s) partiel(s), aucune suppression.";
   }catch(e){status.textContent="Comparaison impossible : "+safeError(e);}
   finally{start.disabled=false;stop.disabled=true;closeWorker();}
