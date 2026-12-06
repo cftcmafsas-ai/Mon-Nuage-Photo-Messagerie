@@ -32,7 +32,7 @@ async function getAllImageFiles(){
 }
 function mountFaceAnalysis(root){
  const host=$(root,"#face-analysis");if(!host||host.dataset.mounted)return;host.dataset.mounted="true";
- const intro=node("p","L’analyse des visages est effectuée localement sur cet appareil. Les signatures biométriques restent dans ce navigateur et ne sont pas envoyées à Mon Univers. Les groupes sont des propositions : aucun nom n’est deviné. Vérifiez chaque photo et choisissez vous-même le contact.");
+ const intro=node("p","L’analyse des visages est effectuée localement sur cet appareil. Les signatures biométriques restent uniquement en mémoire pendant cette session : elles ne sont ni enregistrées durablement ni envoyées à Mon Univers. Une nouvelle analyse sera nécessaire après fermeture ou rechargement. Les groupes sont des propositions : aucun nom n’est deviné. Vérifiez chaque photo et choisissez vous-même le contact.");
  const consent=node("label");const consentBox=node("input");consentBox.type="checkbox";consentBox.required=true;consent.append(consentBox,document.createTextNode(" J’accepte de lancer l’analyse locale des visages sur mes photos."));
  const allowLabel=node("label");const allow=node("input");allow.type="checkbox";allowLabel.append(allow,document.createTextNode(" Autoriser la création de nouveaux groupes si les références locales précédentes sont absentes (risque de doublons)."));
  const start=node("button","Analyser les visages et proposer des groupes");start.type="button";start.className="soft-action";const stop=node("button","Arrêter l’analyse");stop.type="button";stop.className="soft-action";stop.disabled=true;
@@ -40,13 +40,9 @@ function mountFaceAnalysis(root){
  const status=node("p","Aucune analyse lancée.");status.setAttribute("role","status");const groupsRoot=node("div");groupsRoot.className="feature-grid two-col";
  host.replaceChildren(intro,consent,allowLabel,start,stop,reset,status,groupsRoot);
  let human=null,busy=false,stopRequested=false;
- const stateKey=()=> "mon-nuage-face-groups-v2:"+window.monUnivers.user.id;
  let state={groups:[],done:[]};
- function loadState(){try{const value=JSON.parse(localStorage.getItem(stateKey())||"{}");if(Array.isArray(value.groups)&&Array.isArray(value.done))state=value;}catch{state={groups:[],done:[]};}
-  state.groups=state.groups.filter(g=>g&&typeof g.id==="string"&&Array.isArray(g.embedding)&&g.embedding.length>0&&g.embedding.every(Number.isFinite));
-  state.done=state.done.filter(x=>typeof x==="string");
- }
- function save(){try{localStorage.setItem(stateKey(),JSON.stringify(state));}catch(e){status.textContent="Mémoire locale insuffisante : les signatures ne peuvent pas être conservées. Libérez de l’espace ou effacez l’analyse.";throw e;}}
+ function loadState(){state={groups:[],done:[]};}
+ function save(){return true;}
  async function draw(){
   const ready=await(window.monUniversReady||Promise.resolve(false));if(!ready||!window.monUnivers?.connected)throw Error("Connexion à Mon Univers requise.");
   const [groups,contacts,files]=await Promise.all([window.monUnivers.listFaceGroups(),window.monUnivers.listContacts(""),getAllImageFiles()]);
@@ -106,7 +102,7 @@ function mountFaceAnalysis(root){
   finally{busy=false;start.disabled=false;stop.disabled=true;reset.disabled=false;allow.disabled=false;}
  });
  stop.addEventListener("click",()=>{stopRequested=true;stop.disabled=true;status.textContent="Arrêt demandé ; fin de la photo en cours…";});
- reset.addEventListener("click",()=>{if(!window.confirm("Effacer les signatures de visages et l’historique d’analyse conservés dans CE navigateur ? Les photos, contacts et collections de Mon Univers ne seront pas supprimés."))return;localStorage.removeItem(stateKey());state={groups:[],done:[]};status.textContent="Signatures locales effacées. Les albums et photos enregistrés dans Mon Univers sont conservés.";});
+ reset.addEventListener("click",()=>{if(!window.confirm("Effacer les signatures de visages et l’historique de cette session ? Les photos, contacts et collections de Mon Univers ne seront pas supprimés."))return;state={groups:[],done:[]};status.textContent="Signatures biométriques effacées de la mémoire de cette session. Les albums et photos de Mon Univers sont conservés.";});
  loadState();draw().catch(e=>{status.textContent="Chargement des groupes impossible : "+safeError(e);});
 }
 function mountVisualComparison(root){
@@ -176,8 +172,7 @@ function mountVisualComparison(root){
    const ready=await(window.monUniversReady||Promise.resolve(false));if(!ready||!window.monUnivers.connected)throw Error("Connexion à Mon Univers requise.");
    files=await getAllImageFiles();
    if(!files.length){status.textContent="Aucune photo indexée dans Mon Univers.";return;}
-   let cache={};const cacheKey="mon-nuage-visual-compare-v1:"+window.monUnivers.user.id;
-   try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))cache=parsed;}catch{}
+   let cache={};
    status.textContent="Initialisation du moteur de comparaison…";let workerReady=false;
    for(let i=0;i<files.length;i++){if(cancelled)break;const f=files[i],key=JSON.stringify([f.id,f.storage_path,f.size,f.created_at]);
     status.textContent="Comparaison "+(i+1)+" / "+files.length+" : "+f.name;
@@ -185,7 +180,7 @@ function mountVisualComparison(root){
      else{if(!workerReady){await call({type:"init"});workerReady=true;}const computed=await analyse(f);results.push(computed);const {hash,phash,sharpness,meta,metadataStatus,width,height,actualSize,format}=computed;cache[key]={hash,phash,sharpness,meta,metadataStatus,width,height,actualSize,format};}
     }catch(e){errors++;console.warn("Comparaison",f.name,e);}await wait();
    }
-   try{const entries=Object.entries(cache).slice(-1000);localStorage.setItem(cacheKey,JSON.stringify(Object.fromEntries(entries)));}catch(e){status.textContent="Analyse terminée, mais le cache local est plein.";}
+
    if(!cancelled){const groups=await groupResults(results);render(groups);status.textContent=results.length+" photo(s) analysée(s), "+groups.length+" groupe(s), "+errors+" erreur(s). Aucun fichier supprimé.";}
    else status.textContent="Analyse arrêtée. "+results.length+" résultat(s) partiel(s), aucune suppression.";
   }catch(e){status.textContent="Comparaison impossible : "+safeError(e);}
