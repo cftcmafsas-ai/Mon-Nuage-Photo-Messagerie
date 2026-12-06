@@ -40,9 +40,9 @@ L'interface recharge maintenant les fichiers après la fin de l'authentification
 
 ### Raccordement du prototype
 
-Le service central `app-storage` et le client utilisent désormais le bucket privé unique `mon-univers-private`. La branche de test Mon Univers autorise explicitement et uniquement l'origine Cloudflare Pages du prototype Mon Nuage, et `create-app-session` redirige une demande provenant de cette origine vers le même hôte de test pour le slug `mon-nuage`. Cette exception est limitée à l'URL de test exacte ; elle ne permet pas d'autres domaines `pages.dev`.
+Le client et la fonction centrale `app-storage` utilisent le bucket `mon-univers`. Le code du prototype vérifie le compte connecté et le droit `app_access` pour `mon-nuage`. Les dernières versions de la branche ont passé les contrôles de syntaxe et les déploiements Cloudflare Pages.
 
-**Important :** ces modifications GitHub sont uniquement présentes sur les branches de prototype. Elles ne signifient pas que les Edge Functions ont été déployées, que le registre central et les droits ont été vérifiés en production, ni que l'URL Cloudflare affiche déjà les derniers commits. Le test réel de bout en bout reste à effectuer avant de déclarer le raccordement opérationnel.
+**Limite de test :** l'origine officielle `mon-nuage.rodolphetorrestirado.com` est autorisée par le CORS central. L'origine d'aperçu Cloudflare `pages.dev` ne l'est pas actuellement ; un déploiement statique réussi ne prouve donc pas que les appels Edge fonctionnent depuis l'aperçu. Le test complet doit se faire sur le domaine officiel autorisé ou après ajout de l'origine d'aperçu exacte dans Mon Univers et redéploiement des fonctions concernées. Aucun CORS générique `pages.dev` n'est ajouté.
 
 ## État du prototype après le lot de travail du 6 décembre 2026
 
@@ -99,14 +99,14 @@ Les modules suivants ont été examinés mais ne sont pas copiés tels quels, ca
 - Les modules d'apparence et de raccourcis redondants ne sont pas importés : l'interface actuelle est déjà construite autour du nouveau design clair.
 
 ### Travaux fonctionnels restants
-1. Déployer et tester les Edge Functions centrales modifiées sur l'environnement de test, puis valider le parcours SSO complet depuis Mon Univers.
+1. Valider le parcours de bout en bout avec les Edge Functions centrales existantes, l'authentification et les droits depuis le domaine autorisé.
 2. Migrer les métadonnées métier des tables historiques vers `app-records` après validation des contrats et des politiques RLS.
-3. Compléter les dossiers : création, déplacement, navigation, téléchargement et classement depuis l'interface.
+3. Compléter la gestion documentaire : pagination, renommage des dossiers, organisation avancée et aperçus adaptés aux formats.
 4. Construire la messagerie interne réelle : conversations, contacts, pièces jointes, notifications, appels et règles de consentement pour tout enregistrement.
 5. Construire les partages et permissions réels, et relier les documents et médias aux conversations.
 6. Compléter les groupes d'animaux récurrents avec validation, renommage, fusion et séparation ; distinguer ces groupes des simples catégories d'espèces.
 7. Valider sur appareils réels la fonction Personnes facultative : analyse locale des visages après consentement, groupes proposés sans nom automatique, association à un contact uniquement après confirmation. Les signatures biométriques restent en mémoire vive pendant la session et ne sont ni stockées durablement ni envoyées à Mon Univers. Les associations photo-groupe et le contact confirmé sont conservés, mais la comparaison automatique avec ces références n'est pas persistante après fermeture ; une reconstitution temporaire est maintenant tentée depuis les photos des groupes déjà associés manuellement à un contact, uniquement lorsqu'une photo de référence contient un seul visage détecté. Les cas ambigus restent bloqués et demandent une validation ou une nouvelle référence ; aucune reconnaissance continue n'est promise sans cette étape.
-8. Construire une recherche unifiée fiable sur fichiers, dates, catégories confirmées, contacts et conversations.
+8. Étendre la recherche actuelle aux métadonnées de lieux autorisées et aux conversations lorsque le service de messagerie sera disponible.
 9. Ajouter les parcours de migration documentés pour Google Photos, Photos iCloud, WhatsApp, Messenger et Messages/iMessage, en respectant les exports et API officiels.
 10. Exécuter les tests de bout en bout sur l'adresse Cloudflare de test et corriger tous les défauts avant de commencer le relooking.
 
