@@ -40,6 +40,7 @@ async function hydrateCentralLibrary(){
   });
   nextPhotoId=importedPhotos.length+1;
   renderImportedLibrary();renderCollections();renderImportPreview();
+  if($("#generic")?.classList.contains("active")){const heading=$("#generic-title")?.textContent||"";if(heading.startsWith("Documents"))renderDocuments();if(heading.startsWith("Personnes"))renderPeopleCategories();}
   announceLibraryReady(importedPhotos.length);
  }catch(error){console.error("Chargement de la bibliothèque centrale impossible",error);notify("La bibliothèque centrale n'a pas pu être rechargée : "+(error.message||error))}
 }
