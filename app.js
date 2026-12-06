@@ -180,12 +180,12 @@ async function addSelectedFiles(fileList){
   for(const file of files){
    importProgress.current=file.name;renderImportPreview();
    try{
-    const saved=await window.monUnivers.importFile(file);
+    const saved=await window.monUnivers.importFile(file);failedImportFiles=failedImportFiles.filter(item=>!(item.name===file.name&&item.size===file.size&&item.lastModified===file.lastModified));
     if(saved.duplicate){skipped++;}
     else{
      const kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
      importedPhotos.push({id:nextPhotoId++,centralId:saved.id,storagePath:saved.path,folder:(file.webkitRelativePath||"").split("/").slice(0,-1).join("/"),file:{name:file.name,size:file.size,lastModified:saved.captureDate?new Date(saved.captureDate).getTime():(file.lastModified||Date.now()),webkitRelativePath:file.webkitRelativePath||""},captureDate:saved.captureDate||null,url:saved.url,favorite:false,kind,kindLabel:labels[kind],autoCategories:saved.categories,analysisNote:saved.analysisNote});
-     added++;failedImportFiles=failedImportFiles.filter(item=>!(item.name===file.name&&item.size===file.size&&item.lastModified===file.lastModified));
+     added++;
     }
    }catch(error){failed++;if(!failedImportFiles.some(item=>item.name===file.name&&item.size===file.size&&item.lastModified===file.lastModified))failedImportFiles.push(file);console.warn("Import impossible pour "+file.name,error);}
    importProgress.done++;importProgress.added=added;importProgress.skipped=skipped;importProgress.failed=failed;renderImportPreview();renderImportedLibrary();
