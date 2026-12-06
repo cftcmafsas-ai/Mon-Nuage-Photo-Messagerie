@@ -66,7 +66,7 @@ Les fonctions ci-dessous ont été reprises dans le prototype sous une forme com
 - **Recherche de contacts** : module `assets/contact-search.js` repris et activé pour les sélecteurs de contacts et de groupes de visages, avec recherche clavier et suggestions accessibles.
 - **Comparaison visuelle** : empreinte SHA-256, empreinte perceptuelle, dimensions, netteté indicative et métadonnées EXIF ; les ressemblances restent des propositions, aucune suppression automatique ; export du rapport CSV ajouté.
 - **Collections et documents** : collections, favoris, navigation, création de dossiers, déplacement, renommage et téléchargement raccordés aux fonctions centrales disponibles.
-- **Apparence des dossiers** : choix de symboles de dossiers récupéré, avec préférence enregistrée dans Mon Univers plutôt que dans `localStorage`.
+- **Apparence des dossiers** : choix de symboles et de couvertures de dossiers récupéré ; les symboles et les références aux photos de couverture sont enregistrés dans les préférences centrales Mon Univers, jamais dans `localStorage`.
 
 Les modules historiques d'authentification, de stockage, de synchronisation Google Drive/USB, de cache temporaire et de gestion de session ne doivent pas être importés tels quels : ils utilisent l'ancien modèle technique et risqueraient de recréer un stockage ou une identité parallèles. Les fonctions de messagerie électronique de l'ancien site (`central-mail.js`) ne constituent pas une messagerie instantanée et ne remplacent pas le futur service de conversations de Mon Univers.
 
