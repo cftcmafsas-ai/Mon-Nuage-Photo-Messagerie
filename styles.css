@@ -1491,3 +1491,8 @@ body{
 
 .import-progress{display:block;width:100%;height:8px;margin:10px 0 4px;accent-color:#79a9cf;border:0;border-radius:99px;overflow:hidden}
 .import-progress-status{display:block;color:#7991a5;font-size:12px;overflow-wrap:anywhere}
+
+
+.contact-extra-details{margin:8px 0;padding:10px 12px;border:1px solid #e4edf5;border-radius:12px;background:#fbfdff;color:#71869a}
+.contact-extra-details>summary{cursor:pointer;color:#55718a;font-weight:600;font-size:13px}
+.contact-extra-details p{margin:7px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
