@@ -135,7 +135,7 @@ async function runSmartSearch(filter=""){
    const date=item.captureDate||(item.file.lastModified?new Date(item.file.lastModified).toISOString():"");
    const haystack=normalizeSearchText([item.file.name,item.folder,...(item.autoCategories||[]),...linked.map(x=>x.display_name),...collectionNames].join(" "));
    let score=terms.filter(term=>haystack.includes(normalizeSearchText(term))).length;
-   if(filter==="personnes")score=linked.length?Math.max(score,1):0;
+   if(filter==="personnes"){const peopleMatch=linked.length&&(!terms.length||linked.some(contact=>terms.some(term=>normalizeSearchText(contact.display_name).includes(normalizeSearchText(term)))));score=peopleMatch?Math.max(score,1):0;}
    if(filter==="animaux"){const animalMatch=(item.autoCategories||[]).some(value=>/animal|chien|chat|cheval|oiseau|faune/i.test(value));score=animalMatch?Math.max(score,1):0;}
    if(filter==="collections")score=collectionNames.length?Math.max(score,1):0;
    if(filter==="documents")score=item.kind==="file"?Math.max(score,1):0;
@@ -144,7 +144,7 @@ async function runSmartSearch(filter=""){
    if(season){const month=date?new Date(date).getMonth()+1:0;if(seasonMonths[season].includes(month))score++;else score=0;}
    return{item,linked,date,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||String(b.date).localeCompare(String(a.date))).slice(0,60);
-  const contactMatches=contacts.filter(contact=>filter==="personnes"||terms.some(term=>normalizeSearchText([contact.display_name,contact.first_name,contact.last_name,contact.email,contact.company].join(" ")).includes(normalizeSearchText(term))));
+  const contactMatches=contacts.filter(contact=>!terms.length?filter==="personnes":terms.some(term=>normalizeSearchText([contact.display_name,contact.first_name,contact.last_name,contact.email,contact.company].join(" ")).includes(normalizeSearchText(term))));
   root.replaceChildren();const summary=document.createElement("p");summary.className="search-result-summary";summary.textContent=ranked.length+" contenu(s) trouvé(s)"+(contactMatches.length?" · "+contactMatches.length+" contact(s) correspondant(s)":"")+". Correspondances classées par pertinence.";root.append(summary);
   if(!ranked.length&&!contactMatches.length){const empty=document.createElement("div");empty.className="notice-panel";empty.textContent="Aucune correspondance dans les informations actuellement indexées. Les lieux, conversations et contenus non importés ne sont pas encore recherchés.";root.append(empty);return;}
   if(contactMatches.length){const heading=document.createElement("h3");heading.textContent="Contacts";root.append(heading);for(const contact of contactMatches.slice(0,12)){const row=document.createElement("article");row.className="search-result-row";const title=document.createElement("b");title.textContent=contact.display_name;const meta=document.createElement("span");meta.textContent=[contact.email,contact.phone,contact.company].filter(Boolean).join(" · ")||"Contact central";row.append(title,meta);root.append(row);}}
