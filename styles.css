@@ -674,3 +674,25 @@ body{
  .folder-card,.folder-visual,.feature-card,.feature-icon{animation:none!important}
  .folder-card:hover,.feature-card:hover{transform:none}
 }
+
+
+/* Liserés électriques colorés pour les trois cartes Documents */
+@keyframes folderBlueElectric{
+ 0%,100%{border-color:rgba(83,177,244,.72);box-shadow:0 13px 30px rgba(58,111,151,.14),0 0 0 1px rgba(54,164,241,.48),0 0 10px rgba(45,165,248,.34),0 0 22px rgba(45,165,248,.16),inset 0 1px rgba(255,255,255,.9)}
+ 50%{border-color:#65c5ff;box-shadow:0 15px 32px rgba(58,111,151,.16),0 0 0 2px rgba(44,168,255,.72),0 0 17px rgba(38,166,255,.72),0 0 34px rgba(38,166,255,.4),inset 0 1px rgba(255,255,255,.98)}
+}
+@keyframes folderVioletElectric{
+ 0%,100%{border-color:rgba(165,126,235,.72);box-shadow:0 13px 30px rgba(88,76,133,.13),0 0 0 1px rgba(151,108,235,.46),0 0 10px rgba(151,108,235,.32),0 0 22px rgba(151,108,235,.15),inset 0 1px rgba(255,255,255,.9)}
+ 50%{border-color:#c4a0ff;box-shadow:0 15px 32px rgba(88,76,133,.16),0 0 0 2px rgba(157,111,247,.72),0 0 17px rgba(157,111,247,.7),0 0 34px rgba(157,111,247,.38),inset 0 1px rgba(255,255,255,.98)}
+}
+@keyframes folderPeachElectric{
+ 0%,100%{border-color:rgba(237,153,111,.74);box-shadow:0 13px 30px rgba(135,91,67,.13),0 0 0 1px rgba(235,143,96,.46),0 0 10px rgba(239,143,91,.32),0 0 22px rgba(239,143,91,.15),inset 0 1px rgba(255,255,255,.9)}
+ 50%{border-color:#ffb27f;box-shadow:0 15px 32px rgba(135,91,67,.16),0 0 0 2px rgba(255,143,83,.72),0 0 17px rgba(255,143,83,.7),0 0 34px rgba(255,143,83,.38),inset 0 1px rgba(255,255,255,.98)}
+}
+.folder-card.folder-blue{border:1.5px solid rgba(83,177,244,.72);animation:folderCardFloat 5.4s ease-in-out infinite,folderBlueElectric 3.1s ease-in-out infinite}
+.folder-card.folder-lilac{border:1.5px solid rgba(165,126,235,.72);animation:folderCardFloat 5.4s ease-in-out .45s infinite,folderVioletElectric 3.4s ease-in-out infinite}
+.folder-card.folder-peach{border:1.5px solid rgba(237,153,111,.74);animation:folderCardFloat 5.4s ease-in-out .9s infinite,folderPeachElectric 3.3s ease-in-out infinite}
+.folder-card.folder-blue:hover,.folder-card.folder-lilac:hover,.folder-card.folder-peach:hover{animation-play-state:paused;transform:translateY(-5px) scale(1.012)}
+@media(prefers-reduced-motion:reduce){
+ .folder-card.folder-blue,.folder-card.folder-lilac,.folder-card.folder-peach{animation:none!important}
+}
