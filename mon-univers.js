@@ -81,6 +81,10 @@ async function mergeContacts(keepId,mergeId){
  const result=await contactsAction({action:"merge",keep_contact_id:keepId,merge_contact_id:mergeId});
  return result.data;
 }
+async function findDuplicateContacts(){
+ const result=await contactsAction({action:"find-duplicates"});
+ return result.data||{scanned_contacts:0,duplicates:[]};
+}
 async function storageAction(body){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  const result=await db.functions.invoke("app-storage",{body:{...body,app_slug:APP}});
