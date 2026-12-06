@@ -126,26 +126,26 @@ async function runSmartSearch(filter=""){
   const seasonMonths={printemps:[3,4,5],été:[6,7,8],automne:[9,10,11],hiver:[12,1,2]};
   const stop=new Set(["photo","photos","image","images","mon","ma","mes","de","du","des","la","le","les","un","une","en","et","à","au","aux","pour","avec","dans","sur","retrouve","cherche","chercher"]);
   const terms=expanded.filter(token=>!stop.has(token)&&!/^(19|20)\d{2}$/.test(token)&&!["printemps","été","automne","hiver"].includes(token));
-  const photos=importedPhotos.filter(item=>item.kind==="photo"||item.kind==="video");
+  const photos=importedPhotos.filter(item=>filter==="documents"?item.kind==="file":item.kind==="photo"||item.kind==="video");
   const ranked=photos.map(item=>{
    const linked=(item.contactIds||[]).map(id=>contactById.get(id)).filter(Boolean);
    const collectionNames=(item.collectionIds||[]).map(id=>collections.find(col=>String(col.id)===String(id))?.name||"");
    const date=item.captureDate||(item.file.lastModified?new Date(item.file.lastModified).toISOString():"");
    const haystack=normalizeSearchText([item.file.name,item.folder,...(item.autoCategories||[]),...linked.map(x=>x.display_name),...collectionNames].join(" "));
    let score=terms.filter(term=>haystack.includes(normalizeSearchText(term))).length;
-   if(filter==="personnes"&&!linked.length)score=0;
-   if(filter==="animaux"&&!(item.autoCategories||[]).some(value=>/animal|chien|chat|cheval|oiseau|faune/i.test(value)))score=0;
-   if(filter==="collections"&&!collectionNames.length)score=0;
-   if(filter==="documents")score=0;
+   if(filter==="personnes")score=linked.length?Math.max(score,1):0;
+   if(filter==="animaux"){const animalMatch=(item.autoCategories||[]).some(value=>/animal|chien|chat|cheval|oiseau|faune/i.test(value));score=animalMatch?Math.max(score,1):0;}
+   if(filter==="collections")score=collectionNames.length?Math.max(score,1):0;
+   if(filter==="dates")score=date?Math.max(score,1):0;
    if(year){if(date.startsWith(year))score++;else score=0;}
    if(season){const month=date?new Date(date).getMonth()+1:0;if(seasonMonths[season].includes(month))score++;else score=0;}
    return{item,linked,date,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||String(b.date).localeCompare(String(a.date))).slice(0,60);
-  const contactMatches=contacts.filter(contact=>terms.some(term=>normalizeSearchText([contact.display_name,contact.first_name,contact.last_name,contact.email,contact.company].join(" ")).includes(normalizeSearchText(term))));
+  const contactMatches=contacts.filter(contact=>filter==="personnes"||terms.some(term=>normalizeSearchText([contact.display_name,contact.first_name,contact.last_name,contact.email,contact.company].join(" ")).includes(normalizeSearchText(term))));
   root.replaceChildren();const summary=document.createElement("p");summary.className="search-result-summary";summary.textContent=ranked.length+" contenu(s) trouvé(s)"+(contactMatches.length?" · "+contactMatches.length+" contact(s) correspondant(s)":"")+". Correspondances classées par pertinence.";root.append(summary);
   if(!ranked.length&&!contactMatches.length){const empty=document.createElement("div");empty.className="notice-panel";empty.textContent="Aucune correspondance dans les informations actuellement indexées. Les lieux, conversations et contenus non importés ne sont pas encore recherchés.";root.append(empty);return;}
   if(contactMatches.length){const heading=document.createElement("h3");heading.textContent="Contacts";root.append(heading);for(const contact of contactMatches.slice(0,12)){const row=document.createElement("article");row.className="search-result-row";const title=document.createElement("b");title.textContent=contact.display_name;const meta=document.createElement("span");meta.textContent=[contact.email,contact.phone,contact.company].filter(Boolean).join(" · ")||"Contact central";row.append(title,meta);root.append(row);}}
-  if(ranked.length){const heading=document.createElement("h3");heading.textContent="Photos et vidéos";root.append(heading);for(const result of ranked){const row=document.createElement("article");row.className="search-result-row";const title=document.createElement("b");title.textContent=result.item.file.name;const meta=document.createElement("span");meta.textContent=[result.date?new Date(result.date).toLocaleDateString("fr-FR"):"Date inconnue",...(result.item.autoCategories||[]),...result.linked.map(x=>x.display_name)].filter(Boolean).join(" · ");row.append(title,meta);if(result.item.kind==="photo"&&result.item.url){const img=document.createElement("img");img.src=result.item.url;img.alt=result.item.file.name;img.loading="lazy";row.prepend(img);}root.append(row);}}
+  if(ranked.length){const heading=document.createElement("h3");heading.textContent=filter==="documents"?"Documents":"Photos et vidéos";root.append(heading);for(const result of ranked){const row=document.createElement("article");row.className="search-result-row";const title=document.createElement("b");title.textContent=result.item.file.name;const meta=document.createElement("span");meta.textContent=[result.date?new Date(result.date).toLocaleDateString("fr-FR"):"Date inconnue",...(result.item.autoCategories||[]),...result.linked.map(x=>x.display_name)].filter(Boolean).join(" · ");row.append(title,meta);if(result.item.kind==="photo"&&result.item.url){const img=document.createElement("img");img.src=result.item.url;img.alt=result.item.file.name;img.loading="lazy";row.prepend(img);}root.append(row);}}
  }catch(error){root.textContent="Recherche indisponible : "+(error.message||error);}
 }
 function renderImportedLibrary(){
