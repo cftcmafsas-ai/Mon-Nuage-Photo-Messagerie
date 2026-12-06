@@ -1427,3 +1427,25 @@ body{
 @media(prefers-reduced-motion:reduce){
  .sidebar,.topbar{animation:none!important;border-color:#168fe8;box-shadow:0 0 0 1px rgba(22,143,232,.3),0 0 12px rgba(22,143,232,.24)}
 }
+
+
+/* Accueil : contours bleu électrique sur Recherche intuitive et Votre médiathèque.
+   Les fonds, contenus et commandes intérieurs restent inchangés. */
+.search-panel,
+.library-panel{
+ border:1.5px solid #168fe8;
+ animation:mainFrameElectricBlue 3.2s ease-in-out infinite;
+}
+.search-panel{border-radius:17px}
+.library-panel{border-radius:27px}
+@media(max-width:760px){
+ .search-panel{border-radius:16px}
+ .library-panel{border-radius:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ .search-panel,.library-panel{
+  animation:none!important;
+  border-color:#168fe8;
+  box-shadow:0 0 0 1px rgba(22,143,232,.3),0 0 12px rgba(22,143,232,.24);
+ }
+}
