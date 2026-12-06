@@ -86,7 +86,7 @@ document.addEventListener("click",e=>{if(!profileMenu.hidden&&!profileMenu.conta
 
 
 let libraryFilter="all",libraryView="grid";
-$("[data-library-filter]").forEach(b=>b.addEventListener("click",()=>{activeLibraryFilter=b.dataset.libraryFilter;$("[data-library-filter]").forEach(x=>x.classList.toggle("active",x===b));renderPhotoLibrary();notify("Filtre « "+b.textContent+" » appliqué.")}));
+$$("[data-library-filter]").forEach(b=>b.addEventListener("click",()=>{activeLibraryFilter=b.dataset.libraryFilter;$$("[data-library-filter]").forEach(x=>x.classList.toggle("active",x===b));renderPhotoLibrary();notify("Filtre « "+b.textContent+" » appliqué.")}));
 $$("[data-library-view]").forEach(b=>b.addEventListener("click",()=>{libraryView=b.dataset.libraryView;$$("[data-library-view]").forEach(x=>x.classList.toggle("active",x===b));$("#library-empty").classList.toggle("list-mode",libraryView==="list");notify(libraryView==="grid"?"Affichage en grille sélectionné.":"Affichage en liste sélectionné.")}));
 $("#library-sort").addEventListener("change",e=>{activeLibrarySort=e.target.value;renderPhotoLibrary();notify("Tri appliqué : "+e.target.options[e.target.selectedIndex].text)});
 
