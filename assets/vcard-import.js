@@ -20,5 +20,5 @@ export function parseVCardText(text){
 }
 export function findVCardDuplicates(incoming,existing){
  const emails=new Set(),phones=new Set();for(const contact of existing||[]){if(contact.email)emails.add(String(contact.email).trim().toLowerCase());if(contact.phone){const p=String(contact.phone).replace(/\D/g,"");if(p)phones.add(p);}}
- return incoming.map(contact=>{const email=String(contact.email||"").trim().toLowerCase(),phone=String(contact.phone||"").replace(/\D/g,"");return {...contact,_duplicate:!!((email&&emails.has(email))||(phone&&phones.has(phone)))};});
+ return incoming.map(contact=>{const email=String(contact.email||"").trim().toLowerCase(),phone=String(contact.phone||"").replace(/\D/g,"");const duplicate=!!((email&&emails.has(email))||(phone&&phones.has(phone)));if(email)emails.add(email);if(phone)phones.add(phone);return {...contact,_duplicate:duplicate};});
 }
