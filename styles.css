@@ -978,3 +978,122 @@ body{
   0 16px 38px rgba(103,72,160,.16),
   inset 0 1px 0 rgba(255,255,255,.98);
 }
+
+
+/* Collections : même animation ample et contours électriques que la messagerie */
+#generic-content .collections-workspace{
+ position:relative;
+ animation:collectionsWorkspaceIn .85s cubic-bezier(.2,.7,.25,1) both;
+}
+#generic-content .collections-workspace .feature-toolbar,
+#generic-content .collections-workspace .collection-create,
+#generic-content .collections-workspace .collection-detail,
+#generic-content .collections-workspace .collection-empty{
+ position:relative;
+ overflow:hidden;
+ border:1.5px solid #a855f7;
+ border-radius:20px;
+ background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(239,232,255,.62) 55%,rgba(226,242,255,.7));
+ box-shadow:0 0 0 1px rgba(168,85,247,.28),0 0 13px rgba(168,85,247,.34),0 0 29px rgba(139,92,246,.2),0 14px 34px rgba(103,72,160,.11),inset 0 1px 0 rgba(255,255,255,.98);
+ -webkit-backdrop-filter:blur(22px) saturate(170%);
+ backdrop-filter:blur(22px) saturate(170%);
+}
+#generic-content .collections-workspace .feature-toolbar,
+#generic-content .collections-workspace .collection-detail{
+ animation:collectionsPanelDrift 6.4s ease-in-out 1s infinite,collectionsElectricEdge 3.4s ease-in-out infinite;
+}
+#generic-content .collections-workspace .feature-toolbar::before,
+#generic-content .collections-workspace .collection-detail::before,
+#generic-content .collections-workspace .collection-empty::before{
+ content:"";
+ position:absolute;inset:-1px;
+ border-radius:inherit;pointer-events:none;
+ background:linear-gradient(112deg,transparent 12%,rgba(255,255,255,.9) 42%,rgba(216,180,254,.38) 50%,transparent 68%);
+ transform:translateX(-115%);
+ animation:collectionsGlassSweep 5.4s ease-in-out .7s infinite;
+}
+#generic-content .collections-workspace .collection-card{
+ position:relative;
+ overflow:hidden;
+ border:1.5px solid rgba(168,85,247,.72);
+ border-radius:18px;
+ background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(238,230,255,.68) 58%,rgba(225,241,255,.76));
+ box-shadow:0 0 0 1px rgba(168,85,247,.22),0 0 11px rgba(168,85,247,.28),0 0 24px rgba(139,92,246,.15),0 12px 27px rgba(55,105,144,.13),inset 0 1px #fff;
+ animation:collectionsCardFloat 5.2s ease-in-out infinite,collectionsElectricEdge 3.6s ease-in-out infinite;
+ transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;
+}
+#generic-content .collections-workspace .collection-card:nth-child(2){animation-delay:.35s,.4s}
+#generic-content .collections-workspace .collection-card:nth-child(3){animation-delay:.7s,.8s}
+#generic-content .collections-workspace .collection-card:nth-child(4){animation-delay:1.05s,1.2s}
+#generic-content .collections-workspace .collection-card::after{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(112deg,transparent 15%,rgba(255,255,255,.85) 45%,transparent 68%);
+ transform:translateX(-120%);animation:collectionsGlassSweep 6s ease-in-out 1s infinite;
+}
+#generic-content .collections-workspace .collection-card:hover{
+ animation-play-state:paused;
+ transform:translateY(-7px) scale(1.018);
+ border-color:#c026ff;
+ box-shadow:0 0 0 1px rgba(192,38,255,.48),0 0 17px rgba(168,85,247,.58),0 0 35px rgba(139,92,246,.34),0 17px 35px rgba(103,72,160,.16),inset 0 1px #fff;
+}
+#generic-content .collections-workspace .collection-card-art{
+ position:relative;z-index:1;
+ animation:collectionsIconFloat 3.7s ease-in-out infinite;
+ filter:drop-shadow(0 0 10px rgba(168,85,247,.42));
+}
+#generic-content .collections-workspace .collection-card-copy,
+#generic-content .collections-workspace .collection-card-arrow{position:relative;z-index:1}
+#generic-content .collections-workspace .collection-add-panel{
+ border:1.5px solid rgba(168,85,247,.58);
+ background:linear-gradient(130deg,rgba(255,255,255,.76),rgba(239,232,255,.5));
+ box-shadow:0 0 15px rgba(168,85,247,.13),inset 0 1px #fff;
+ -webkit-backdrop-filter:blur(18px) saturate(160%);
+ backdrop-filter:blur(18px) saturate(160%);
+}
+#generic-content .collections-workspace .collection-add-list label,
+#generic-content .collections-workspace .local-gallery-item{
+ border:1px solid rgba(168,85,247,.24);
+ border-radius:13px;
+ background:rgba(255,255,255,.72);
+ box-shadow:0 5px 15px rgba(117,91,165,.08),inset 0 1px #fff;
+ transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+#generic-content .collections-workspace .collection-add-list label:hover,
+#generic-content .collections-workspace .local-gallery-item:hover{
+ transform:translateY(-3px);
+ border-color:rgba(168,85,247,.68);
+ box-shadow:0 9px 20px rgba(145,75,220,.17),0 0 13px rgba(168,85,247,.16);
+}
+#generic-content .collections-workspace .collection-detail-head,
+#generic-content .collections-workspace .collection-add-panel,
+#generic-content .collections-workspace .local-gallery-grid{
+ animation:collectionsContentIn .7s cubic-bezier(.2,.7,.25,1) both;
+}
+@keyframes collectionsWorkspaceIn{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+@keyframes collectionsPanelDrift{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.006)}}
+@keyframes collectionsCardFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes collectionsIconFloat{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-10px) rotate(5deg) scale(1.08)}}
+@keyframes collectionsGlassSweep{0%,18%{transform:translateX(-115%)}58%,100%{transform:translateX(115%)}}
+@keyframes collectionsElectricEdge{0%,100%{border-color:rgba(168,85,247,.66);box-shadow:0 0 0 1px rgba(168,85,247,.25),0 0 11px rgba(168,85,247,.3),0 0 23px rgba(139,92,246,.16),inset 0 1px #fff}50%{border-color:#d0aaff;box-shadow:0 0 0 2px rgba(192,132,252,.48),0 0 18px rgba(168,85,247,.55),0 0 34px rgba(139,92,246,.3),inset 0 1px #fff}}
+@keyframes collectionsContentIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ #generic-content .collections-workspace .collection-card{animation-duration:5.8s,3.8s}
+ #generic-content .collections-workspace .feature-toolbar{animation-duration:6.8s,3.8s}
+}
+@media(prefers-reduced-motion:reduce){
+ #generic-content .collections-workspace,
+ #generic-content .collections-workspace .feature-toolbar,
+ #generic-content .collections-workspace .collection-create,
+ #generic-content .collections-workspace .collection-detail,
+ #generic-content .collections-workspace .collection-empty,
+ #generic-content .collections-workspace .collection-card,
+ #generic-content .collections-workspace .collection-card-art,
+ #generic-content .collections-workspace .collection-detail-head,
+ #generic-content .collections-workspace .collection-add-panel,
+ #generic-content .collections-workspace .local-gallery-grid,
+ #generic-content .collections-workspace::before,
+ #generic-content .collections-workspace .feature-toolbar::before,
+ #generic-content .collections-workspace .collection-detail::before,
+ #generic-content .collections-workspace .collection-empty::before,
+ #generic-content .collections-workspace .collection-card::after{animation:none!important;transition:none!important}
+}
