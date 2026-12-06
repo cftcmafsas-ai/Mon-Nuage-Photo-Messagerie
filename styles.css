@@ -195,3 +195,7 @@ body{background:radial-gradient(ellipse at 82% 4%,var(--page-glow) 0,transparent
 .collection-detail-head b{display:block;color:#526f86;font:700 12px Manrope}
 .collection-detail-head small{display:block;margin-top:4px;color:#96aaba;font-size:8px}
 @media(max-width:600px){.collection-grid{grid-template-columns:1fr}.collection-create{align-items:stretch}.collection-create input{flex-basis:100%}.collection-create button{flex:1}}
+
+/* Zone stable des rubriques internes */
+#generic-content{display:block;width:100%;max-width:980px;min-height:180px;align-items:stretch}
+#generic-content>.feature-grid,#generic-content>.notice-panel,#generic-content>.smart-search,#generic-content>.settings-panel,#generic-content>.collections-workspace{width:100%}
