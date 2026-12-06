@@ -15,3 +15,7 @@ Interface unifiée de consultation et d'utilisation des espaces Photos et Messag
 ## État initial
 
 Dépôt nouvellement créé. Le prototype sera développé sur une branche de test distincte de `main`. Aucune donnée ancienne ne sera migrée ou supprimée sans inventaire, tests et autorisation explicite.
+
+## Aperçu Cloudflare
+
+La branche `prototype/initial-app-shell` est réservée aux déploiements de prévisualisation Cloudflare Pages. La branche `main` reste la branche de production et ne doit pas être modifiée ni remplacée lors des essais du prototype.
