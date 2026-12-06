@@ -43,6 +43,33 @@ Le service central `app-storage` et le client utilisent désormais le bucket pri
 
 **Important :** ces modifications GitHub sont uniquement présentes sur les branches de prototype. Elles ne signifient pas que les Edge Functions ont été déployées, que le registre central et les droits ont été vérifiés en production, ni que l'URL Cloudflare affiche déjà les derniers commits. Le test réel de bout en bout reste à effectuer avant de déclarer le raccordement opérationnel.
 
+## État du prototype après le lot de travail du 6 décembre 2026
+
+### Déjà présent dans la branche de test
+- Connexion centrale et contrôle du droit d'accès avant tout import.
+- Stockage des originaux dans le bucket privé commun, vérification SHA-256 et inscription dans le catalogue central.
+- Rechargement de la médiathèque après authentification, sans dépendre uniquement du tableau en mémoire.
+- Création de collections, association/retrait de médias et favoris persistés dans les tables existantes.
+- Détection des doublons exacts par empreinte SHA-256 pour les nouveaux imports ; aucun original existant n'est écrasé.
+- Conservation de l'arborescence relative lors de l'import d'un dossier.
+- Lecture des dates EXIF quand disponibles, avec repli sur la date de modification puis la date d'importation.
+- Première classification multi-étiquette et recherche sur les catégories déjà enregistrées.
+- Affichage des documents réellement importés et des dossiers issus d'un import de répertoire.
+
+### Encore nécessaire avant le relooking
+1. Déployer et tester les Edge Functions centrales modifiées sur l'environnement de test, puis valider le parcours SSO complet depuis Mon Univers.
+2. Migrer les métadonnées métier des tables historiques vers `app-records` après validation des contrats et des politiques RLS.
+3. Compléter les dossiers : création, déplacement, navigation, téléchargement et classement depuis l'interface.
+4. Construire la messagerie interne réelle : conversations, contacts, pièces jointes, notifications, appels et règles de consentement pour tout enregistrement.
+5. Construire les partages et permissions réels, et relier les documents et médias aux conversations.
+6. Compléter les groupes d'animaux récurrents avec validation, renommage, fusion et séparation ; distinguer ces groupes des simples catégories d'espèces.
+7. Concevoir la fonction Personnes uniquement après validation des protections de confidentialité, du consentement et des règles de traitement.
+8. Construire une recherche unifiée fiable sur fichiers, dates, catégories confirmées, contacts et conversations.
+9. Ajouter les parcours de migration documentés pour Google Photos, Photos iCloud, WhatsApp, Messenger et Messages/iMessage, en respectant les exports et API officiels.
+10. Exécuter les tests de bout en bout sur l'adresse Cloudflare de test et corriger tous les défauts avant de commencer le relooking.
+
+Le relooking ne commence pas tant que les parcours fonctionnels essentiels ne sont pas validés. Une fonction encore absente doit rester clairement signalée comme telle ; aucune carte statique ne doit laisser croire qu'elle est opérationnelle.
+
 ## Architecture fonctionnelle cible
 
 ### Fichiers et import
