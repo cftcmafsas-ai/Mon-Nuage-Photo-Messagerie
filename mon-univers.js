@@ -134,8 +134,48 @@ async function createFolder(name,parent=""){
 async function downloadFile(path){
  return storageAction({action:"download",file_path:path});
 }
-async function moveFile(path,destinationFolder){
- return storageAction({action:"move",file_path:path,destination_folder:destinationFolder});
+async function moveFile(path,destinationFolder,newName){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const source=String(path||""),root=user.id+"/"+APP+"/";
+ if(!source.startsWith(root))throw Error("Le fichier est hors de votre espace Mon Nuage.");
+ const folder=String(destinationFolder||"").replace(/^\\/+|\\/+$/g,"");
+ if(folder.split("/").some(part=>!part||part==="."||part===".."))throw Error("Dossier de destination invalide.");
+ const name=String(newName||source.split("/").pop()).trim();
+ if(!name||name.length>240||/[\\/\\\\\\u0000-\\u001f]/.test(name)||name==="."||name==="..")throw Error("Nom de fichier invalide.");
+ const result=await storageAction({action:"move",file_path:source,destination_folder:folder,new_file_name:name});
+ const destination=result.destination||[user.id,APP,folder,name].filter(Boolean).join("/");
+ if(destination===source)return result;
+ const oldRelative=source.slice(root.length),oldFolder=oldRelative.includes("/")?oldRelative.slice(0,oldRelative.lastIndexOf("/")):"";
+ const newRelative=destination.slice(root.length),newFolder=newRelative.includes("/")?newRelative.slice(0,newRelative.lastIndexOf("/")):"";
+ let fileRow=null,indexRow=null;
+ try{
+  const file=await db.from("files").select("id").eq("user_id",user.id).eq("storage_path",source).maybeSingle();
+  if(file.error)throw file.error;fileRow=file.data;
+  if(fileRow){const update=await db.from("files").update({storage_path:destination,folder:newFolder,name}).eq("id",fileRow.id).eq("user_id",user.id);if(update.error)throw update.error;}
+  const index=await db.from("storage_file_index").select("id,metadata").eq("owner_id",user.id).eq("app_slug",APP).eq("canonical_path",source).maybeSingle();
+  if(index.error)throw index.error;indexRow=index.data;
+  if(indexRow){
+   const update=await db.from("storage_file_index").update({canonical_path:destination,file_name:name}).eq("id",indexRow.id).eq("owner_id",user.id).eq("app_slug",APP);
+   if(update.error)throw update.error;
+   const replicas=await db.from("storage_file_replicas").update({object_path:destination}).eq("file_id",indexRow.id).eq("owner_id",user.id);
+   if(replicas.error)throw replicas.error;
+  }
+  return {...result,destination};
+ }catch(error){
+  try{
+   if(indexRow)await db.from("storage_file_index").update({canonical_path:source,file_name:source.split("/").pop()}).eq("id",indexRow.id).eq("owner_id",user.id).eq("app_slug",APP);
+   if(fileRow)await db.from("files").update({storage_path:source,folder:oldFolder,name:source.split("/").pop()}).eq("id",fileRow.id).eq("user_id",user.id);
+   await storageAction({action:"move",file_path:destination,destination_folder:oldFolder,new_file_name:source.split("/").pop()});
+  }catch(rollbackError){announce("Déplacement effectué mais synchronisation incomplète. Actualise la bibliothèque avant toute nouvelle opération.","error");}
+  throw error;
+ }
+}
+async function renameFile(path,newName){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const source=String(path||""),root=user.id+"/"+APP+"/";
+ if(!source.startsWith(root))throw Error("Le fichier est hors de votre espace Mon Nuage.");
+ const relative=source.slice(root.length),folder=relative.includes("/")?relative.slice(0,relative.lastIndexOf("/")):"";
+ return moveFile(source,folder,newName);
 }
 
 async function findDuplicateFiles(){
@@ -207,4 +247,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,renameFile,listContacts,createContact,updateContact,archiveContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
