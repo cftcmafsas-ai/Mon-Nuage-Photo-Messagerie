@@ -1469,3 +1469,8 @@ body{
 .contact-quick-link{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #e5eef5}
 .contact-quick-link a{color:#527da4;text-decoration:none}
 .contact-quick-actions [role=status]{font-size:12px;color:#7b8fa1}
+
+
+.contact-central-portrait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid #e4eef5;border-radius:13px;background:#fbfdff}
+.contact-central-portrait img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px #7894aa33}
+.contact-central-portrait select{flex:1;min-width:140px;padding:8px 10px;border:1px solid #dce8f1;border-radius:10px;background:#fff;color:#526e86;font:inherit}
