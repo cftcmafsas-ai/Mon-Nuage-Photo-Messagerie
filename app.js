@@ -112,8 +112,7 @@ async function addSelectedFiles(fileList){
  const connected=await (window.monUniversReady||Promise.resolve(false));
  if(!connected||!window.monUnivers?.connected){notify("Ouvre Mon Nuage depuis Mon Univers pour importer dans ton espace sécurisé. Aucun fichier ne sera conservé uniquement dans cette interface.");return}
  for(const file of files){
-  if(importedPhotos.some(p=>p.file.name===file.name&&p.file.size===file.size&&p.file.lastModified===file.lastModified)){skipped++;continue}
-  try{const saved=await window.monUnivers.importFile(file);if(saved.duplicate){skipped++;notify(saved.analysisNote);continue}const kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
+  try{const saved=await window.monUnivers.importFile(file);if(saved.duplicate){skipped++;await hydrateCentralLibrary();continue}const kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
    importedPhotos.push({id:nextPhotoId++,centralId:saved.id,storagePath:saved.path,folder:(file.webkitRelativePath||"").split("/").slice(0,-1).join("/"),file:{name:file.name,size:file.size,lastModified:saved.captureDate?new Date(saved.captureDate).getTime():(file.lastModified||Date.now()),webkitRelativePath:file.webkitRelativePath||""},captureDate:saved.captureDate||null,url:saved.url,favorite:false,kind,kindLabel:labels[kind],autoCategories:saved.categories,analysisNote:saved.analysisNote});
    added++;renderImportPreview();renderImportedLibrary();notify(saved.analysisNote);
   }catch(error){failed++;notify("Import de "+file.name+" impossible : "+(error.message||error))}
