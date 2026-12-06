@@ -140,6 +140,7 @@ document.addEventListener("change",e=>{
  if(e.target.id==="library-sort"){librarySort=e.target.value;renderImportedLibrary()}
 });
 document.addEventListener("change",e=>{
+ const symbol=e.target.closest("[data-folder-symbol]");if(symbol){const name=decodeURIComponent(symbol.dataset.folderSymbol);folderSymbols={...folderSymbols,[name]:symbol.value};symbol.disabled=true;(async()=>{try{await window.monUnivers.setPreference("folder-symbols",folderSymbols);notify("Symbole du dossier enregistré dans Mon Univers.");}catch(error){notify("Symbole non enregistré : "+(error.message||error));symbol.value="▱";}finally{symbol.disabled=false;}})();return;}
  const move=e.target.closest("[data-move-file]");if(!move)return;
  const source=decodeURIComponent(move.dataset.moveFile),destination=decodeURIComponent(move.value);move.disabled=true;
  (async()=>{try{await window.monUnivers.moveFile(source,destination);notify("Fichier déplacé et catalogue central mis à jour.");await renderDocuments()}catch(error){notify("Déplacement impossible : "+(error.message||error));move.disabled=false}})();
@@ -171,14 +172,17 @@ document.addEventListener("click",e=>{
  if(favorite){const item=importedPhotos.find(p=>String(p.id)===String(favorite.dataset.favoriteImport));if(item&&item.centralId){const next=!item.favorite;(async()=>{try{await window.monUnivers.setFavorite(item.centralId,next);item.favorite=next;renderImportedLibrary();notify(next?"Ajouté aux favoris.":"Retiré des favoris.")}catch(error){notify("Modification du favori impossible : "+(error.message||error))}})()}return}
 });
 let currentDocumentFolder="";
+let folderSymbols={};
+const folderSymbolChoices=["📁","📷","🎞️","🎵","📄","⭐","❤️","🔖","🏠","💼","🗂️","🪷","🌐","🍃"];
 async function renderDocuments(){
  const root=$("#document-list");if(!root)return;
  try{
   const ready=await (window.monUniversReady||Promise.resolve(false));
   if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis votre espace central pour consulter les dossiers privés.</p></div>';return;}
   const data=await window.monUnivers.listStorage(currentDocumentFolder);
+  folderSymbols=await window.monUnivers.getPreference("folder-symbols")||{};
   const path=$("#document-path");if(path)path.textContent=currentDocumentFolder||"Racine de Mon Nuage";
-  const folders=(data.folders||[]).map(folder=>'<button type="button" class="feature-card" data-open-folder="'+encodeURIComponent(folder.name)+'"><span class="feature-icon">▱</span><div class="feature-card-body"><h3>'+escapePhotoName(folder.name)+'</h3><p>Ouvrir ce dossier</p></div><span class="feature-tag">Dossier</span></button>').join("");
+  const folders=(data.folders||[]).map(folder=>{const selected=folderSymbols[folder.name]||"▱";const choices=folderSymbolChoices.map(symbol=>'<option value="'+symbol+'" '+(selected===symbol?"selected":"")+'>'+symbol+'</option>').join("");return '<article class="feature-card"><button type="button" class="soft-action" data-open-folder="'+encodeURIComponent(folder.name)+'"><span class="feature-icon">'+escapePhotoName(selected)+'</span><span class="feature-card-body"><h3>'+escapePhotoName(folder.name)+'</h3><p>Ouvrir ce dossier</p></span></button><label>Symbole <select aria-label="Symbole du dossier" data-folder-symbol="'+encodeURIComponent(folder.name)+'">'+choices+'</select></label></article>';}).join("");
   const moveTargets=[{path:"",label:"Racine"} ,...(data.folders||[]).map(folder=>({path:[currentDocumentFolder,folder.name].filter(Boolean).join("/"),label:folder.name}))];const files=(data.files||[]).map(file=>'<article class="feature-card"><span class="feature-icon">▤</span><div class="feature-card-body"><h3>'+escapePhotoName(file.name)+'</h3><p>'+(file.metadata?.size?photoSize(Number(file.metadata.size)):"Fichier")+'</p><label>Déplacer vers <select data-move-file="'+encodeURIComponent(file.path)+'">'+moveTargets.filter(target=>target.path!==currentDocumentFolder).map(target=>'<option value="'+encodeURIComponent(target.path)+'">'+escapePhotoName(target.label)+'</option>').join("")+'</select></label></div><button type="button" class="soft-action" data-rename-file="'+encodeURIComponent(file.path)+'">Renommer</button><button type="button" class="soft-action" data-download-path="'+encodeURIComponent(file.path)+'">Télécharger</button></article>').join("");
   root.innerHTML=folders+files||'<div class="collection-empty"><span>▤</span><b>Ce dossier est vide</b><p>Importez un fichier ou créez un sous-dossier pour commencer.</p></div>';
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Impossible de charger ce dossier</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
