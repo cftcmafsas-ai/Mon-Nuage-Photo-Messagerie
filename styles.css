@@ -738,7 +738,7 @@ body{
  width:max-content;
  max-width:none;
  white-space:nowrap;
- animation:souvenirsBalayage 4.8s ease-in-out infinite alternate;
+ animation:souvenirsBalayage 7.2s ease-in-out infinite alternate;
 }
 @keyframes souvenirsBalayage{
  from{transform:translateX(0)}
