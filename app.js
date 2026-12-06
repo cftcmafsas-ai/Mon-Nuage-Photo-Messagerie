@@ -1,0 +1,13 @@
+(() => {
+const names={photos:"Mes photos",messages:"Messagerie",collections:"Collections",people:"Personnes & animaux",shared:"Partagés avec moi",search:"Recherche intuitive",creative:"Atelier créatif",imports:"Importer",settings:"Apparence & réglages"};
+const descriptions={collections:"Albums thématiques, moments de vie, lieux et collections automatiques seront chargés depuis Mon Univers.",people:"Les regroupements de personnes et d'animaux seront proposés avec confirmation humaine avant toute attribution.",shared:"Les albums, photos et documents partagés apparaîtront selon les autorisations accordées.",search:"La recherche utilisera les métadonnées et index centraux disponibles, sans inventer de résultats.",creative:"Retouche, recadrage, lumière, couleurs, effets, comparatif avant/après et compositions.",imports:"Préparer les imports officiels et les archives Google Photos, iCloud, WhatsApp, Messenger et Messages, selon les possibilités de chaque service.",settings:"Palettes pastel, transparences, reliefs lumineux et animations seront personnalisables."};
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);let timer;
+function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>t.classList.remove("show"),2800)}
+function show(name){$$(".view").forEach(v=>v.classList.remove("active"));$$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));if(name==="photos"||name==="messages")$("#"+name).classList.add("active");else{$("#generic-title").innerHTML=names[name]+'<span>.</span>';$("#generic-heading").textContent=names[name];$("#generic-copy").textContent=descriptions[name]||"Cette fonction sera reliée aux services centraux après validation des accès." $("#generic").classList.add("active")}$("#crumb").textContent=names[name]||"Mes photos"}
+$$("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+$$("[data-connect]").forEach(b=>b.addEventListener("click",()=>notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")));
+$("#search-open").addEventListener("click",()=>{show("search");$("#query").focus()});
+$("#search-go").addEventListener("click",()=>notify($("#query").value.trim()?"La recherche sera disponible après le raccordement à Mon Univers.":"Saisissez quelques mots pour préparer votre recherche."));
+$("#query").addEventListener("keydown",e=>{if(e.key==="Enter")$("#search-go").click()});
+})();
