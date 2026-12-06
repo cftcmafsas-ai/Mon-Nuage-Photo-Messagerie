@@ -63,7 +63,7 @@ Le service central `app-storage` et le client utilisent désormais le bucket pri
 4. Construire la messagerie interne réelle : conversations, contacts, pièces jointes, notifications, appels et règles de consentement pour tout enregistrement.
 5. Construire les partages et permissions réels, et relier les documents et médias aux conversations.
 6. Compléter les groupes d'animaux récurrents avec validation, renommage, fusion et séparation ; distinguer ces groupes des simples catégories d'espèces.
-7. Concevoir la fonction Personnes uniquement après validation des protections de confidentialité, du consentement et des règles de traitement.
+7. Concevoir la fonction Personnes uniquement après validation des protections de confidentialité, du consentement et des règles de traitement. Le carnet de contacts central est connecté, mais aucun visage n’est reconnu ni relié automatiquement à un contact.
 8. Construire une recherche unifiée fiable sur fichiers, dates, catégories confirmées, contacts et conversations.
 9. Ajouter les parcours de migration documentés pour Google Photos, Photos iCloud, WhatsApp, Messenger et Messages/iMessage, en respectant les exports et API officiels.
 10. Exécuter les tests de bout en bout sur l'adresse Cloudflare de test et corriger tous les défauts avant de commencer le relooking.
