@@ -90,7 +90,7 @@ function mountFaceAnalysis(root){
       if(!bestGroup||best<.65){
        if(preventNew){deferred++;deferredFile=true;continue;}
        const album=await window.monUnivers.createFaceGroup("Visage à vérifier");
-       bestGroup={id:album.id,embedding:Array.from(face.embedding),photo:file.path,facePreview:cropPreview(canvas,face.box)};
+       bestGroup={id:album.id,embedding:Array.from(face.embedding),photo:file.storage_path,facePreview:cropPreview(canvas,face.box)};
        state.groups.push(bestGroup);valid.add(album.id);save();
       }
       if(!bestGroup.facePreview){bestGroup.facePreview=cropPreview(canvas,face.box);save();}
@@ -152,7 +152,7 @@ function mountVisualComparison(root){
    const grid=node("div");grid.className="feature-grid two-col";
    sorted.forEach((f,i)=>{
     const card=node("article");card.className="feature-card";const img=node("img");img.src=f.url;img.alt=f.name;img.loading="lazy";img.style.cssText="width:100%;height:150px;object-fit:contain;border-radius:12px";
-    card.append(img,node("h4",f.name),node("p",f.width+" × "+f.height+" px · "+(f.actualSize/1048576).toFixed(2)+" Mo"),node("p","Netteté indicative : "+f.sharpness.toFixed(1)),node("p","Prise de vue : "+(f.meta?.DateTimeOriginal||"Non indiquée")),node("p","Appareil : "+[f.meta?.Make,f.meta?.Model].filter(Boolean).join(" ")||"Non indiqué"),node("p",i===0?"Définition la plus élevée (proposition)":"À comparer"));
+    card.append(img,node("h4",f.name),node("p",f.width+" × "+f.height+" px · "+(f.actualSize/1048576).toFixed(2)+" Mo"),node("p","Netteté indicative : "+f.sharpness.toFixed(1)),node("p","Prise de vue : "+(f.meta?.DateTimeOriginal||"Non indiquée")),node("p","Appareil : "+([f.meta?.Make,f.meta?.Model].filter(Boolean).join(" ")||"Non indiqué")),node("p",i===0?"Définition la plus élevée (proposition)":"À comparer"));
     const open=node("a","Ouvrir l’original");open.href=f.url;open.target="_blank";open.rel="noopener noreferrer";card.append(open);grid.append(card);
    });section.append(grid);output.append(section);
   });
@@ -166,7 +166,7 @@ function mountVisualComparison(root){
    let cache={};const cacheKey="mon-nuage-visual-compare-v1:"+window.monUnivers.user.id;
    try{const parsed=JSON.parse(localStorage.getItem(cacheKey)||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))cache=parsed;}catch{}
    status.textContent="Initialisation du moteur de comparaison…";let workerReady=false;
-   for(let i=0;i<files.length;i++){if(cancelled)break;const f=files[i],key=JSON.stringify([f.id,f.path,f.size,f.created_at]);
+   for(let i=0;i<files.length;i++){if(cancelled)break;const f=files[i],key=JSON.stringify([f.id,f.storage_path,f.size,f.created_at]);
     status.textContent="Comparaison "+(i+1)+" / "+files.length+" : "+f.name;
     try{const cached=cache[key];if(cached&&/^[a-f0-9]{64}$/.test(cached.hash||"")&&/^[01]{64}$/.test(cached.phash||"")&&Number.isFinite(cached.sharpness)&&cached.width>0&&cached.height>0){results.push({...f,...cached});}
      else{if(!workerReady){await call({type:"init"});workerReady=true;}const computed=await analyse(f);results.push(computed);const {hash,phash,sharpness,meta,metadataStatus,width,height,actualSize,format}=computed;cache[key]={hash,phash,sharpness,meta,metadataStatus,width,height,actualSize,format};}
