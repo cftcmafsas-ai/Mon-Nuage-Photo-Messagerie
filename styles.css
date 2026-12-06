@@ -199,3 +199,21 @@ body{background:radial-gradient(ellipse at 82% 4%,var(--page-glow) 0,transparent
 /* Zone stable des rubriques internes */
 #generic-content{display:block;width:100%;max-width:980px;min-height:180px;align-items:stretch}
 #generic-content>.feature-grid,#generic-content>.notice-panel,#generic-content>.smart-search,#generic-content>.settings-panel,#generic-content>.collections-workspace{width:100%}
+
+
+/* Organisation intuitive : ajout direct dans une collection et affichage en liste */
+.collection-add-panel{display:grid;gap:9px;margin:0 0 15px;padding:13px;border:1px solid #e0edf5;border-radius:14px;background:linear-gradient(135deg,#f4faffc9,#ffffffc9)}
+.collection-add-panel>b{color:#5d7890;font:700 10px Manrope}
+.collection-add-panel>small{color:#94a9b9;font-size:8px}
+.collection-add-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;max-height:210px;overflow:auto;padding:2px}
+.collection-add-list label{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 8px;padding:8px;border:1px solid #fff;border-radius:10px;background:#ffffffb8;cursor:pointer}
+.collection-add-list input{grid-row:span 2;accent-color:#8ab9d9}
+.collection-add-list label span{overflow:hidden;color:#627f96;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.collection-add-list label small{color:#9aabba;font-size:7px}
+.local-gallery-grid.is-list{grid-template-columns:1fr;gap:7px}
+.local-gallery-grid.is-list .local-gallery-item{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:stretch}
+.local-gallery-grid.is-list .local-gallery-item>img,.local-gallery-grid.is-list .local-gallery-item>video,.local-gallery-grid.is-list .local-gallery-item>.import-file-icon{width:92px;height:92px;min-height:92px;object-fit:cover}
+.local-gallery-grid.is-list .local-gallery-item>div{align-content:center;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:10px}
+.local-gallery-grid.is-list .local-gallery-item b,.local-gallery-grid.is-list .local-gallery-item small{grid-column:1/-1}
+.local-gallery-grid.is-list .local-gallery-item .soft-action{grid-column:1;justify-self:start}
+.local-gallery-grid.is-list .local-gallery-item select{grid-column:2;grid-row:3;max-width:180px}
