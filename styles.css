@@ -1456,3 +1456,16 @@ body{
 .folder-cover-preview{display:block;width:100%;height:104px;object-fit:cover;border-radius:12px;border:1px solid #dceaf4}
 .folder-feature-card label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8298aa;font-size:11px}
 .folder-feature-card select{min-width:0;max-width:68%;padding:7px 9px;border:1px solid #dceaf4;border-radius:10px;background:#fff;color:#536e86;font:inherit}
+
+
+.contact-quick-actions{margin:12px 0;padding:12px;border:1px solid #e1edf5;border-radius:14px;background:#f8fbfe}
+.contact-quick-actions>summary{cursor:pointer;color:#55718a;font-weight:600}
+.contact-quick-actions h4{margin:12px 0 7px;color:#627f98;font-size:13px}
+.contact-quick-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0 12px}
+.contact-quick-form input:not([type=checkbox]),.contact-quick-form select{width:100%;min-width:0;padding:9px 11px;border:1px solid #dce8f1;border-radius:10px;background:#fff;color:#405b73;font:inherit}
+.contact-quick-form label{display:flex;align-items:center;gap:8px;color:#71869a;font-size:12px}
+.contact-quick-form input[type=checkbox]{width:18px;height:18px;flex:none}
+.contact-quick-link-list{display:grid;gap:6px;margin-top:8px}
+.contact-quick-link{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #e5eef5}
+.contact-quick-link a{color:#527da4;text-decoration:none}
+.contact-quick-actions [role=status]{font-size:12px;color:#7b8fa1}
