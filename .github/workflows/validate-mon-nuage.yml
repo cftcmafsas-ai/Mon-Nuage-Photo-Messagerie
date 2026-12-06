@@ -1,0 +1,22 @@
+name: Vérification des scripts Mon Nuage
+on:
+  push:
+    branches:
+      - prototype/initial-app-shell
+  pull_request:
+    branches:
+      - main
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          node --check app.js
+          node --check mon-univers.js
+          node --check assets/advanced-photo-tools.js
+          node --check assets/photo-compare-worker.js
