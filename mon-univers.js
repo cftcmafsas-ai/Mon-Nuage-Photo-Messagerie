@@ -252,7 +252,7 @@ async function listFaceGroups(){
 }
 async function createFaceGroup(name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
- const q=await db.from("photo_collections").insert({user_id:user.id,kind:"person",name:String(name||"Visage à vérifier").slice(0,100)}).select("id,name,contact_id").single();
+ const q=await db.from("photo_collections").insert({user_id:user.id,kind:"person",name:String(name||"Visage à vérifier").slice(0,100)}).select("id,name").single();
  if(q.error)throw q.error;return q.data;
 }
 async function addFacePhoto(groupId,fileId){
