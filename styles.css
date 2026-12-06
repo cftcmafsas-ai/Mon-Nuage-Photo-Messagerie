@@ -886,6 +886,67 @@ body{
 }
 
 
+
+
+/* Messagerie : animations plus amples et plus visibles */
+#messages .conversation-list,
+#messages .conversation-preview{
+ animation:
+  messagePanelIn .9s cubic-bezier(.2,.7,.25,1) both,
+  messagePanelDrift 6.2s ease-in-out 1s infinite;
+}
+#messages .conversation-preview{animation-delay:.16s,1.35s}
+#messages .conversation-list::before,
+#messages .conversation-preview::before{
+ background:linear-gradient(112deg,transparent 12%,rgba(255,255,255,.9) 42%,rgba(216,180,254,.35) 50%,transparent 68%);
+ animation:messageGlassSweep 5.2s ease-in-out .7s infinite;
+}
+#messages .empty-chat>span,
+#messages .conversation-preview>span{
+ animation:messageIconFloat 3.6s ease-in-out infinite;
+}
+#messages .empty-chat>span::after,
+#messages .conversation-preview>span::after{
+ inset:-10px;
+ border:1.5px solid rgba(168,85,247,.58);
+ animation:messageIconHalo 2.8s ease-out infinite;
+}
+#messages .message-capabilities span{
+ animation:
+  messageChipIn .7s cubic-bezier(.2,.7,.25,1) both,
+  messageChipFloat 4.2s ease-in-out 1s infinite;
+}
+#messages .message-capabilities span:nth-child(2){animation-delay:.2s,1.35s}
+#messages .message-capabilities span:nth-child(3){animation-delay:.28s,1.7s}
+#messages .message-capabilities span:nth-child(4){animation-delay:.36s,1.2s}
+#messages .message-capabilities span:nth-child(5){animation-delay:.44s,1.55s}
+#messages .message-capabilities span:nth-child(6){animation-delay:.52s,1.9s}
+#messages .message-capabilities span:hover{
+ transform:translateY(-6px) scale(1.045);
+ box-shadow:0 12px 24px rgba(145,75,220,.24);
+}
+@keyframes messagePanelDrift{
+ 0%,100%{transform:translateY(0) scale(1)}
+ 50%{transform:translateY(-5px) scale(1.006)}
+}
+@keyframes messageIconFloat{
+ 0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}
+ 50%{transform:translateY(-11px) rotate(5deg) scale(1.055)}
+}
+@keyframes messageIconHalo{
+ 0%{opacity:.72;transform:scale(.82)}
+ 70%,100%{opacity:0;transform:scale(1.42)}
+}
+@keyframes messageChipFloat{
+ 0%,100%{translate:0 0}
+ 50%{translate:0 -5px}
+}
+@media(prefers-reduced-motion:reduce){
+ #messages .conversation-list,
+ #messages .conversation-preview,
+ #messages .message-capabilities span{animation:none!important}
+}
+
 /* Messagerie : contours violet électrique bien visibles */
 #messages .conversation-list,
 #messages .conversation-preview{
