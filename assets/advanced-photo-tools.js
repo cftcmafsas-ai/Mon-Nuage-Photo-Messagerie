@@ -36,7 +36,7 @@ function mountFaceAnalysis(root){
  const consent=node("label");const consentBox=node("input");consentBox.type="checkbox";consentBox.required=true;consent.append(consentBox,document.createTextNode(" J’accepte de lancer l’analyse locale des visages sur mes photos."));
  const allowLabel=node("label");const allow=node("input");allow.type="checkbox";allowLabel.append(allow,document.createTextNode(" Autoriser la création de nouveaux groupes si les références locales précédentes sont absentes (risque de doublons)."));
  const start=node("button","Analyser les visages et proposer des groupes");start.type="button";start.className="soft-action";const stop=node("button","Arrêter l’analyse");stop.type="button";stop.className="soft-action";stop.disabled=true;
- const reset=node("button","Effacer les signatures de ce navigateur");reset.type="button";reset.className="soft-action";
+ const reset=node("button","Effacer les références de cette session");reset.type="button";reset.className="soft-action";
  const status=node("p","Aucune analyse lancée.");status.setAttribute("role","status");const groupsRoot=node("div");groupsRoot.className="feature-grid two-col";
  host.replaceChildren(intro,consent,allowLabel,start,stop,reset,status,groupsRoot);
  let human=null,busy=false,stopRequested=false;
