@@ -136,6 +136,7 @@ async function runSmartSearch(filter=""){
    if(filter==="personnes")score=linked.length?Math.max(score,1):0;
    if(filter==="animaux"){const animalMatch=(item.autoCategories||[]).some(value=>/animal|chien|chat|cheval|oiseau|faune/i.test(value));score=animalMatch?Math.max(score,1):0;}
    if(filter==="collections")score=collectionNames.length?Math.max(score,1):0;
+   if(filter==="documents")score=item.kind==="file"?Math.max(score,1):0;
    if(filter==="dates")score=date?Math.max(score,1):0;
    if(year){if(date.startsWith(year))score++;else score=0;}
    if(season){const month=date?new Date(date).getMonth()+1:0;if(seasonMonths[season].includes(month))score++;else score=0;}
