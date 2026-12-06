@@ -218,6 +218,7 @@ function renderPage(name){
   }
   if(name==="people")renderPeopleCategories();
   if(name==="people"){
+   import("./assets/contact-search.js").catch(error=>console.warn("Recherche de contacts indisponible",error));
    import("./assets/advanced-photo-tools.js").then(module=>module.mountAdvancedPhotoTools(root)).catch(error=>{
     const host=$("#face-analysis");if(host)host.textContent="Outils avancés indisponibles : "+(error.message||error);
    });
