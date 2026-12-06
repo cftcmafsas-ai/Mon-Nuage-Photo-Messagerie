@@ -26,10 +26,10 @@ let activeLibraryFilter="all", activeLibrarySort="recent";
 let nextLocalId=1;
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatBytes(bytes){if(bytes<1024)return bytes+" o";if(bytes<1048576)return (bytes/1024).toFixed(0)+" Ko";return (bytes/1048576).toFixed(1)+" Mo"}
-function addImageFiles(files){
+function addImageFiles(files,collectionId=null){
  Array.from(files||[]).filter(f=>f.type.startsWith("image/")).forEach(file=>{
   if(localImportFiles.some(x=>x.file.name===file.name&&x.file.size===file.size&&x.file.lastModified===file.lastModified))return;
-  localImportFiles.push({id:nextLocalId++,file,url:URL.createObjectURL(file),collectionId:null});
+  localImportFiles.push({id:nextLocalId++,file,url:URL.createObjectURL(file),collectionId});
  });
  renderLocalImport();renderPhotoLibrary();renderCollections();
 }
@@ -52,11 +52,11 @@ function renderCollections(){
 }
 function renderFolders(){
  const root=$("#folder-list");if(!root)return;
- root.innerHTML=localFolders.length?localFolders.map(folder=>{const docs=localDocuments.filter(x=>x.folderId===folder.id);return '<section class="feature-card"><div class="feature-card-body"><h3>▱ '+escapeHtml(folder.name)+'</h3><p>'+docs.length+' fichier(s)</p>'+docs.map(d=>'<p>📄 '+escapeHtml(d.file.name)+' · '+formatBytes(d.file.size)+' <button data-remove-document="'+d.id+" class='soft-action'>Retirer</button></p>").join("")+'</div></section>'}).join(""):'<div class="notice-panel"><b>Aucun dossier créé</b><p>Créez un dossier, puis ajoutez des fichiers depuis votre appareil.</p></div>';
+ root.innerHTML=localFolders.length?localFolders.map(folder=>{const docs=localDocuments.filter(x=>x.folderId===folder.id);return '<section class="feature-card"><div class="feature-card-body"><h3>▱ '+escapeHtml(folder.name)+'</h3><p>'+docs.length+' fichier(s)</p>'+docs.map(d=>'<p>📄 '+escapeHtml(d.file.name)+' · '+formatBytes(d.file.size)+' <button class="soft-action" data-remove-document="'+d.id+'">Retirer</button></p>').join("")+'</div></section>'}).join(""):'<div class="notice-panel"><b>Aucun dossier créé</b><p>Créez un dossier, puis ajoutez des fichiers depuis votre appareil.</p></div>';
 }
 document.addEventListener("change",e=>{
- if(e.target.id==="photo-file-input"||e.target.id==="collection-file-input"){addImageFiles(e.target.files);e.target.value="";if(localImportFiles.length)notify("Photos ajoutées à votre médiathèque de démonstration.");return}
- if(e.target.id==="document-file-input"){Array.from(e.target.files||[]).forEach(file=>localDocuments.push({id:nextLocalId++,file,folderId:localFolders.length?localFolders[0].id:null}));renderFolders();e.target.value="";notify("Fichiers ajoutés à la démonstration.");return}
+ if(e.target.id==="photo-file-input"||e.target.id==="collection-file-input"){const before=new Set(localImportFiles.map(x=>x.id));const targetId=e.target.dataset.targetCollection?Number(e.target.dataset.targetCollection):null;addImageFiles(e.target.files,targetId);if(targetId)localImportFiles.filter(x=>!before.has(x.id)).forEach(x=>x.collectionId=targetId);delete e.target.dataset.targetCollection;e.target.value="";renderCollections();renderPhotoLibrary();if(localImportFiles.length)notify("Photos ajoutées à votre médiathèque de démonstration.");return}
+ if(e.target.id==="document-file-input"){if(!localFolders.length)localFolders.push({id:nextLocalId++,name:"Mes fichiers"});Array.from(e.target.files||[]).forEach(file=>localDocuments.push({id:nextLocalId++,file,folderId:localFolders[0].id}));renderFolders();e.target.value="";notify("Fichiers ajoutés à la démonstration.");return}
  if(e.target.dataset.assignPhoto){const item=localImportFiles.find(x=>x.id===Number(e.target.dataset.assignPhoto));if(item)item.collectionId=e.target.value?Number(e.target.value):null;renderCollections();notify("Classement de la photo mis à jour.");return}
  if(e.target.id==="library-sort"){activeLibrarySort=e.target.value;renderPhotoLibrary();return}
 });
