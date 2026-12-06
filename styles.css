@@ -696,3 +696,10 @@ body{
 @media(prefers-reduced-motion:reduce){
  .folder-card.folder-blue,.folder-card.folder-lilac,.folder-card.folder-peach{animation:none!important}
 }
+
+
+/* Titre Documents et dossiers : bleu électrique clair */
+.compact-heading h2{
+ color:#35aaff;
+ text-shadow:0 0 7px rgba(53,170,255,.22),0 0 16px rgba(53,170,255,.12);
+}
