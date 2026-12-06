@@ -122,10 +122,10 @@ async function runSmartSearch(filter=""){
   const aliases={"chiens":["chien","chienne","chiens"],"chats":["chat","chatte","chats"],"animaux":["animal","animaux","chien","chat","cheval","oiseau"]};
   const expanded=[...new Set(tokens.flatMap(token=>aliases[token]||[token]))];
   const year=tokens.find(token=>/^(19|20)\d{2}$/.test(token));
-  const season=tokens.find(token=>["printemps","été","automne","hiver"].includes(token));
-  const seasonMonths={printemps:[3,4,5],été:[6,7,8],automne:[9,10,11],hiver:[12,1,2]};
+  const season=tokens.find(token=>["printemps","ete","automne","hiver"].includes(token));
+  const seasonMonths={printemps:[3,4,5],ete:[6,7,8],automne:[9,10,11],hiver:[12,1,2]};
   const stop=new Set(["photo","photos","image","images","mon","ma","mes","de","du","des","la","le","les","un","une","en","et","à","au","aux","pour","avec","dans","sur","retrouve","cherche","chercher"]);
-  const terms=expanded.filter(token=>!stop.has(token)&&!/^(19|20)\d{2}$/.test(token)&&!["printemps","été","automne","hiver"].includes(token));
+  const terms=expanded.filter(token=>!stop.has(token)&&!/^(19|20)\d{2}$/.test(token)&&!["printemps","ete","automne","hiver"].includes(token));
   const photos=importedPhotos.filter(item=>filter==="documents"?item.kind==="file":item.kind==="photo"||item.kind==="video");
   const ranked=photos.map(item=>{
    const linked=(item.contactIds||[]).map(id=>contactById.get(id)).filter(Boolean);
