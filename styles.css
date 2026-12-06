@@ -724,3 +724,26 @@ body{
 @media(prefers-reduced-motion:reduce){
  .library-head h2{animation:none!important}
 }
+
+
+/* Vos souvenirs : déplacement horizontal sur toute la largeur disponible, puis retour */
+.library-head>div:first-child{
+ flex:1 1 auto;
+ min-width:0;
+ container-type:inline-size;
+ overflow:hidden;
+}
+.library-head h2{
+ display:block;
+ width:max-content;
+ max-width:none;
+ white-space:nowrap;
+ animation:souvenirsBalayage 4.8s ease-in-out infinite alternate;
+}
+@keyframes souvenirsBalayage{
+ from{transform:translateX(0)}
+ to{transform:translateX(calc(100cqi - 100%))}
+}
+@media(prefers-reduced-motion:reduce){
+ .library-head h2{animation:none!important;transform:none!important}
+}
