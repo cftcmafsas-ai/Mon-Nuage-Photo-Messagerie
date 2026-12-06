@@ -65,7 +65,7 @@ async function downloadFile(path){
 async function listFiles(){
  if(!user)return[];
  const [files,index]=await Promise.all([
-  db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(500),
+  db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).like("storage_path",user.id+"/"+APP+"/%").order("created_at",{ascending:false}).limit(500),
   db.from("storage_file_index").select("canonical_path,modified_at,metadata").eq("owner_id",user.id).eq("app_slug",APP).limit(500)
  ]);
  if(files.error)throw files.error;if(index.error)throw index.error;
