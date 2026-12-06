@@ -33,6 +33,14 @@ function renderCollections(){
  detail.hidden=false;const items=importedPhotos.filter(p=>(p.collectionIds||[]).includes(active.id));
  detail.innerHTML='<div class="collection-detail-head"><div><b>'+escapePhotoName(active.name)+'</b><small>'+items.length+' élément(s) dans cette collection</small></div><button type="button" class="soft-action" data-close-collection>Fermer</button></div><div class="collection-add-panel"><b>Ajouter des contenus</b><small>Sélectionnez les éléments importés à réunir dans cet album.</small>'+(importedPhotos.length?'<div class="collection-add-list">'+importedPhotos.filter(p=>!(p.collectionIds||[]).includes(active.id)).map(p=>'<label><input type="checkbox" data-collection-pick="'+p.id+'"><span>'+escapePhotoName(p.file.name)+'</span><small>'+p.kindLabel+' · '+photoSize(p.file.size)+'</small></label>').join("")+'</div><button type="button" class="soft-action" data-add-selected-collection>Ajouter la sélection</button>':'<p>Aucun contenu importé pour le moment. Importez des photos ou fichiers pour les retrouver ici.</p>')+'</div>'+(items.length?'<div class="local-gallery-grid">'+items.map(p=>'<article class="local-gallery-item">'+mediaVisual(p)+'<div><b>'+escapePhotoName(p.file.name)+'</b><small>'+p.kindLabel+' · '+photoSize(p.file.size)+'</small><button type="button" class="soft-action" data-remove-from-collection="'+p.id+'">Retirer de la collection</button></div></article>').join("")+'</div>':'<p class="collection-empty-note">Cette collection est vide. Choisissez des contenus ci-dessus pour la remplir.</p>');
 }
+async function renderPeopleCategories(){
+ const root=$("#generic-content");if(!root||!window.monUnivers?.connected)return;
+ const note=document.createElement("div");note.className="notice-panel";note.textContent="Chargement des classements automatiques…";root.append(note);
+ try{const r=await window.monUnivers.db.from("photo_collections").select("id,name,kind").eq("user_id",window.monUnivers.user.id).in("kind",["animals","people"]).order("name");if(r.error)throw r.error;note.remove();
+ const groups=r.data||[];if(!groups.length){const empty=document.createElement("div");empty.className="notice-panel";empty.textContent="Les espaces Chiens, Chats, Oiseaux, Chevaux, Lapins, petits mammifères, animaux sauvages, poissons, reptiles et insectes se rempliront au fil des analyses. Les regroupements de personnes nécessitent une analyse faciale dédiée et une confirmation.";root.append(empty);return;}
+ const grid=document.createElement("div");grid.className="feature-grid two-col";groups.forEach(g=>{const card=document.createElement("article");card.className="feature-card";const title=document.createElement("h3");title.textContent=g.name;const desc=document.createElement("p");desc.textContent="Catégorie automatique · contenu centralisé dans Mon Univers.";card.append(title,desc);grid.append(card)});root.append(grid);
+ }catch(e){note.textContent="Chargement des catégories impossible : "+(e.message||e)}
+}
 function renderImportPreview(){
  const grid=$("#import-preview-grid"),summary=$("#import-summary");if(!grid||!summary)return;
  const total=importedPhotos.reduce((n,p)=>n+p.file.size,0),counts={photo:0,video:0,music:0,file:0};importedPhotos.forEach(p=>counts[p.kind]++);
@@ -53,11 +61,19 @@ function renderImportedLibrary(){
  if(!list.length){const labels={videos:"vidéo",music:"musique",files:"fichier",photos:"photo"};root.innerHTML='<div class="library-empty-art"><span>▧</span><i>✧</i></div><b>'+(libraryFilter==="all"?"Votre médiathèque apparaîtra ici":"Aucun "+(labels[libraryFilter]||"contenu")+" importé")+'</b><p>'+(libraryFilter==="all"?"Importez vos contenus pour les retrouver ici.":"Les éléments de cette catégorie apparaîtront ici après import.")+'</p><button class="soft-action" data-go="imports">Importer des contenus <span>↗</span></button>';return}
  root.innerHTML='<div class="local-gallery-grid '+(libraryView==="list"?"is-list":"")+'">'+list.map(p=>'<article class="local-gallery-item">'+mediaVisual(p)+'<div><b>'+escapePhotoName(p.file.name)+'</b><small>'+p.kindLabel+' · '+photoSize(p.file.size)+' · '+(p.kind==="photo"?"Espace Photos · analyse visuelle à connecter à Mon Univers":p.kind==="video"?"Espace Vidéos":p.kind==="music"?"Espace Musiques":"Espace Documents") +'</small><button class="soft-action" type="button" data-favorite-import="'+p.id+'">'+(p.favorite?"♥ Favori":"♡ Ajouter aux favoris")+'</button>'+(collections.length?'<select aria-label="Ajouter à une collection" data-collection-assign="'+p.id+'"><option value="">＋ Ajouter à une collection</option>'+collections.map(c=>'<option value="'+c.id+'" '+((p.collectionIds||[]).includes(c.id)?"selected":"")+'>'+escapePhotoName(c.name)+'</option>').join("")+'</select>':'')+'</div></article>').join("")+'</div>';
 }
-function addSelectedFiles(fileList){
- const files=Array.from(fileList||[]);let added=0,skipped=0;
- files.forEach(file=>{if(importedPhotos.some(p=>p.file.name===file.name&&p.file.size===file.size&&p.file.lastModified===file.lastModified&&p.file.webkitRelativePath===file.webkitRelativePath)){skipped++;return}const kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};importedPhotos.push({id:nextPhotoId++,file,url:URL.createObjectURL(file),favorite:false,kind,kindLabel:labels[kind]});added++});
+async function addSelectedFiles(fileList){
+ const files=Array.from(fileList||[]);let added=0,skipped=0,failed=0;
+ const connected=await (window.monUniversReady||Promise.resolve(false));
+ if(!connected||!window.monUnivers?.connected){notify("Ouvre Mon Nuage depuis Mon Univers pour importer dans ton espace sécurisé. Aucun fichier ne sera conservé uniquement dans cette interface.");return}
+ for(const file of files){
+  if(importedPhotos.some(p=>p.file.name===file.name&&p.file.size===file.size&&p.file.lastModified===file.lastModified)){skipped++;continue}
+  try{const saved=await window.monUnivers.importFile(file),kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
+   importedPhotos.push({id:nextPhotoId++,centralId:saved.id,storagePath:saved.path,file:{name:file.name,size:file.size,lastModified:file.lastModified||Date.now(),webkitRelativePath:file.webkitRelativePath||""},url:saved.url,favorite:false,kind,kindLabel:labels[kind],autoCategories:saved.categories,analysisNote:saved.analysisNote});
+   added++;renderImportPreview();renderImportedLibrary();notify(saved.analysisNote);
+  }catch(error){failed++;notify("Import de "+file.name+" impossible : "+(error.message||error))}
+ }
  renderImportPreview();renderImportedLibrary();
- notify(added?added+" élément(s) ajouté(s) à votre espace de test."+(skipped?" "+skipped+" doublon(s) ignoré(s).":""):"Aucun nouvel élément à ajouter.");
+ if(added||failed)notify(added+" fichier(s) confirmé(s) dans Mon Univers · "+failed+" échec(s) · "+skipped+" doublon(s) ignoré(s).");
 }
 document.addEventListener("change",e=>{
  if(e.target.id==="photo-file-input"||e.target.id==="folder-file-input"){addSelectedFiles(e.target.files);e.target.value="";return}
@@ -89,6 +105,7 @@ function renderPage(name){
   $("#generic-subtitle").textContent=p.subtitle;
   root.innerHTML='<div class="feature-eyebrow">'+p.kicker+'</div>'+p.html();
   if(name==="collections")renderCollections();
+  if(name==="people")renderPeopleCategories();
   if(name==="search"){$("#feature-search")?.addEventListener("click",()=>{const q=$("#feature-query").value.trim().toLocaleLowerCase();if(!q){notify("Décrivez le contenu à rechercher.");return}const hits=importedPhotos.filter(p=>(p.file.name+" "+(p.file.webkitRelativePath||"")).toLocaleLowerCase().includes(q));if(hits.length){show("photos");notify(hits.length+" résultat(s) trouvé(s) dans les noms de fichiers.")}else notify("Aucun nom de fichier correspondant. La recherche par contenu (personnes, animaux, lieux) sera active après le raccordement de l’analyse intelligente Mon Univers.")})}
   $$("[data-not-ready]").forEach(b=>b.addEventListener("click",()=>notify(b.dataset.notReady)));
   $$(".theme-choice").forEach(b=>b.addEventListener("click",()=>{applyTheme(b.dataset.theme);notify("Ambiance appliquée à cet aperçu.")}));
