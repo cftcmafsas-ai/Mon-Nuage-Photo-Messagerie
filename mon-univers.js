@@ -237,6 +237,35 @@ async function listClassifications(){
  (links.data||[]).forEach(x=>byId.get(x.collection_id)?.fileIds.push(x.file_id));
  return [...byId.values()];
 }
+async function listFaceGroups(){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("photo_collections").select("id,name,contact_id").eq("user_id",user.id).eq("kind","person").order("name");
+ if(q.error)throw q.error;const ids=(q.data||[]).map(x=>x.id);if(!ids.length)return[];
+ const links=await db.from("photo_collection_items").select("collection_id,file_id,source").eq("user_id",user.id).in("collection_id",ids);
+ if(links.error)throw links.error;
+ return(q.data||[]).map(g=>({...g,fileIds:(links.data||[]).filter(x=>x.collection_id===g.id).map(x=>x.file_id)}));
+}
+async function createFaceGroup(name){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("photo_collections").insert({user_id:user.id,kind:"person",name:String(name||"Visage à vérifier").slice(0,100)}).select("id,name,contact_id").single();
+ if(q.error)throw q.error;return q.data;
+}
+async function addFacePhoto(groupId,fileId){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("photo_collection_items").upsert({user_id:user.id,collection_id:groupId,file_id:fileId,source:"automatic"},{onConflict:"collection_id,file_id",ignoreDuplicates:true});
+ if(q.error)throw q.error;return true;
+}
+async function removeFaceSuggestions(groupId,fileIds){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ if(!Array.isArray(fileIds)||!fileIds.length)return true;
+ const q=await db.rpc("review_collection_members",{p_collection:groupId,p_add:[],p_remove:fileIds,p_confirm:[]});
+ if(q.error)throw q.error;return q.data;
+}
+async function linkFaceGroupContact(groupId,contactId,name){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const q=await db.from("photo_collections").update({contact_id:contactId,name:String(name||"").slice(0,100)}).eq("id",groupId).eq("user_id",user.id).eq("kind","person");
+ if(q.error)throw q.error;return true;
+}
 async function createCollection(name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  const q=await db.from("photo_collections").insert({user_id:user.id,name:String(name).trim(),kind:"album"}).select("id,name,kind").single();
@@ -258,4 +287,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,renameFile,listContacts,createContact,updateContact,archiveContact,restoreContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,getPreference,setPreference,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,renameFile,listContacts,createContact,updateContact,archiveContact,restoreContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,getPreference,setPreference,listFaceGroups,createFaceGroup,addFacePhoto,removeFaceSuggestions,linkFaceGroupContact,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
