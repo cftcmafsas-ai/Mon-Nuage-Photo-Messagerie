@@ -445,6 +445,31 @@ document.addEventListener("click",e=>{
  if(mountFifouLauncher())return;
  notify("La sphère animée officielle de FIFOU n’est pas encore chargée par Mon Univers.");
 });
+
+/* Retrait fiable du petit encadré final « Mon espace », même si sa structure varie. */
+function removeBottomMonEspaceFrame(){
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
+ const labels=[...document.querySelectorAll("body *")].filter(el=>
+  el.children.length===0 && normalize(el.textContent)==="mon espace"
+ );
+ for(const label of labels){
+  let node=label;
+  for(let level=0;level<7&&node.parentElement;level++){
+   node=node.parentElement;
+   const rect=node.getBoundingClientRect();
+   const style=getComputedStyle(node);
+   const bg=style.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+   const lightBg=bg&&Number(bg[1])>225&&Number(bg[2])>225&&Number(bg[3])>225;
+   const nearBottom=rect.bottom>=Math.min(window.innerHeight*.55,document.documentElement.scrollHeight-420);
+   if(rect.width>Math.min(420,window.innerWidth*.48)&&rect.height>=32&&rect.height<=260&&nearBottom&&lightBg){
+    node.classList.add("nuage-organizer-white-frame");
+    node.setAttribute("data-nuage-removed-space-frame","true");
+    break;
+   }
+  }
+ }
+}
+
 const nuageEnhancementObserver=new MutationObserver(()=>{
  mountFifouLauncher();
  decorateUniverseOrganizer();
