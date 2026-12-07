@@ -1738,3 +1738,25 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
  .fifou-home-button{width:78px!important;height:78px!important;min-width:78px!important;align-self:flex-end!important}
  .fifou-home-orb{width:62px!important;height:62px!important}
 }
+
+
+/* Retirer le cadre blanc intérieur détecté dans le bloc inférieur */
+.nuage-organizer-shell .nuage-organizer-white-frame{
+ border:0!important;outline:0!important;background:transparent!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.nuage-organizer-shell [class*="folder"],
+.nuage-organizer-shell [class*="file"],
+.nuage-organizer-shell [class*="document"]{
+ --item-outline:var(--nuage-electric-violet,#B000FF);
+}
+.nuage-organizer-shell [class*="folder"]:not(.nuage-organizer-white-frame),
+.nuage-organizer-shell [class*="file"]:not(.nuage-organizer-white-frame),
+.nuage-organizer-shell [class*="document"]:not(.nuage-organizer-white-frame){
+ border-color:var(--nuage-electric-violet,#B000FF)!important;
+}
+.file-card,.document-card,.file-item,.folder-item,.floating-folder{
+ border:1.7px solid var(--nuage-electric-violet,#B000FF)!important;
+ background:rgba(116,0,255,.18)!important;
+ box-shadow:0 0 0 1px rgba(176,0,255,.28),0 0 13px rgba(176,0,255,.4)!important;
+}
