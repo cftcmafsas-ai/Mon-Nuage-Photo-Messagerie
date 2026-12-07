@@ -1875,3 +1875,31 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
   border:0!important;outline:0!important;background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* Sélection active de la colonne latérale : violet électrique, jamais gris. */
+.sidebar .nav.active,.sidebar .settings-nav.active,.nav.active{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ border:1.5px solid #B000FF!important;
+ background:linear-gradient(112deg,rgba(176,0,255,.30),rgba(124,48,255,.22) 70%,rgba(195,95,255,.18))!important;
+ box-shadow:0 0 0 1px rgba(176,0,255,.25),0 0 13px rgba(176,0,255,.48),inset 0 0 14px rgba(176,0,255,.12)!important;
+}
+.sidebar .nav.active:before,.nav.active:before{
+ background:linear-gradient(#E7B8FF,#B000FF)!important;
+ box-shadow:0 0 9px #B000FF,0 0 18px rgba(176,0,255,.75)!important;
+}
+.sidebar .nav.active .nav-icon,.nav.active .nav-icon{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ border-color:#B000FF!important;background:rgba(176,0,255,.24)!important;
+ box-shadow:0 0 10px rgba(176,0,255,.48)!important;
+}
+.library-filter.active,.library-view.active{
+ color:#fff!important;background:rgba(176,0,255,.22)!important;
+ border-color:#B000FF!important;box-shadow:0 0 12px rgba(176,0,255,.42)!important;
+}
+.nuage-organizer-shell [data-nuage-removed-space-frame="true"],
+.nuage-organizer-shell .nuage-organizer-white-frame{
+ display:none!important;visibility:hidden!important;
+ border:0!important;outline:0!important;background:transparent!important;
+ box-shadow:none!important;padding:0!important;margin:0!important;
+}
