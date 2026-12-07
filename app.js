@@ -391,7 +391,7 @@ function mountFifouLauncher(){
  return true;
 }
 function decorateUniverseOrganizer(){
- const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
  const title=[...document.querySelectorAll("h1,h2,h3,h4,[role=heading],p,strong,b,span,small,em,div,section")]
   .find(el=>el.children.length===0&&normalize(el.textContent).includes("tout votre univers")&&/(organiser|organise) simplement/.test(normalize(el.textContent)));
  if(!title)return;
@@ -407,9 +407,9 @@ function decorateUniverseOrganizer(){
  for(const child of shell.querySelectorAll("*")){
   if(child.matches(".nuage-folder-item,[class*='folder-card'],[class*='file-card'],[class*='folder-item'],[class*='file-item'],[class*='document-card'],[class*='floating-folder']"))continue;
   const rect=child.getBoundingClientRect(),style=getComputedStyle(child);
-  const bg=style.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+  const bg=style.backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
   const whiteBackground=bg&&Number(bg[1])>238&&Number(bg[2])>238&&Number(bg[3])>238;
-  const border=style.borderTopColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+  const border=style.borderTopColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
   const whiteBorder=border&&Number(border[1])>238&&Number(border[2])>238&&Number(border[3])>238&&parseFloat(style.borderTopWidth)>0;
   if(rect.width>shellRect.width*.68&&rect.height>38&&rect.bottom>shellRect.bottom-180&&(whiteBackground||whiteBorder))child.classList.add("nuage-organizer-white-frame");
  }
