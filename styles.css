@@ -1862,6 +1862,7 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
   color:var(--nuage-electric-violet)!important;
 }
 .central-note button{
+  display:inline-flex!important;align-items:center!important;
   background:transparent!important;
   border:1.5px solid var(--nuage-electric-violet)!important;
   color:#fff!important;
