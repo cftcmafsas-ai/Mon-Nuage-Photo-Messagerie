@@ -12,8 +12,7 @@
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="ambient ambient-three"></div>
 <div class="app-shell">
 <aside class="sidebar">
- <a class="brand"><img class="brand-logo" src="Logo%20Rodolphe%20arrondi.JPG?v=20c30a0" alt="Logo Rodolphe Torres Tirado"><span><b>mon nuage</b><small>PHOTO <i>•</i> MESSAGERIE</small></span><span class="brand-orbit"></span></a>
- <div class="profile"><img class="avatar profile-photo" src="Logo%20Rodolphe%20arrondi.JPG?v=20c30a0" alt="Profil"><span><b>Mon espace</b><small>Univers personnel</small></span><em></em></div>
+ <a class="brand"><img class="brand-logo" src="Logo%20Rodolphe%20arrondi.JPG?v=20c30a0" alt="Logo Rodolphe Torres Tirado"><span><b>Mon Nuage</b><small>PHOTO <i>•</i> MESSAGERIE</small></span><span class="brand-orbit"></span></a>
  <div class="side-caption">ESPACE PERSONNEL</div>
  <nav class="main-nav">
   <button class="nav active" data-view="photos"><span class="nav-icon">▧</span><span>Mes photos</span><kbd>01</kbd></button>
@@ -31,19 +30,11 @@
  </nav>
  <div class="sidebar-bottom">
   <button class="nav settings-nav" data-view="settings"><span class="nav-icon">⚙</span><span>Apparence & réglages</span></button>
-  <div class="universe-link"><span class="universe-symbol">✦</span><span><b>Mon Univers</b><small>Votre centre de données sécurisé</small></span><i>↗</i></div>
-  <small class="privacy-note"><span>◈</span> Vos contenus restent centralisés dans Mon Univers.</small>
  </div>
 </aside>
 <main class="workspace">
- <header class="topbar"><div class="breadcrumb"><span>MON UNIVERS</span><i>/</i><b id="crumb">Mes photos</b></div><div class="top-actions">
-  <button class="icon-button" id="search-open" aria-label="Recherche">⌕</button>
-  <div id="central-status" class="central-status" role="status" aria-live="polite">Connexion à Mon Univers en cours…</div>
-  <button class="profile-button" id="profile-toggle" aria-expanded="false" aria-controls="profile-menu"><img class="avatar mini profile-photo" src="Logo%20Rodolphe%20arrondi.JPG?v=20c30a0" alt="Profil"><span>Mon espace</span><b>⌄</b></button><div class="profile-menu" id="profile-menu" hidden><div class="profile-menu-head"><img class="profile-menu-logo" src="Logo%20Rodolphe%20arrondi.JPG?v=20c30a0" alt=""><span><b>Mon espace</b><small>Identité centralisée Mon Univers</small></span></div><button data-profile-go="settings">✧ <span>Apparence & réglages</span><i>↗</i></button><button data-profile-go="imports">⇧ <span>Importer mes contenus</span><i>↗</i></button><button data-profile-go="shared">◈ <span>Mes partages & accès</span><i>↗</i></button><p>Les informations du compte seront chargées depuis Mon Univers.</p></div>
- </div></header>
  <section class="view active" id="photos">
   <div class="hero-heading"><div><div class="eyebrow"><span class="eyebrow-star">✦</span> VOTRE ESPACE PERSONNEL</div><h1>Tout votre univers,<br><em>à portée de main.</em></h1><p>Vos photos, vos souvenirs et vos échanges réunis dans un même espace.</p></div><button class="primary-button" data-go="imports"><span>＋</span> Importer des médias <i>↗</i></button></div>
-  <div class="search-panel"><span class="search-symbol">⌕</span><input id="query" placeholder="Un souvenir, une personne, un lieu, un animal…"><span class="search-hint">RECHERCHE INTUITIVE</span><button id="search-go">Explorer <b>→</b></button></div>
   <section class="library-panel" aria-label="Bibliothèque de médias">
    <div class="library-head"><div><span class="section-kicker">VOTRE MÉDIATHÈQUE</span><h2>Vos souvenirs</h2><p>Un aperçu organisé de vos photos et vidéos.</p></div><div class="library-actions"><button class="library-view active" data-library-view="grid" aria-label="Affichage en grille">▦</button><button class="library-view" data-library-view="list" aria-label="Affichage en liste">☷</button></div></div>
    <div class="library-controls"><div class="library-filters" role="group" aria-label="Filtrer les médias"><button class="library-filter active" data-library-filter="all">Tout</button><button class="library-filter" data-library-filter="photos">Photos</button><button class="library-filter" data-library-filter="videos">Vidéos</button><button class="library-filter" data-library-filter="music">Musiques</button><button class="library-filter" data-library-filter="files">Fichiers</button><button class="library-filter" data-library-filter="favorites">Favoris</button></div><label class="library-sort">Trier par <select id="library-sort"><option value="recent">Plus récents</option><option value="old">Plus anciens</option><option value="name">Nom</option></select></label></div>
@@ -56,12 +47,6 @@
    <button class="space-card people-space" data-go="people"><span class="space-top"><i class="space-icon">♙</i><b>VOTRE CERCLE</b><i class="space-arrow">↗</i></span><span class="space-title">Personnes & animaux</span><span class="space-desc">Les visages et les êtres qui comptent</span><span class="orbit-art"><i></i><i></i><i></i></span></button>
    <button class="space-card message-space" data-go="messages"><span class="space-top"><i class="space-icon">◌</i><b>ESPACE ÉCHANGES</b><i class="space-arrow">↗</i></span><span class="space-title">Messagerie</span><span class="space-desc">Vos conversations et médias partagés</span><span class="message-art"><i>•••</i><i>✧</i></span></button>
    <button class="space-card creative-space" data-go="creative"><span class="space-top"><i class="space-icon">✧</i><b>STUDIO CRÉATIF</b><i class="space-arrow">↗</i></span><span class="space-title">Atelier créatif</span><span class="space-desc">Retoucher, composer, donner vie</span><span class="creative-art">✳</span></button>
-  </div>
-  <div class="section-heading compact-heading"><div><span class="section-kicker">VOTRE ORGANISATION</span><h2>Documents & dossiers</h2><p>Des espaces visuels, des aperçus et des accès rapides.</p></div><button class="subtle-button" data-go="documents">Ouvrir <span>↗</span></button></div>
-  <div class="folder-strip">
-   <button class="folder-card folder-blue" data-go="documents"><span class="folder-visual"><i>▤</i><b>DOC</b></span><span><b>Mes documents</b><small>PDF, fichiers et pièces jointes</small></span><i class="folder-more">•••</i></button>
-   <button class="folder-card folder-lilac" data-go="documents"><span class="folder-visual"><i>▱</i><b>MEDIA</b></span><span><b>Fichiers partagés</b><small>Éléments reçus et envoyés</small></span><i class="folder-more">•••</i></button>
-   <button class="folder-card folder-peach" data-go="documents"><span class="folder-visual"><i>✧</i><b>ARCHIVE</b></span><span><b>Archives importées</b><small>Vos imports et leur suivi</small></span><i class="folder-more">•••</i></button>
   </div>
   <div class="central-note"><span>✦</span><div><b>Un seul centre, tous vos espaces.</b><small>Les contenus seront chargés et enregistrés par Mon Univers après raccordement sécurisé. Cette interface ne crée pas de stockage indépendant.</small></div><button data-connect>En savoir plus ↗</button></div>
  </section>
