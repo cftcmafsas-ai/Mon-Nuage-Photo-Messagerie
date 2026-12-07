@@ -413,6 +413,24 @@ function decorateUniverseOrganizer(){
   const whiteBorder=border&&Number(border[1])>238&&Number(border[2])>238&&Number(border[3])>238&&parseFloat(style.borderTopWidth)>0;
   if(rect.width>shellRect.width*.68&&rect.height>38&&rect.bottom>shellRect.bottom-180&&(whiteBackground||whiteBorder))child.classList.add("nuage-organizer-white-frame");
  }
+ /* Repérage sémantique du dernier encadré « Mon espace ».
+    On remonte du libellé exact vers le conteneur visuel du bas. */
+ const spaceLabels=[...shell.querySelectorAll("*")].filter(el=>
+  el.children.length===0 && /^mon espace$/.test(normalize(el.textContent))
+ );
+ for(const label of spaceLabels){
+  let candidate=label;
+  for(let level=0;level<5&&candidate.parentElement;level++){
+   candidate=candidate.parentElement;
+   const rect=candidate.getBoundingClientRect();
+   if(rect.width>shellRect.width*.62 && rect.height>35 &&
+      rect.bottom>shellRect.bottom-230){
+    candidate.classList.add("nuage-organizer-white-frame");
+    candidate.setAttribute("data-nuage-removed-space-frame","true");
+    break;
+   }
+  }
+ }
  for(const label of ["dossiers flottants","vos fichiers"]){
   const candidates=[...shell.querySelectorAll("article,button,[role=button],li,div,section")]
    .filter(el=>normalize(el.innerText||el.textContent).includes(label));
