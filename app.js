@@ -394,6 +394,16 @@ function decorateUniverseOrganizer(){
  }
  if(!matched)return;
  shell.classList.add("nuage-organizer-shell");
+ const shellRect=shell.getBoundingClientRect();
+ for(const child of shell.querySelectorAll("*")){
+  if(child.matches(".nuage-folder-item,[class*='folder-card'],[class*='file-card'],[class*='folder-item'],[class*='file-item'],[class*='document-card'],[class*='floating-folder']"))continue;
+  const rect=child.getBoundingClientRect(),style=getComputedStyle(child);
+  const bg=style.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+  const whiteBackground=bg&&Number(bg[1])>238&&Number(bg[2])>238&&Number(bg[3])>238;
+  const border=style.borderTopColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+  const whiteBorder=border&&Number(border[1])>238&&Number(border[2])>238&&Number(border[3])>238&&parseFloat(style.borderTopWidth)>0;
+  if(rect.width>shellRect.width*.68&&rect.height>38&&rect.bottom>shellRect.bottom-150&&(whiteBackground||whiteBorder))child.classList.add("nuage-organizer-white-frame");
+ }
  for(const label of ["dossier flottant","vos fichiers"]){
   const candidates=[...shell.querySelectorAll("article,button,[role=button],li,div,section")]
    .filter(el=>normalize(el.innerText||el.textContent).includes(label));
