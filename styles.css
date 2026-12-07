@@ -1960,3 +1960,64 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
  border:0!important;
  overflow:hidden!important;
 }
+
+
+/* Réglage demandé : sélection latérale en violet plus profond et plus homogène. */
+.sidebar .main-nav .nav.active,
+.sidebar .settings-nav.active,
+.sidebar .nav.active{
+ background:linear-gradient(115deg,rgba(132,45,190,.78),rgba(111,38,174,.70) 65%,rgba(151,61,198,.66))!important;
+ border:1.5px solid #b65bdf!important;
+ color:#fff!important;
+ box-shadow:0 0 0 1px rgba(173,91,224,.22),0 0 15px rgba(125,43,177,.32),inset 0 0 12px rgba(77,20,120,.18)!important;
+}
+.sidebar .main-nav .nav.active:before,
+.sidebar .settings-nav.active:before,
+.sidebar .nav.active:before{
+ background:linear-gradient(#d5a0ef,#9c48cf)!important;
+ box-shadow:0 0 9px rgba(156,72,207,.65)!important;
+}
+.sidebar .main-nav .nav.active .nav-icon,
+.sidebar .settings-nav.active .nav-icon,
+.sidebar .nav.active .nav-icon{
+ color:#fff!important;
+ background:rgba(107,35,157,.42)!important;
+ border-color:#b65bdf!important;
+ box-shadow:0 0 9px rgba(142,55,191,.35)!important;
+}
+
+/* Deux boutons de vue : contours violets, intérieur totalement transparent. */
+.library-actions{
+ border:1px solid #a94bd4!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+.library-actions .library-view,
+.library-actions [data-library-view],
+.library-view{
+ border:1.5px solid #a94bd4!important;
+ border-radius:9px!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ color:#8d3db8!important;
+ box-shadow:none!important;
+}
+.library-actions .library-view.active,
+.library-actions [data-library-view].active,
+.library-view.active,
+.library-actions .library-view:hover,
+.library-actions [data-library-view]:hover{
+ border-color:#a94bd4!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ color:#8d3db8!important;
+ box-shadow:0 0 0 1px rgba(169,75,212,.18)!important;
+}
+
+/* Le panneau flottant identifié par son libellé exact ne doit jamais rester visible. */
+[data-nuage-hide-floating-espace="true"]{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
