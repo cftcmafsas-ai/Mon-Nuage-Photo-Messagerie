@@ -1521,11 +1521,11 @@ body{
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(27,5,42,.06),rgba(17,4,27,.28) 100%)}
 .nuage-orbital-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:1000px}
 .nuage-orbit{position:absolute;left:50%;top:50%;width:min(88vw,1180px);height:min(68vw,720px);border:1px solid rgba(255,132,218,.36);border-radius:50%;box-shadow:0 0 18px rgba(255,67,196,.12),inset 0 0 22px rgba(160,70,255,.10);transform:translate(-50%,-50%) rotate(-18deg)}
-.nuage-orbit-one{animation:nuage-orbit-breathe 8s ease-in-out infinite}
-.nuage-orbit-two{width:min(78vw,1020px);height:min(84vw,800px);transform:translate(-50%,-50%) rotate(54deg);border-color:rgba(193,112,255,.28);animation:nuage-orbit-breathe 11s ease-in-out infinite reverse}
-.nuage-orbit-sphere{position:absolute;left:50%;top:-19px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#fff 0 4%,#ffd6fb 9%,#ff7bdf 25%,#d62cbf 52%,#6924a8 78%,#210c42 100%);box-shadow:0 0 12px 5px rgba(255,114,224,.8),0 0 34px 14px rgba(231,49,194,.48),0 0 72px 28px rgba(147,66,255,.24);animation:nuage-sphere-tour 18s linear infinite}
-.nuage-orbit-sphere-small{width:20px;height:20px;margin-left:-10px;top:-10px;animation-duration:26s;animation-direction:reverse;box-shadow:0 0 10px 4px rgba(207,133,255,.7),0 0 28px 10px rgba(175,68,255,.32)}
-@keyframes nuage-sphere-tour{from{transform:rotate(0deg) translateX(min(44vw,590px)) rotate(0deg)}to{transform:rotate(360deg) translateX(min(44vw,590px)) rotate(-360deg)}}
+.nuage-orbit-one{animation:nuage-orbit-spin 18s linear infinite}
+.nuage-orbit-two{width:min(78vw,1020px);height:min(84vw,800px);transform:translate(-50%,-50%) rotate(54deg);border-color:rgba(193,112,255,.28);animation:nuage-orbit-spin-two 25s linear infinite}
+.nuage-orbit-sphere{position:absolute;left:50%;top:-19px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#fff 0 4%,#ffd6fb 9%,#ff7bdf 25%,#d62cbf 52%,#6924a8 78%,#210c42 100%);box-shadow:0 0 12px 5px rgba(255,114,224,.8),0 0 34px 14px rgba(231,49,194,.48),0 0 72px 28px rgba(147,66,255,.24);animation:none}
+.nuage-orbit-sphere-small{width:20px;height:20px;margin-left:-10px;top:-10px;animation:none;box-shadow:0 0 10px 4px rgba(207,133,255,.7),0 0 28px 10px rgba(175,68,255,.32)}
+@keyframes nuage-orbit-spin{from{transform:translate(-50%,-50%) rotate(-18deg)}to{transform:translate(-50%,-50%) rotate(342deg)}}@keyframes nuage-orbit-spin-two{from{transform:translate(-50%,-50%) rotate(54deg)}to{transform:translate(-50%,-50%) rotate(414deg)}}
 @keyframes nuage-orbit-breathe{0%,100%{opacity:.55}50%{opacity:1}}
 .app-shell{position:relative;z-index:2}
 .sidebar,.profile,.universe-link,.topbar,.central-status,.profile-button,
@@ -1566,3 +1566,6 @@ button{color:#fff!important;-webkit-text-fill-color:#fff!important}
 .mobile-dock{background:rgba(30,8,43,.35)!important;border-color:#ff83d8!important;backdrop-filter:none!important}
 @media(max-width:760px){.nuage-orbit{width:130vw;height:95vw}.nuage-orbit-two{width:115vw;height:120vw}.nuage-orbit-sphere{width:27px;height:27px;margin-left:-13px;top:-14px}}
 @media(prefers-reduced-motion:reduce){.nuage-orbit-sphere,.nuage-orbit-one,.nuage-orbit-two{animation:none!important}}
+
+/* Contraste uniforme demandé : tous les textes de l'interface en blanc. */
+body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
