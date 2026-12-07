@@ -1569,3 +1569,58 @@ button{color:#fff!important;-webkit-text-fill-color:#fff!important}
 
 /* Contraste uniforme demandé : tous les textes de l'interface en blanc. */
 body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+
+/* MON NUAGE — cadres extérieurs violet électrique / cadres intérieurs rose électrique. */
+:root{
+ --nuage-electric-violet:#B000FF;
+ --nuage-electric-pink:#FF2DAA;
+}
+.sidebar,
+.brand,
+.hero-heading,
+.section-heading,
+.space-card,
+.central-note{
+ border:1.8px solid var(--nuage-electric-violet)!important;
+ box-shadow:0 0 0 1px rgba(176,0,255,.34),0 0 14px rgba(176,0,255,.48),0 0 30px rgba(176,0,255,.22)!important;
+}
+.sidebar{border-radius:26px!important}
+.brand{border-radius:20px!important}
+.hero-heading,
+.section-heading{
+ border-radius:22px!important;
+ padding:20px!important;
+ background:transparent!important;
+}
+.space-card{border-radius:20px!important}
+.central-note{border-radius:20px!important}
+
+/* Les éléments et contours à l'intérieur des grands cadres restent roses. */
+.sidebar .nav,
+.sidebar .settings-nav,
+.brand-orbit,
+.space-card .space-top,
+.space-card .mini-gallery,
+.space-card .orbit-art,
+.space-card .message-art,
+.space-card .creative-art,
+.hero-heading .primary-button,
+.section-heading .subtle-button,
+.central-note button{
+ border-color:var(--nuage-electric-pink)!important;
+ box-shadow:0 0 0 1px rgba(255,45,170,.28),0 0 11px rgba(255,45,170,.42)!important;
+}
+.space-card:after{
+ border-color:rgba(255,45,170,.72)!important;
+ box-shadow:0 0 0 13px rgba(255,45,170,.10),0 0 0 27px rgba(255,45,170,.06)!important;
+}
+.sidebar .nav.active{
+ border-color:var(--nuage-electric-pink)!important;
+ box-shadow:0 0 15px rgba(255,45,170,.5)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar,.brand,.hero-heading,.section-heading,.space-card,.central-note{
+  border-color:var(--nuage-electric-violet)!important;
+ }
+}
