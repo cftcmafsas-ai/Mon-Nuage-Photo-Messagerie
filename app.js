@@ -448,7 +448,7 @@ document.addEventListener("click",e=>{
 
 /* Retrait fiable du petit encadré final « Mon espace », même si sa structure varie. */
 function removeBottomMonEspaceFrame(){
- const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
  const labels=[...document.querySelectorAll("body *")].filter(el=>
   el.children.length===0 && normalize(el.textContent)==="mon espace"
  );
@@ -458,7 +458,7 @@ function removeBottomMonEspaceFrame(){
    node=node.parentElement;
    const rect=node.getBoundingClientRect();
    const style=getComputedStyle(node);
-   const bg=style.backgroundColor.match(/rgba?\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+   const bg=style.backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)\)/);
    const lightBg=bg&&Number(bg[1])>225&&Number(bg[2])>225&&Number(bg[3])>225;
    const nearBottom=rect.bottom>=Math.min(window.innerHeight*.55,document.documentElement.scrollHeight-420);
    if(rect.width>Math.min(420,window.innerWidth*.48)&&rect.height>=32&&rect.height<=260&&nearBottom&&lightBg){
