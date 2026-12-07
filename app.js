@@ -364,33 +364,42 @@ function show(name){
 }
 document.addEventListener("click",e=>{const target=e.target.closest("[data-view],[data-go]");if(!target)return;const name=target.dataset.view||target.dataset.go;if(name&&names[name]){e.preventDefault();show(name)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")});
-function findFifouLauncher(){
- const slot=document.querySelector("[data-fifou-trigger]");
- const selectors='[data-fifou-launcher],[data-ai-panel-open],#fifou-launcher,#ai-panel-launcher,#fifou-orb,#fifou-assistant-launcher,button[aria-label*="FIFOU" i],button[title*="FIFOU" i],button[class*="fifou" i],[role="button"][class*="fifou" i]';
- return [...document.querySelectorAll(selectors)].find(el=>el!==slot&&!slot?.contains(el)&&!el.classList.contains("nuage-fifou-real-launcher")&&el.offsetWidth>0&&el.offsetHeight>0);
+function findFifouHost(){
+ const host=document.getElementById("mon-univers-ai-panel-host");
+ const orb=host?.shadowRoot?.querySelector(".fifou-orb");
+ return host&&orb?{host,root:host.shadowRoot,orb}:null;
 }
 function mountFifouLauncher(){
  const slot=document.querySelector("[data-fifou-trigger]");
- if(!slot)return false;
- if(slot.querySelector(".nuage-fifou-real-launcher"))return true;
- const launcher=findFifouLauncher();
- if(!launcher)return false;
- launcher.classList.add("nuage-fifou-real-launcher");
- slot.replaceChildren(launcher);
+ const found=findFifouHost();
+ if(!slot||!found)return false;
+ const {host,root}=found;
+ if(host.parentElement!==slot){
+  host.style.cssText="position:relative;display:block;flex:0 0 88px;width:88px;height:88px;min-height:88px;z-index:8;pointer-events:none;overflow:visible";
+  slot.replaceChildren(host);
+ }
+ const widget=root.querySelector(".fifou-widget");
+ const name=root.querySelector(".fifou-name");
+ if(widget){
+  widget.style.position="relative";widget.style.top="auto";widget.style.right="auto";
+  widget.style.bottom="auto";widget.style.left="auto";widget.style.transform="none";
+  widget.style.margin="0";widget.style.gap="0";widget.style.pointerEvents="none";
+ }
+ if(name)name.style.display="none";
  slot.classList.add("has-real-fifou");
- slot.setAttribute("aria-label","Ouvrir FIFOU");
+ slot.setAttribute("aria-label","Parler à FIFOU");
  return true;
 }
 function decorateUniverseOrganizer(){
- const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
  const title=[...document.querySelectorAll("h1,h2,h3,h4,[role=heading],p,strong,b,span,small,em,div,section")]
-  .find(el=>el.children.length===0&&normalize(el.textContent).includes("tout votre univers a organiser simplement"));
+  .find(el=>el.children.length===0&&normalize(el.textContent).includes("tout votre univers")&&/(organiser|organise) simplement/.test(normalize(el.textContent)));
  if(!title)return;
  let shell=title,matched=false;
- for(let i=0;i<10&&shell.parentElement;i++){
+ for(let i=0;i<12&&shell.parentElement;i++){
   shell=shell.parentElement;
   const content=normalize(shell.innerText||shell.textContent);
-  if(content.includes("dossier flottant")&&content.includes("vos fichiers")){matched=true;break;}
+  if(content.includes("vos fichiers")&&(content.includes("dossiers flottants")||content.includes("dossier flottant"))){matched=true;break;}
  }
  if(!matched)return;
  shell.classList.add("nuage-organizer-shell");
@@ -398,13 +407,13 @@ function decorateUniverseOrganizer(){
  for(const child of shell.querySelectorAll("*")){
   if(child.matches(".nuage-folder-item,[class*='folder-card'],[class*='file-card'],[class*='folder-item'],[class*='file-item'],[class*='document-card'],[class*='floating-folder']"))continue;
   const rect=child.getBoundingClientRect(),style=getComputedStyle(child);
-  const bg=style.backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  const bg=style.backgroundColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
   const whiteBackground=bg&&Number(bg[1])>238&&Number(bg[2])>238&&Number(bg[3])>238;
-  const border=style.borderTopColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  const border=style.borderTopColor.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
   const whiteBorder=border&&Number(border[1])>238&&Number(border[2])>238&&Number(border[3])>238&&parseFloat(style.borderTopWidth)>0;
-  if(rect.width>shellRect.width*.68&&rect.height>38&&rect.bottom>shellRect.bottom-150&&(whiteBackground||whiteBorder))child.classList.add("nuage-organizer-white-frame");
+  if(rect.width>shellRect.width*.68&&rect.height>38&&rect.bottom>shellRect.bottom-180&&(whiteBackground||whiteBorder))child.classList.add("nuage-organizer-white-frame");
  }
- for(const label of ["dossier flottant","vos fichiers"]){
+ for(const label of ["dossiers flottants","vos fichiers"]){
   const candidates=[...shell.querySelectorAll("article,button,[role=button],li,div,section")]
    .filter(el=>normalize(el.innerText||el.textContent).includes(label));
   candidates.sort((a,b)=>(a.innerText||a.textContent).length-(b.innerText||b.textContent).length);
@@ -414,11 +423,9 @@ function decorateUniverseOrganizer(){
 document.addEventListener("click",e=>{
  const trigger=e.target.closest("[data-fifou-trigger]");
  if(!trigger)return;
- if(e.target.closest(".nuage-fifou-real-launcher"))return;
- const mounted=trigger.querySelector(".nuage-fifou-real-launcher");
- if(mounted){mounted.click();return;}
- if(mountFifouLauncher()){trigger.querySelector(".nuage-fifou-real-launcher")?.click();return;}
- notify("Le lanceur FIFOU officiel n’a pas été détecté. La sphère reste visible, mais son ouverture nécessite le lanceur chargé par Mon Univers.");
+ if(e.composedPath().some(node=>node instanceof Element&&node.matches(".fifou-orb")))return;
+ if(mountFifouLauncher())return;
+ notify("La sphère animée officielle de FIFOU n’est pas encore chargée par Mon Univers.");
 });
 const nuageEnhancementObserver=new MutationObserver(()=>{
  mountFifouLauncher();
@@ -427,7 +434,6 @@ const nuageEnhancementObserver=new MutationObserver(()=>{
 nuageEnhancementObserver.observe(document.documentElement,{childList:true,subtree:true});
 mountFifouLauncher();
 decorateUniverseOrganizer();
-
 
 
 let libraryFilter="all",libraryView="grid",librarySort="recent";
