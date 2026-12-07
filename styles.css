@@ -2021,3 +2021,26 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
  visibility:hidden!important;
  pointer-events:none!important;
 }
+
+/* Survol de la navigation latérale : conserver le violet, jamais de fond gris. */
+.sidebar .main-nav .nav:hover,
+.sidebar .settings-nav:hover,
+.sidebar .nav:hover{
+  background:linear-gradient(115deg,rgba(132,45,190,.58),rgba(111,38,174,.50) 65%,rgba(151,61,198,.46))!important;
+  border-color:#b65bdf!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  box-shadow:0 0 0 1px rgba(173,91,224,.18),0 0 13px rgba(125,43,177,.28),inset 0 0 10px rgba(77,20,120,.14)!important;
+}
+.sidebar .main-nav .nav.active:hover,
+.sidebar .settings-nav.active:hover,
+.sidebar .nav.active:hover{
+  background:linear-gradient(115deg,rgba(132,45,190,.78),rgba(111,38,174,.70) 65%,rgba(151,61,198,.66))!important;
+}
+.sidebar .main-nav .nav:hover .nav-icon,
+.sidebar .settings-nav:hover .nav-icon,
+.sidebar .nav:hover .nav-icon{
+  color:#fff!important;
+  border-color:#b65bdf!important;
+  background:rgba(107,35,157,.42)!important;
+}
