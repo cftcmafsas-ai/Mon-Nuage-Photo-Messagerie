@@ -364,14 +364,59 @@ function show(name){
 }
 document.addEventListener("click",e=>{const target=e.target.closest("[data-view],[data-go]");if(!target)return;const name=target.dataset.view||target.dataset.go;if(name&&names[name]){e.preventDefault();show(name)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")});
+function findFifouLauncher(){
+ const slot=document.querySelector("[data-fifou-trigger]");
+ const selectors='[data-fifou-launcher],[data-ai-panel-open],#fifou-launcher,#ai-panel-launcher,#fifou-orb,#fifou-assistant-launcher,button[aria-label*="FIFOU" i],button[title*="FIFOU" i],button[class*="fifou" i],[role="button"][class*="fifou" i]';
+ return [...document.querySelectorAll(selectors)].find(el=>el!==slot&&!slot?.contains(el)&&!el.classList.contains("nuage-fifou-real-launcher")&&el.offsetWidth>0&&el.offsetHeight>0);
+}
+function mountFifouLauncher(){
+ const slot=document.querySelector("[data-fifou-trigger]");
+ if(!slot)return false;
+ if(slot.querySelector(".nuage-fifou-real-launcher"))return true;
+ const launcher=findFifouLauncher();
+ if(!launcher)return false;
+ launcher.classList.add("nuage-fifou-real-launcher");
+ slot.replaceChildren(launcher);
+ slot.classList.add("has-real-fifou");
+ slot.setAttribute("aria-label","Ouvrir FIFOU");
+ return true;
+}
+function decorateUniverseOrganizer(){
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
+ const title=[...document.querySelectorAll("h1,h2,h3,h4,[role=heading],p,strong,b,div,section")]
+  .find(el=>el.children.length===0&&normalize(el.textContent).includes("tout votre univers a organiser simplement"));
+ if(!title)return;
+ let shell=title,matched=false;
+ for(let i=0;i<10&&shell.parentElement;i++){
+  shell=shell.parentElement;
+  const content=normalize(shell.innerText||shell.textContent);
+  if(content.includes("dossier flottant")&&content.includes("vos fichiers")){matched=true;break;}
+ }
+ if(!matched)return;
+ shell.classList.add("nuage-organizer-shell");
+ for(const label of ["dossier flottant","vos fichiers"]){
+  const candidates=[...shell.querySelectorAll("article,button,[role=button],li,div,section")]
+   .filter(el=>normalize(el.innerText||el.textContent).includes(label));
+  candidates.sort((a,b)=>(a.innerText||a.textContent).length-(b.innerText||b.textContent).length);
+  if(candidates[0])candidates[0].classList.add("nuage-folder-item");
+ }
+}
 document.addEventListener("click",e=>{
  const trigger=e.target.closest("[data-fifou-trigger]");
  if(!trigger)return;
- const candidates=[...document.querySelectorAll('[data-fifou-launcher],[data-ai-panel-open],#fifou-launcher,#ai-panel-launcher,[aria-label*="FIFOU" i],[title*="FIFOU" i]')].filter(el=>el!==trigger&&!trigger.contains(el));
- const launcher=candidates.find(el=>el.offsetParent!==null);
- if(launcher){launcher.click();return}
- notify("FIFOU n’est pas encore disponible dans ce panneau. Le bouton est en place ; son ouverture doit être raccordée au lanceur FIFOU existant.");
+ if(e.target.closest(".nuage-fifou-real-launcher"))return;
+ const mounted=trigger.querySelector(".nuage-fifou-real-launcher");
+ if(mounted){mounted.click();return;}
+ if(mountFifouLauncher()){trigger.querySelector(".nuage-fifou-real-launcher")?.click();return;}
+ notify("Le lanceur FIFOU officiel n’a pas été détecté. La sphère reste visible, mais son ouverture nécessite le lanceur chargé par Mon Univers.");
 });
+const nuageEnhancementObserver=new MutationObserver(()=>{
+ mountFifouLauncher();
+ decorateUniverseOrganizer();
+});
+nuageEnhancementObserver.observe(document.documentElement,{childList:true,subtree:true});
+mountFifouLauncher();
+decorateUniverseOrganizer();
 
 
 
