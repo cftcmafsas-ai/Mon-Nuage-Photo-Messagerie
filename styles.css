@@ -1903,3 +1903,60 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
  border:0!important;outline:0!important;background:transparent!important;
  box-shadow:none!important;padding:0!important;margin:0!important;
 }
+
+
+/* FINITIONS DEMANDÉES — navigation violette, commandes de médiathèque neutres */
+.sidebar .main-nav .nav.active,
+.sidebar .settings-nav.active,
+.sidebar .nav.active{
+ border:1px solid rgba(255,255,255,.98)!important;
+ background:linear-gradient(112deg,#d9b8ff 0%,#e7ccff 58%,#f0e2ff 100%)!important;
+ color:#6630a0!important;
+ box-shadow:0 8px 20px rgba(151,91,211,.22),0 0 0 1px rgba(174,123,226,.2),0 0 18px rgba(173,112,231,.2),inset 0 1px rgba(255,255,255,.96)!important;
+}
+.sidebar .main-nav .nav.active:before,
+.sidebar .settings-nav.active:before,
+.sidebar .nav.active:before{
+ background:linear-gradient(#c58cff,#9953d6)!important;
+ box-shadow:0 0 10px rgba(170,105,230,.65)!important;
+}
+.sidebar .main-nav .nav.active .nav-icon,
+.sidebar .settings-nav.active .nav-icon,
+.sidebar .nav.active .nav-icon{
+ color:#7439ad!important;
+ background:linear-gradient(145deg,#fff,#ead8ff)!important;
+ border-color:#fff!important;
+ box-shadow:0 4px 12px rgba(132,75,183,.2)!important;
+}
+/* Les deux boutons de présentation gardent leur contour blanc, sans remplissage gris. */
+.library-actions .library-view,
+.library-view{
+ border:1px solid #fff!important;
+ background:rgba(255,255,255,.22)!important;
+ color:#7892aa!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.92)!important;
+}
+.library-actions .library-view.active,
+.library-view.active{
+ border-color:#fff!important;
+ background:rgba(255,255,255,.78)!important;
+ color:#6687a5!important;
+ box-shadow:0 5px 13px rgba(104,145,176,.12),inset 0 1px #fff!important;
+}
+.library-actions .library-view:hover,
+.library-view:hover{background:rgba(255,255,255,.62)!important}
+/* Masquage prioritaire du cadre final « Mon espace ». */
+.nuage-organizer-shell [data-nuage-removed-space-frame="true"],
+.nuage-organizer-shell .nuage-organizer-white-frame,
+[data-nuage-removed-space-frame="true"],
+.nuage-organizer-white-frame{
+ display:none!important;
+ visibility:hidden!important;
+ max-height:0!important;
+ min-height:0!important;
+ height:0!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ overflow:hidden!important;
+}
