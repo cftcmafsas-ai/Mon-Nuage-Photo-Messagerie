@@ -1760,3 +1760,35 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
  background:rgba(116,0,255,.18)!important;
  box-shadow:0 0 0 1px rgba(176,0,255,.28),0 0 13px rgba(176,0,255,.4)!important;
 }
+
+
+/* Correction ciblée : vraie sphère FIFOU de Mon Univers + bloc de rangement injecté. */
+.fifou-home-button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:88px!important;height:88px!important;min-width:88px!important;min-height:88px!important;
+ padding:0!important;border:0!important;border-radius:50%!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+.fifou-home-button.has-real-fifou .fifou-home-orb{display:none!important}
+.fifou-home-button #mon-univers-ai-panel-host{pointer-events:none!important}
+.nuage-organizer-shell,
+.nuage-organizer-shell.panel,
+.nuage-organizer-shell.storage-universe{
+ background:transparent!important;background-color:transparent!important;
+ border:2px solid var(--nuage-electric-violet,#B000FF)!important;
+ border-radius:26px!important;box-shadow:0 0 0 1px rgba(176,0,255,.38),0 0 18px rgba(176,0,255,.52),0 0 34px rgba(176,0,255,.24)!important;
+}
+.nuage-organizer-shell .employee-grid{background:transparent!important;border:0!important;box-shadow:none!important}
+.nuage-organizer-shell .employee-item,
+.nuage-organizer-shell .nuage-folder-item{
+ border:1.7px solid var(--nuage-electric-violet,#B000FF)!important;
+ border-radius:17px!important;background:rgba(116,0,255,.18)!important;
+ box-shadow:0 0 0 1px rgba(176,0,255,.28),0 0 13px rgba(176,0,255,.4)!important;
+ color:#fff!important;
+}
+.nuage-organizer-shell .employee-item *,
+.nuage-organizer-shell .nuage-folder-item *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.nuage-organizer-shell .nuage-organizer-white-frame{
+ border:0!important;outline:0!important;background:transparent!important;background-color:transparent!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
