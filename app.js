@@ -365,13 +365,6 @@ function show(name){
 document.addEventListener("click",e=>{const target=e.target.closest("[data-view],[data-go]");if(!target)return;const name=target.dataset.view||target.dataset.go;if(name&&names[name]){e.preventDefault();show(name)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")});
 
-const profileToggle=$("#profile-toggle"),profileMenu=$("#profile-menu"),menuScrim=$("#menu-scrim");
-function closeProfile(){profileMenu.hidden=true;menuScrim.hidden=true;profileToggle.setAttribute("aria-expanded","false")}
-profileToggle.addEventListener("click",()=>{const opening=profileMenu.hidden;profileMenu.hidden=!opening;menuScrim.hidden=!opening;profileToggle.setAttribute("aria-expanded",String(opening))});
-menuScrim.addEventListener("click",closeProfile);
-$$("[data-profile-go]").forEach(b=>b.addEventListener("click",()=>{closeProfile();show(b.dataset.profileGo)}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeProfile()});
-document.addEventListener("click",e=>{if(!profileMenu.hidden&&!profileMenu.contains(e.target)&&!profileToggle.contains(e.target))closeProfile()});
 
 
 let libraryFilter="all",libraryView="grid",librarySort="recent";
@@ -379,9 +372,6 @@ $$("[data-library-filter]").forEach(b=>b.addEventListener("click",()=>{libraryFi
 $$("[data-library-view]").forEach(b=>b.addEventListener("click",()=>{libraryView=b.dataset.libraryView;$$("[data-library-view]").forEach(x=>x.classList.toggle("active",x===b));$("#library-empty").classList.toggle("list-mode",libraryView==="list");renderImportedLibrary();notify(libraryView==="grid"?"Affichage en grille sélectionné.":"Affichage en liste sélectionné.")}));
 $("#library-sort").addEventListener("change",e=>{librarySort=e.target.value;renderImportedLibrary();notify("Tri appliqué : "+e.target.options[e.target.selectedIndex].text)});
 
-$("#search-open").addEventListener("click",()=>{show("search");$("#feature-query")?.focus()});
-$("#search-go").addEventListener("click",()=>{show("search");const q=$("#query").value.trim();if(q)$("#feature-query").value=q;$("#feature-query")?.focus()});
-$("#query").addEventListener("keydown",e=>{if(e.key==="Enter")$("#search-go").click()});
 window.addEventListener("mon-univers-ready",hydrateCentralLibrary);
 hydrateCentralLibrary();
 })();
