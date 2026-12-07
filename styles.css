@@ -1813,3 +1813,64 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
  box-shadow:0 0 0 1px rgba(176,0,255,.18),0 0 10px rgba(176,0,255,.32)!important;
 }
 .library-panel .library-empty-art i{border-radius:50%!important}
+
+
+/* MON NUAGE — prévisualisation des finitions demandées */
+:root{--nuage-electric-violet:#B000FF}
+
+/* Retrait du cartouche secondaire sous la médiathèque */
+.library-panel .library-foot{display:none!important}
+
+/* Les quatre espaces et leurs visuels animés adoptent le violet électrique.
+   Les fonds, animations et effets déjà validés restent inchangés. */
+.space-grid .space-card{
+  border:1.7px solid var(--nuage-electric-violet)!important;
+  box-shadow:0 0 0 1px rgba(176,0,255,.28),0 0 13px rgba(176,0,255,.38),0 10px 24px rgba(97,135,163,.12)!important;
+}
+.space-grid .mini-gallery i,
+.space-grid .orbit-art i,
+.space-grid .message-art i,
+.space-grid .creative-art{
+  border-color:var(--nuage-electric-violet)!important;
+  box-shadow:0 0 0 1px rgba(176,0,255,.2),0 0 10px rgba(176,0,255,.34)!important;
+}
+.space-grid .space-icon{
+  border-color:var(--nuage-electric-violet)!important;
+  color:var(--nuage-electric-violet)!important;
+}
+
+/* Logo : conteneur transparent, contour et halo violet.
+   Le fichier JPG d'origine et son dessin ne sont pas remplacés. */
+.sidebar .brand-logo{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:1.7px solid var(--nuage-electric-violet)!important;
+  padding:0!important;
+  mix-blend-mode:multiply;
+  box-shadow:0 0 0 1px rgba(176,0,255,.24),0 0 13px rgba(176,0,255,.42)!important;
+}
+
+/* Le bandeau central reste présent, mais sans remplissage blanc. */
+.central-note{
+  border:1.7px solid var(--nuage-electric-violet)!important;
+  background:transparent!important;
+  box-shadow:0 0 0 1px rgba(176,0,255,.2),0 0 14px rgba(176,0,255,.32)!important;
+}
+.central-note>span{
+  background:transparent!important;
+  border-color:var(--nuage-electric-violet)!important;
+  color:var(--nuage-electric-violet)!important;
+}
+.central-note button{
+  background:transparent!important;
+  border:1.5px solid var(--nuage-electric-violet)!important;
+  color:#fff!important;
+  box-shadow:0 0 10px rgba(176,0,255,.28)!important;
+}
+
+/* Le dernier cadre blanc décoratif « Mon espace » ne doit plus apparaître. */
+.nuage-organizer-shell .nuage-organizer-white-frame{
+  display:none!important;
+  border:0!important;outline:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
