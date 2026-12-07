@@ -1509,3 +1509,60 @@ body{
 .vcard-import-row span{grid-column:2;grid-row:1/3;align-self:center;font-size:11px;text-align:right}
 .vcard-duplicate{color:#b17d72}.vcard-new{color:#5d9a83}
 .vcard-import-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}
+
+
+/* MON NUAGE — identité visuelle commune, sans toucher au logo source ni aux fonctions. */
+html,body{min-height:100%;background:#16091f!important}
+body{
+ color:#fff!important;
+ background-image:linear-gradient(180deg,rgba(18,5,28,.12),rgba(18,5,28,.22)),url("./Fond%20d%E2%80%99e%CC%81cran%20mon%20nuage.JPG")!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(27,5,42,.06),rgba(17,4,27,.28) 100%)}
+.nuage-orbital-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:1000px}
+.nuage-orbit{position:absolute;left:50%;top:50%;width:min(88vw,1180px);height:min(68vw,720px);border:1px solid rgba(255,132,218,.36);border-radius:50%;box-shadow:0 0 18px rgba(255,67,196,.12),inset 0 0 22px rgba(160,70,255,.10);transform:translate(-50%,-50%) rotate(-18deg)}
+.nuage-orbit-one{animation:nuage-orbit-breathe 8s ease-in-out infinite}
+.nuage-orbit-two{width:min(78vw,1020px);height:min(84vw,800px);transform:translate(-50%,-50%) rotate(54deg);border-color:rgba(193,112,255,.28);animation:nuage-orbit-breathe 11s ease-in-out infinite reverse}
+.nuage-orbit-sphere{position:absolute;left:50%;top:-19px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#fff 0 4%,#ffd6fb 9%,#ff7bdf 25%,#d62cbf 52%,#6924a8 78%,#210c42 100%);box-shadow:0 0 12px 5px rgba(255,114,224,.8),0 0 34px 14px rgba(231,49,194,.48),0 0 72px 28px rgba(147,66,255,.24);animation:nuage-sphere-tour 18s linear infinite}
+.nuage-orbit-sphere-small{width:20px;height:20px;margin-left:-10px;top:-10px;animation-duration:26s;animation-direction:reverse;box-shadow:0 0 10px 4px rgba(207,133,255,.7),0 0 28px 10px rgba(175,68,255,.32)}
+@keyframes nuage-sphere-tour{from{transform:rotate(0deg) translateX(min(44vw,590px)) rotate(0deg)}to{transform:rotate(360deg) translateX(min(44vw,590px)) rotate(-360deg)}}
+@keyframes nuage-orbit-breathe{0%,100%{opacity:.55}50%{opacity:1}}
+.app-shell{position:relative;z-index:2}
+.sidebar,.profile,.universe-link,.topbar,.central-status,.profile-button,
+.search-panel,.library-panel,.library-empty,.space-card,.folder-card,.central-note,
+.conversation-list,.conversation-preview,.generic-card,.feature-card,.notice-panel,
+.collection-card,.feature-page,.message-layout,.library-controls,.library-filters,
+.library-sort,.section-heading,.section-heading>*{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ box-shadow:none!important;
+}
+.sidebar{border:1px solid rgba(255,132,218,.85)!important;border-radius:26px!important}
+.brand{padding:10px 12px!important;border:1.5px solid #ff80d5!important;border-radius:20px!important;background:transparent!important;box-shadow:0 0 17px rgba(255,74,201,.34)!important}
+.brand-logo{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
+.brand b,.brand small,.brand small i,.profile b,.profile small,.side-caption,.nav,.nav-icon,.nav kbd,
+.universe-link b,.universe-link small,.privacy-note,.breadcrumb,.breadcrumb b,.central-status,
+.profile-button,.hero-heading h1,.hero-heading h1 em,.hero-heading p,.eyebrow,.section-kicker,
+.section-heading h2,.section-heading p,.space-title,.space-desc,.space-top>b,.folder-card *,
+.library-head *, .library-foot,.page-heading h1,.page-heading h1 span,.page-heading p,
+.panel-heading,.empty-chat h3,.empty-chat p,.conversation-preview h3,.conversation-preview p,
+.generic-card h3,.generic-card p,footer,.central-note *,label,small,p,h1,h2,h3,h4,b,strong,span{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+.nav,.icon-button,.profile-button,.primary-button,.search-panel button,.library-view,
+.library-filter,.subtle-button,.soft-action,.central-note button,.space-card,.folder-card,
+.conversation-list,.conversation-preview,.generic-card,.feature-card,.notice-panel{
+ border:1px solid rgba(255,132,218,.78)!important;border-radius:16px!important;
+}
+.nav.active,.library-filter.active,.library-view.active{
+ background:rgba(255,95,205,.18)!important;border-color:#ff8cda!important;
+ box-shadow:0 0 14px rgba(255,72,194,.32)!important;
+}
+.search-panel,.library-panel,.conversation-list,.conversation-preview,.generic-card,
+.central-note,.notice-panel{border-color:rgba(255,132,218,.72)!important}
+input,textarea,select,option{color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.72)!important;-webkit-text-fill-color:rgba(255,255,255,.72)!important}
+button{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.space-card:after{border-color:rgba(255,132,218,.45)!important;box-shadow:0 0 0 13px rgba(255,132,218,.07),0 0 0 27px rgba(255,132,218,.04)!important}
+.mobile-dock{background:rgba(30,8,43,.35)!important;border-color:#ff83d8!important;backdrop-filter:none!important}
+@media(max-width:760px){.nuage-orbit{width:130vw;height:95vw}.nuage-orbit-two{width:115vw;height:120vw}.nuage-orbit-sphere{width:27px;height:27px;margin-left:-13px;top:-14px}}
+@media(prefers-reduced-motion:reduce){.nuage-orbit-sphere,.nuage-orbit-one,.nuage-orbit-two{animation:none!important}}
