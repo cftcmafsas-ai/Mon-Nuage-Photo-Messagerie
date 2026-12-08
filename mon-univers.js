@@ -304,9 +304,9 @@ async function findDuplicateFiles(){
  return [...groups.entries()].filter(([,files])=>files.length>1).map(([sha256,files])=>({sha256,files}));
 }
 
-async function listFiles(limit=500,offset=0){
+async function listFiles(limit=10000,offset=0){
  if(!user)return[];
- const safeLimit=Math.max(1,Math.min(500,Number(limit)||500)),safeOffset=Math.max(0,Number(offset)||0);
+ const safeLimit=Math.max(1,Math.min(10000,Number(limit)||10000)),safeOffset=Math.max(0,Number(offset)||0);
  const sourceRows=[];
  for(let start=safeOffset;start<safeOffset+safeLimit;start+=100){
   const page=await db.from("files").select("id,name,type,size,mime_type,storage_path,folder,is_favorite,created_at").eq("user_id",user.id).like("storage_path",user.id+"/"+APP+"/%").order("created_at",{ascending:false}).range(start,Math.min(start+99,safeOffset+safeLimit-1));
