@@ -32,15 +32,17 @@ Deno.serve(async(req:Request)=>{
  try{
   const {data:access,error:accessError}=await service.from("app_access").select("access_level,managed_apps!inner(slug)").eq("user_id",user.id).eq("managed_apps.slug",APP).maybeSingle();
   if(accessError)throw accessError;
-  if(!access||!["admin","user","viewer"].includes(access.access_level))return response(req,403,{ok:false,error:"Aucun accès à Mon Nuage."});
   let body:Obj;try{const p:unknown=await req.json();if(!isObject(p))return response(req,400,{ok:false,error:"Corps JSON invalide."});body=p;}catch{return response(req,400,{ok:false,error:"Corps JSON invalide."});}
   const action=String(body.action??"");
+  if(action!=="accept-invitation"&&(!access||!["admin","user","viewer"].includes(access.access_level)))return response(req,403,{ok:false,error:"Aucun accès à Mon Nuage."});
   const reads=new Set(["list-conversations","list-messages","list-invitations"]);
   const writes=new Set(["create-conversation","save-draft","send-message","update-message-status","create-invitation","revoke-invitation","accept-invitation"]);
   const scope=reads.has(action)?"communications.read":writes.has(action)?"communications.write":null;
   if(!scope)return response(req,400,{ok:false,error:"Action inconnue."});
-  const {data:permission,error:permissionError}=await service.from("app_service_permissions").select("id").eq("owner_id",user.id).eq("app_slug",APP).eq("service_scope",scope).is("revoked_at",null).maybeSingle();
-  if(permissionError)throw permissionError;if(!permission)return response(req,403,{ok:false,error:"Service de messagerie non autorisé."});
+  if(action!=="accept-invitation"){
+   const {data:permission,error:permissionError}=await service.from("app_service_permissions").select("id").eq("owner_id",user.id).eq("app_slug",APP).eq("service_scope",scope).is("revoked_at",null).maybeSingle();
+   if(permissionError)throw permissionError;if(!permission)return response(req,403,{ok:false,error:"Service de messagerie non autorisé."});
+  }
   async function canUseConversation(conversationId:string){
    const {data:c,error}=await service.from("mon_nuage_conversations").select("id,owner_id,title,conversation_type,source_app").eq("id",conversationId).eq("source_app",APP).maybeSingle();
    if(error)throw error;if(!c)return null;
@@ -78,7 +80,7 @@ Deno.serve(async(req:Request)=>{
    const {data,error}=await service.from("mon_nuage_messages").select("id,conversation_id,sender_kind,sender_user_id,sender_contact_id,body_text,status,created_at,sent_at,delivered_at,read_at").eq("owner_id",c.owner_id).eq("source_app",APP).eq("conversation_id",c.id).is("deleted_at",null).order("created_at",{ascending:true}).limit(500);if(error)throw error;return response(req,200,{ok:true,data:data??[]});
   }
   if(action==="save-draft"||action==="send-message"){
-   if(!["admin","user"].includes(access.access_level))return response(req,403,{ok:false,error:"Écriture interdite."});
+   if(!["admin","user"].includes(access?.access_level)&&!(action==="send-message"&&access?.access_level==="viewer"))return response(req,403,{ok:false,error:"Écriture interdite."});
    if(!validText(body.conversation_id,36)||!validText(body.body_text,20000))return response(req,400,{ok:false,error:"Message vide ou trop long."});
    const c=await canUseConversation(body.conversation_id);if(!c)return response(req,404,{ok:false,error:"Conversation introuvable."});
    const sent=action==="send-message";
@@ -129,8 +131,12 @@ Deno.serve(async(req:Request)=>{
    if(!invitation||invitation.revoked_at||new Date(invitation.expires_at).getTime()<Date.now())return response(req,404,{ok:false,error:"Invitation expirée, révoquée ou inconnue."});
    if(String(user.email).toLowerCase()!==invitation.invited_email)return response(req,403,{ok:false,error:"Cette invitation est réservée à l'adresse e-mail indiquée."});
    if(invitation.accepted_at&&invitation.accepted_by!==user.id)return response(req,409,{ok:false,error:"Cette invitation a déjà été utilisée."});
-   if(!await userHasAppPermission(user.id,"communications.read")||!await userHasAppPermission(user.id,"communications.write"))return response(req,403,{ok:false,error:"Votre compte Mon Univers n'a pas encore les autorisations de messagerie pour Mon Nuage."});
    const {data:c,error:ce}=await service.from("mon_nuage_conversations").select("id,owner_id,title,conversation_type").eq("id",invitation.conversation_id).eq("owner_id",invitation.owner_id).eq("source_app",APP).maybeSingle();if(ce)throw ce;if(!c)return response(req,404,{ok:false,error:"La conversation n'existe plus."});
+   const {data:appRow,error:appError}=await service.from("managed_apps").select("id").eq("slug",APP).maybeSingle();if(appError)throw appError;if(!appRow)return response(req,500,{ok:false,error:"Application Mon Nuage non configurée."});
+   const {data:existingAccess,error:existingAccessError}=await service.from("app_access").select("id").eq("app_id",appRow.id).eq("user_id",user.id).maybeSingle();if(existingAccessError)throw existingAccessError;
+   if(!existingAccess){const {error:grantError}=await service.from("app_access").insert({app_id:appRow.id,user_id:user.id,access_level:"viewer"});if(grantError&&grantError.code!=="23505")throw grantError;}
+   const grants=["communications.read","communications.write"].map(service_scope=>({owner_id:user.id,app_slug:APP,service_scope,granted_by:c.owner_id,revoked_at:null}));
+   const {error:grantError}=await service.from("app_service_permissions").upsert(grants,{onConflict:"owner_id,app_slug,service_scope"});if(grantError)throw grantError;
    const {data:existingParticipant,error:existingParticipantError}=await service.from("mon_nuage_conversation_participants").select("id").eq("conversation_id",c.id).eq("user_id",user.id).maybeSingle();if(existingParticipantError)throw existingParticipantError;
    if(!existingParticipant){
     const {error:pe}=await service.from("mon_nuage_conversation_participants").insert({owner_id:c.owner_id,conversation_id:c.id,user_id:user.id,contact_id:null,participant_role:"participant"});
