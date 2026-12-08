@@ -2366,3 +2366,13 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 #messages .page-heading *{
  color:#fff!important;-webkit-text-fill-color:#fff!important;
 }
+
+
+/* Fond général Mon Nuage : nouvelle image Écran Mon Nuage, sans toucher à NAVE Messagerie. */
+body{
+ background-image:url("https://raw.githubusercontent.com/cftcmafsas-ai/Mon-Nuage-Photo-Messagerie/main/Ecran%20Mon%20Nuage.jpeg")!important;
+ background-position:center center!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
+ background-attachment:fixed!important;
+}
