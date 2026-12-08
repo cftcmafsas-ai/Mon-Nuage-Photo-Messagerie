@@ -509,6 +509,18 @@ async function renderMessageWorkspaceNow(){
   contacts.forEach(contact=>unifiedContactPicker.add(new Option(contact.display_name,contact.id)));
   unifiedContactPicker.value=contacts.some(contact=>contact.id===selected)?selected:"";
  }
+ const composerContact=$("#unified-message-contact");
+ if(composerContact&&!composerContact.dataset.bound){
+  composerContact.dataset.bound="true";
+  composerContact.addEventListener("change",()=>{
+   const selected=contacts.find(contact=>contact.id===composerContact.value);
+   if(selected){
+    const phone=$("#message-sms-to"),email=$("#message-email-to");
+    if(phone)phone.value=selected.phone||"";
+    if(email)email.value=selected.email||"";
+   }
+  });
+ }
  if(list&&!list.dataset.bound){
   list.dataset.bound="true";
   list.addEventListener("click",event=>{const button=event.target.closest("[data-message-conversation]");if(!button)return;activeMessageConversationId=button.dataset.messageConversation;renderMessageWorkspace();});
@@ -568,14 +580,16 @@ async function renderMessageWorkspaceNow(){
      if(!connectionId)throw Error("Aucune adresse d’envoi sélectionnée. Connectez d’abord une adresse courriel.");
      if(!to||!subject)throw Error("Indiquez le destinataire et l’objet du courriel.");
      const account=messageMailAccounts.find(item=>item.id===connectionId);
-     const profile=messageSignatures[to.toLowerCase()]||messageSignatures[account?.account_email?.toLowerCase()]||messageSignatures.all||{};
+     const profile=messageSignatures[account?.account_email?.toLowerCase()]||messageSignatures.all||{};
      const signature=[profile.name,profile.title,profile.phone,profile.website,profile.text].filter(Boolean).join("\\n");
      const finalBody=signature?body+"\\n\\n"+signature:body;
      const sent=await window.monUnivers.sendMail({connection_id:connectionId,to,cc,subject,body:finalBody});
-     const created=await window.monUnivers.createCommunicationEvent({channel:"email",event_type:"email",direction:"outgoing",status:"sent",subject,preview:finalBody.slice(0,300),body_text:finalBody,source_provider:"mail-hub",source_ref:sent.message_id||null,metadata:{mail_message_id:sent.message_id||null,connection_id:connectionId,to,cc,contact_id:contactId||null}});
-     if(contactId&&created?.id)await window.monUnivers.linkCommunicationContact(created.id,contactId,"recipient");
      field.value="";$("#message-email-subject").value="";$("#message-email-to").value="";$("#message-email-cc").value="";
-     notify("Courriel envoyé et archivé dans Mon Univers.");
+     try{
+      const created=await window.monUnivers.createCommunicationEvent({channel:"email",event_type:"email",direction:"outgoing",status:"sent",subject,preview:finalBody.slice(0,300),body_text:finalBody,source_provider:"mail-hub",source_ref:sent.message_id||null,metadata:{mail_message_id:sent.message_id||null,connection_id:connectionId,to,cc,contact_id:contactId||null}});
+      if(contactId&&created?.id)await window.monUnivers.linkCommunicationContact(created.id,contactId,"recipient");
+      notify("Courriel envoyé et historique ajouté à Mon Univers.");
+     }catch(historyError){console.warn("Courriel envoyé, mais historique du contact non lié :",historyError);notify("Courriel envoyé. L’ajout à l’historique du contact reste à synchroniser.");}
     }else{
      if(!activeMessageConversationId||activeMessageContactId!==contactId){
       if(!contactId)throw Error("Choisissez un contact pour démarrer une conversation.");
