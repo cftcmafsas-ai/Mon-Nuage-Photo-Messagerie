@@ -6,7 +6,7 @@ async function handoff(){const p=new URLSearchParams(location.hash.slice(1));if(
 async function connect(){await handoff();const r=await db.auth.getUser();if(r.error||!r.data?.user){user=null;accessLevel=null;announce("Connexion requise : ouvre cette application depuis Mon Univers pour accéder à ton espace privé.","disconnected");return false;}const a=await db.from("app_access").select("access_level,managed_apps!inner(slug)").eq("user_id",r.data.user.id).eq("managed_apps.slug",APP).maybeSingle();if(a.error)throw a.error;if(!a.data||!["admin","user","viewer"].includes(a.data.access_level))throw Error("Ce compte ne possède pas les autorisations nécessaires pour Mon Nuage.");user=r.data.user;accessLevel=a.data.access_level;announce("Connecté à Mon Univers · espace Mon Nuage sécurisé.","connected");return true;}
 window.addEventListener("message",async event=>{
  if(event.source!==window.parent||event.data?.type!=="MU_CENTRAL_SIGNOUT")return;
- let origin;try{origin=new URL(event.origin).hostname.replace(/^www\\./,"")}catch{return}
+ let origin;try{origin=new URL(event.origin).hostname.replace(/^www\./,"")}catch{return}
  if(origin!=="mon-univers.rodolphetorrestirado.com")return;
  try{await db.auth.signOut({scope:"local"})}catch(error){console.warn("Déconnexion centrale Mon Nuage",error)}
  user=null;accessLevel=null;announce("Déconnecté de Mon Univers.","disconnected");
