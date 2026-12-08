@@ -2595,3 +2595,27 @@ body{
 #messages#messages .conversation-preview {
   border: 1.6px solid var(--nuage-electric-pink, #FF2DAA) !important;
 }
+
+
+/* Navigation et carnet central Contacts — application Messages unifiée */
+.contacts-workspace{display:grid;gap:18px}
+.contacts-workspace>.contact-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:18px;border:1px solid rgba(255,73,190,.38);border-radius:20px;background:rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(117,46,132,.08)}
+.contacts-workspace>.contact-create-form textarea,.contacts-workspace>.contact-create-form button{grid-column:1/-1}
+.contacts-workspace>#contacts-search{width:100%;min-height:44px}
+.contact-list-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;cursor:pointer}
+.contact-list-card b{color:inherit}
+.contact-list-card small,.contact-detail-heading p{color:rgba(255,255,255,.86)}
+.contact-detail{display:grid;gap:16px;padding:18px;border:1px solid rgba(255,73,190,.42);border-radius:22px;background:rgba(255,255,255,.13)}
+.contact-history-section{display:grid;gap:10px}
+.contact-history-section h3{margin:0;color:#fff}
+.communication-history-item{display:grid;gap:8px}
+.communication-history-item p,.communication-history-item small{color:rgba(255,255,255,.9)}
+.communication-history-item audio{width:100%;max-width:520px}
+.unified-message-composer{margin-top:18px}
+.unified-message-composer .panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.message-type-options{display:flex;gap:14px;flex-wrap:wrap;padding:12px;border:1px solid rgba(255,73,190,.42);border-radius:16px;background:rgba(255,255,255,.12)}
+.message-type-options label{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:700;cursor:pointer}
+.message-type-options input{accent-color:#ff45c7;width:16px;height:16px}
+#unified-email-fields,#unified-sms-fields{display:grid;gap:10px}
+#unified-email-fields[hidden],#unified-sms-fields[hidden]{display:none}
+@media(max-width:680px){.contacts-workspace>.contact-create-form{grid-template-columns:1fr}.contacts-workspace>.contact-create-form>*{grid-column:1}}
