@@ -16,7 +16,6 @@
   "icons": [
     {
       "src": "./Logo%20Rodolphe%20arrondi.JPG",
-      "sizes": "any",
       "type": "image/jpeg",
       "purpose": "any"
     }
