@@ -339,6 +339,15 @@ let activeMessageConversationId = null;
 let activeMessageConversationOwnerId = null;
 let messageRealtimeUnsubscribe = null;
 let messageInvitationAttempted = false;
+let messageRenderPromise = null;
+let messageRenderPending = false;
+function renderMessageWorkspace(){
+ if(messageRenderPromise){messageRenderPending=true;return messageRenderPromise;}
+ messageRenderPromise=(async()=>{
+  do{messageRenderPending=false;await renderMessageWorkspaceNow();}while(messageRenderPending);
+ })().finally(()=>{messageRenderPromise=null;});
+ return messageRenderPromise;
+}
 async function renderMessageInvitations(){
  const root=$("#message-invitations"),inviteForm=$("#message-invite-form");
  const ownerView=!!activeMessageConversationId&&activeMessageConversationOwnerId===window.monUnivers?.user?.id;
@@ -354,7 +363,7 @@ async function renderMessageInvitations(){
   }).join("")||'<div class="collection-empty"><b>Aucune invitation</b><p>Les invitations de cette conversation apparaîtront ici.</p></div>';
  }catch(error){root.textContent="Impossible de charger les invitations : "+(error.message||error);}
 }
-async function renderMessageWorkspace(){
+async function renderMessageWorkspaceNow(){
  const root=$("#message-thread");
  if(!root)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
