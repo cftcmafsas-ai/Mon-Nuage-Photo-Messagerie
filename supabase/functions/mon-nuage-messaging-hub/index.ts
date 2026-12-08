@@ -119,7 +119,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(action==="accept-invitation"){
    if(!validText(body.token,128))return response(req,400,{ok:false,error:"Lien d'invitation invalide."});
-   if(!user.email)return response(req,403,{ok:false,error:"Une adresse e-mail vérifiée est nécessaire."});
+   if(!user.email||!user.email_confirmed_at)return response(req,403,{ok:false,error:"Une adresse e-mail vérifiée est nécessaire."});
    const tokenHash=await hashToken(body.token);
    const {data:invitation,error}=await service.from("mon_nuage_conversation_invitations").select("id,owner_id,conversation_id,invited_email,expires_at,accepted_at,accepted_by,revoked_at").eq("token_hash",tokenHash).maybeSingle();if(error)throw error;
    if(!invitation||invitation.revoked_at||new Date(invitation.expires_at).getTime()<Date.now())return response(req,404,{ok:false,error:"Invitation expirée, révoquée ou inconnue."});
