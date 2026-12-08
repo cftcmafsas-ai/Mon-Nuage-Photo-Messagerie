@@ -334,11 +334,36 @@ async function renderPhoneWorkspace(){
 }
 let activeMessageConversationId = null;
 let messageRealtimeUnsubscribe = null;
+let messageInvitationAttempted = false;
+async function renderMessageInvitations(){
+ const root=$("#message-invitations");
+ if(!root||!activeMessageConversationId||!window.monUnivers?.connected)return;
+ try{
+  const invitations=await window.monUnivers.listMessageInvitations(activeMessageConversationId);
+  root.innerHTML=invitations.map(inv=>{
+   const state=inv.accepted_at?"Acceptée":inv.revoked_at?"Révoquée":new Date(inv.expires_at).getTime()<Date.now()?"Expirée":"En attente";
+   const canRevoke=!inv.accepted_at&&!inv.revoked_at&&new Date(inv.expires_at).getTime()>Date.now();
+   return '<article class="feature-card"><b>'+escapePhotoName(inv.invited_email)+'</b><small>'+state+' · expiration '+escapePhotoName(new Date(inv.expires_at).toLocaleDateString(window.monNuageI18n?.locale||"fr-FR"))+'</small>'+(canRevoke?'<button type="button" class="soft-action" data-revoke-invitation="'+escapePhotoName(inv.id)+'">Révoquer le lien</button>':'')+'</article>';
+  }).join("")||'<div class="collection-empty"><b>Aucune invitation</b><p>Les invitations de cette conversation apparaîtront ici.</p></div>';
+ }catch(error){root.textContent="Impossible de charger les invitations : "+(error.message||error);}
+}
 async function renderMessageWorkspace(){
  const root=$("#message-thread");
  if(!root)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
  if(!ready||!window.monUnivers?.connected)return;
+ if(!messageInvitationAttempted){
+  messageInvitationAttempted=true;
+  const invitationToken=new URLSearchParams(window.location.search).get("invitation");
+  if(invitationToken){
+   try{
+    const accepted=await window.monUnivers.acceptMessageInvitation(invitationToken);
+    activeMessageConversationId=accepted?.conversation?.id||null;
+    const cleanUrl=new URL(window.location.href);cleanUrl.searchParams.delete("invitation");window.history.replaceState({},document.title,cleanUrl.toString());
+    notify("Invitation acceptée. La conversation est maintenant accessible.");
+   }catch(error){notify(error.message||"Impossible d'accepter l'invitation.");}
+  }
+ }
  if(!messageRealtimeUnsubscribe&&typeof window.monUnivers.subscribeMessageChanges==="function"){
   messageRealtimeUnsubscribe=window.monUnivers.subscribeMessageChanges(()=>{renderMessageWorkspace();});
  }
@@ -353,10 +378,15 @@ async function renderMessageWorkspace(){
    if(!activeMessageConversationId){thread.innerHTML='<div class="collection-empty"><b>Votre messagerie vous attend</b><p>Créez une conversation pour commencer à échanger.</p></div>';}
    else{
     const messages=await window.monUnivers.listConversationMessages(activeMessageConversationId);
-    thread.innerHTML=messages.map(m=>'<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(m.status==="draft"?"Brouillon — non envoyé":m.status)+'</small></article>').join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
+    thread.innerHTML=messages.map(m=>{
+     const sender=m.sender_user_id&&m.sender_user_id===window.monUnivers.user?.id?"Vous":"Participant";
+     const status=m.status==="draft"?"Brouillon — non envoyé":m.status==="sent"?"Envoyé dans Mon Nuage":m.status;
+     return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status)+'</small></article>';
+    }).join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
    }
   }
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
+ await renderMessageInvitations();
  const contacts=await window.monUnivers.listContacts().catch(()=>[]);
  const contactPicker=$("#message-contact-picker");
  if(contactPicker&&!contactPicker.dataset.loaded){
@@ -385,9 +415,45 @@ async function renderMessageWorkspace(){
    event.preventDefault();if(!activeMessageConversationId){notify("Créez ou sélectionnez d'abord une conversation.");return;}
    const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
    const button=compose.querySelector('button[type="submit"]');if(button)button.disabled=true;
-   try{await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Message enregistré en brouillon. Il n'a pas été envoyé.");}
+   try{await window.monUnivers.sendMessage(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Message envoyé dans la conversation Mon Nuage.");}
+   catch(error){notify(error.message||"Envoi impossible.");}
+   finally{if(button)button.disabled=false;}
+  });
+  $("#message-save-draft")?.addEventListener("click",async()=>{
+   if(!activeMessageConversationId){notify("Créez ou sélectionnez d'abord une conversation.");return;}
+   const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
+   const button=$("#message-save-draft");if(button)button.disabled=true;
+   try{await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Brouillon enregistré. Il n'a pas été envoyé.");}
    catch(error){notify(error.message||"Enregistrement impossible.");}
    finally{if(button)button.disabled=false;}
+  });
+ }
+ const inviteForm=$("#message-invite-form");
+ if(inviteForm&&!inviteForm.dataset.bound){
+  inviteForm.dataset.bound="true";
+  inviteForm.addEventListener("submit",async event=>{
+   event.preventDefault();if(!activeMessageConversationId){notify("Sélectionnez une conversation à partager.");return;}
+   const field=inviteForm.elements.namedItem("email"),email=String(field.value||"").trim();
+   const button=inviteForm.querySelector('button[type="submit"]');if(button)button.disabled=true;
+   try{
+    const invitation=await window.monUnivers.createMessageInvitation(activeMessageConversationId,email);
+    inviteForm.reset();
+    const box=$("#message-invitations");
+    if(box){const link=document.createElement("input");link.type="text";link.readOnly=true;link.value=invitation.link;link.setAttribute("aria-label","Lien d'invitation à copier");box.prepend(link);
+     const copy=document.createElement("button");copy.type="button";copy.className="soft-action";copy.textContent="Copier le lien d'invitation";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(invitation.link);notify("Lien d'invitation copié.");}catch{link.focus();link.select();notify("Sélectionnez le lien pour le copier.");}});box.prepend(copy);
+    }
+    await renderMessageInvitations();notify("Lien créé. Il est valable 7 jours et réservé à ce compte Mon Univers.");
+   }catch(error){notify(error.message||"Création de l'invitation impossible.");}
+   finally{if(button)button.disabled=false;}
+  });
+ }
+ const invitationsRoot=$("#message-invitations");
+ if(invitationsRoot&&!invitationsRoot.dataset.bound){
+  invitationsRoot.dataset.bound="true";
+  invitationsRoot.addEventListener("click",async event=>{
+   const button=event.target.closest("[data-revoke-invitation]");if(!button)return;
+   button.disabled=true;try{await window.monUnivers.revokeMessageInvitation(button.dataset.revokeInvitation);await renderMessageInvitations();notify("Invitation révoquée.");}
+   catch(error){notify(error.message||"Révocation impossible.");}finally{button.disabled=false;}
   });
  }
  const smsForm=$("#sms-compose-form"),smsPicker=$("#sms-contact-picker");
