@@ -437,6 +437,44 @@ async function renderMessageInvitations(){
   }).join("")||'<div class="collection-empty"><b>Aucune invitation</b><p>Les invitations de cette conversation apparaîtront ici.</p></div>';
  }catch(error){root.textContent="Impossible de charger les invitations : "+(error.message||error);}
 }
+let messageMailMessages=[];
+async function renderMailMessageDetail(message){
+ const thread=$("#message-thread");if(!thread)return;
+ thread.replaceChildren();
+ const card=document.createElement("article");card.className="feature-card mail-message-detail";
+ const title=document.createElement("h2");title.textContent=message.subject||"(Sans objet)";
+ const from=document.createElement("p");from.textContent="De : "+[message.from_name,message.from_email].filter(Boolean).join(" · ");
+ const to=document.createElement("p");to.textContent="À : "+(Array.isArray(message.to_addresses)?message.to_addresses.map(x=>x.email||x.name||"").filter(Boolean).join(", "):"");
+ const date=document.createElement("small");date.textContent=message.received_at?new Date(message.received_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"):"";
+ const body=document.createElement("p");body.style.whiteSpace="pre-wrap";body.textContent=message.body_text||message.preview||"Contenu du courriel indisponible.";
+ card.append(title,from,to,date,body);
+ const attachments=Array.isArray(message.mail_attachments)?message.mail_attachments:[];
+ if(attachments.length){const heading=document.createElement("b");heading.textContent="Pièces jointes";card.append(heading);for(const file of attachments){const line=document.createElement("p");line.textContent="📎 "+file.file_name+" · "+Math.max(1,Math.round(Number(file.size_bytes||0)/1024))+" Ko";card.append(line);}}
+ thread.append(card);
+}
+async function renderMailInbox(sync=false){
+ const root=$("#message-mail-list");if(!root)return;
+ const button=$("#message-mail-refresh");if(button)button.disabled=true;
+ try{
+  messageMailAccounts=await window.monUnivers.listMailAccounts();
+  const active=messageMailAccounts.filter(account=>account.connection_status==="connected"&&["gmail","microsoft","yahoo"].includes(account.provider));
+  if(sync){for(const account of active){try{await window.monUnivers.syncMailAccount(account.id);}catch(error){console.warn("Synchronisation courriel impossible pour "+account.account_email,error);}}}
+  messageMailMessages=await window.monUnivers.listMailMessages(100);
+  root.replaceChildren();
+  if(!messageMailAccounts.length){const empty=document.createElement("div");empty.className="collection-empty";empty.textContent="Aucune adresse courriel connectée. Les comptes existants peuvent être gérés depuis Mon Univers.";root.append(empty);return;}
+  if(!messageMailMessages.length){const empty=document.createElement("div");empty.className="collection-empty";empty.textContent="Aucun courriel synchronisé pour le moment. Utilisez Synchroniser pour actualiser vos boîtes.";root.append(empty);return;}
+  for(const message of messageMailMessages){
+   const item=document.createElement("button");item.type="button";item.className="feature-card mail-message-choice";item.dataset.openMailMessage=message.id;
+   const subject=document.createElement("b");subject.textContent=message.subject||"(Sans objet)";
+   const sender=document.createElement("small");sender.textContent=[message.from_name,message.from_email].filter(Boolean).join(" · ")||"Expéditeur inconnu";
+   const preview=document.createElement("p");preview.textContent=message.preview||"";
+   const when=document.createElement("small");when.textContent=message.received_at?new Date(message.received_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"):"";
+   item.append(subject,sender,preview,when);root.append(item);
+  }
+  if(!root.dataset.bound){root.dataset.bound="true";root.addEventListener("click",event=>{const item=event.target.closest("[data-open-mail-message]");if(!item)return;const message=messageMailMessages.find(row=>row.id===item.dataset.openMailMessage);if(message)renderMailMessageDetail(message);});}
+ }catch(error){root.innerHTML='<div class="notice-panel"><b>Boîte courriel indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
+ finally{if(button)button.disabled=false;}
+}
 async function renderMessageWorkspaceNow(){
  const root=$("#message-thread");
  if(!root)return;
@@ -466,6 +504,7 @@ async function renderMessageWorkspaceNow(){
  const list=$("#message-conversation-list"),thread=$("#message-thread"),createForm=$("#message-conversation-form"),compose=$("#message-compose-form");
  try{
   const conversations=await window.monUnivers.listMessageConversations();
+  await renderMailInbox(false);
   if(!activeMessageConversationId||!conversations.some(c=>c.id===activeMessageConversationId))activeMessageConversationId=conversations[0]?.id||null;
   const activeConversation=conversations.find(c=>c.id===activeMessageConversationId);
   activeMessageConversationOwnerId=activeConversation?.owner_id||null;
@@ -493,6 +532,8 @@ async function renderMessageWorkspaceNow(){
   if(list)list.innerHTML='<div class="notice-panel"><b>Chargement impossible</b><p>'+detail+'</p></div>';
  }
  await renderMessageInvitations();
+ const mailRefresh=$("#message-mail-refresh");
+ if(mailRefresh&&!mailRefresh.dataset.bound){mailRefresh.dataset.bound="true";mailRefresh.addEventListener("click",async()=>{await renderMailInbox(true);notify("Boîtes courriel actualisées.");});}
  const contacts=await window.monUnivers.listContacts().catch(()=>[]);
  window.__monNuageContactsCache=contacts;
  const contactPicker=$("#message-contact-picker");
