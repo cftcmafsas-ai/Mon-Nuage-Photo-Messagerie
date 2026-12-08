@@ -432,9 +432,70 @@ let messageRealtimeUnsubscribe = null;
 let messageInvitationAttempted = false;
 let messageRenderPromise = null;
 let messageRenderPending = false;
+let messageVoiceRecorder = null, messageVoiceStream = null, messageVoiceChunks = [], messageVoiceBlob = null;
+let messageVoiceObjectUrl = null, messageVoiceRecognition = null, messageVoiceTranscript = "", messageVoiceDuration = 0, messageVoiceStartedAt = 0;
+function updateMessageVoiceTranscript(){
+ const node=$("#message-voice-transcript");if(!node)return;
+ node.hidden=false;
+ node.textContent=messageVoiceTranscript?"Transcription automatique : "+messageVoiceTranscript:"Aucune transcription automatique détectée. Vous pouvez saisir le texte manuellement.";
+}
+function resetMessageVoice(){
+ if(messageVoiceRecorder&&messageVoiceRecorder.state==="recording"){try{messageVoiceRecorder.stop();}catch{}}
+ if(messageVoiceRecognition){try{messageVoiceRecognition.stop();}catch{}}
+ if(messageVoiceStream)messageVoiceStream.getTracks().forEach(track=>track.stop());
+ messageVoiceRecorder=null;messageVoiceStream=null;messageVoiceChunks=[];messageVoiceBlob=null;messageVoiceTranscript="";messageVoiceDuration=0;messageVoiceStartedAt=0;messageVoiceRecognition=null;
+ if(messageVoiceObjectUrl){URL.revokeObjectURL(messageVoiceObjectUrl);messageVoiceObjectUrl=null;}
+ const preview=$("#message-voice-preview");if(preview){preview.pause();preview.removeAttribute("src");preview.hidden=true;}
+ const transcript=$("#message-voice-transcript");if(transcript){transcript.textContent="";transcript.hidden=true;}
+ const status=$("#message-voice-status");if(status)status.textContent="Aucun enregistrement vocal.";
+ const start=$("#message-voice-start"),stop=$("#message-voice-stop");if(start)start.disabled=false;if(stop)stop.disabled=true;
+}
+async function startMessageVoiceRecording(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("L’enregistrement audio n’est pas pris en charge par ce navigateur.");
+ if(!window.isSecureContext)throw Error("L’enregistrement vocal nécessite une connexion HTTPS sécurisée.");
+ resetMessageVoice();
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ messageVoiceStream=stream;messageVoiceStartedAt=Date.now();messageVoiceChunks=[];
+ const mimeType=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"].find(type=>MediaRecorder.isTypeSupported?.(type));
+ const recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);messageVoiceRecorder=recorder;
+ recorder.ondataavailable=event=>{if(event.data?.size)messageVoiceChunks.push(event.data);};
+ recorder.onerror=()=>{const status=$("#message-voice-status");if(status)status.textContent="Une erreur est survenue pendant l’enregistrement.";};
+ recorder.onstop=()=>{
+  messageVoiceDuration=Math.max(1,Math.round((Date.now()-messageVoiceStartedAt)/1000));
+  messageVoiceBlob=new Blob(messageVoiceChunks,{type:recorder.mimeType||"audio/webm"});
+  if(messageVoiceStream)messageVoiceStream.getTracks().forEach(track=>track.stop());
+  messageVoiceStream=null;messageVoiceRecorder=null;
+  const preview=$("#message-voice-preview");
+  if(messageVoiceBlob.size&&preview){if(messageVoiceObjectUrl)URL.revokeObjectURL(messageVoiceObjectUrl);messageVoiceObjectUrl=URL.createObjectURL(messageVoiceBlob);preview.src=messageVoiceObjectUrl;preview.hidden=false;}
+  updateMessageVoiceTranscript();
+  const status=$("#message-voice-status");if(status)status.textContent=messageVoiceBlob.size?"Message vocal prêt · "+messageVoiceDuration+" s.":"Aucun son n’a été enregistré.";
+  const start=$("#message-voice-start"),stop=$("#message-voice-stop");if(start)start.disabled=false;if(stop)stop.disabled=true;
+ };
+ recorder.start(250);
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(Recognition){
+  try{
+   let language="fr";try{language=await window.monUnivers?.getCentralLanguage?.()||"fr";}catch{}
+   const locales={fr:"fr-FR",en:"en-US",pt:"pt-PT",es:"es-ES",de:"de-DE",it:"it-IT",nl:"nl-NL"};
+   const recognition=new Recognition();messageVoiceRecognition=recognition;recognition.lang=locales[language]||"fr-FR";recognition.continuous=true;recognition.interimResults=false;
+   recognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i];if(result.isFinal)messageVoiceTranscript+=(messageVoiceTranscript?" ":"")+String(result[0]?.transcript||"").trim();}updateMessageVoiceTranscript();};
+   recognition.onerror=()=>{const status=$("#message-voice-status");if(status)status.textContent="Audio enregistré ; transcription automatique indisponible. Vous pourrez compléter le texte.";};
+   recognition.start();
+  }catch(error){console.warn("Transcription vocale indisponible",error);}
+ }
+ const status=$("#message-voice-status");if(status)status.textContent="Enregistrement vocal en cours… Parlez près du microphone.";
+ const start=$("#message-voice-start"),stop=$("#message-voice-stop");if(start)start.disabled=true;if(stop)stop.disabled=false;
+}
+function stopMessageVoiceRecording(){
+ if(messageVoiceRecognition){try{messageVoiceRecognition.stop();}catch{}}
+ if(messageVoiceRecorder&&messageVoiceRecorder.state==="recording")messageVoiceRecorder.stop();
+}
 function bindMessageComposerActions(){
  const compose=$("#message-compose-form");
  if(!compose)return;
+ const voiceStart=$("#message-voice-start"),voiceStop=$("#message-voice-stop");
+ if(voiceStart&&!voiceStart.dataset.bound){voiceStart.dataset.bound="true";voiceStart.addEventListener("click",async()=>{voiceStart.disabled=true;try{await startMessageVoiceRecording();}catch(error){voiceStart.disabled=false;notify(error.message||"Impossible de démarrer l’enregistrement vocal.");}});}
+ if(voiceStop&&!voiceStop.dataset.bound){voiceStop.dataset.bound="true";voiceStop.addEventListener("click",stopMessageVoiceRecording);}
  const saveDraftButton=$("#message-save-draft");
  if(saveDraftButton&&!saveDraftButton.dataset.bound){
   saveDraftButton.dataset.bound="true";
@@ -633,7 +694,10 @@ async function renderMessageWorkspaceNow(){
      const readCount=Array.isArray(m.read_receipts)?m.read_receipts.filter(r=>r.user_id!==m.sender_user_id).length:0;
      const readLabel=m.sender_user_id===window.monUnivers.user?.id&&readCount>0?" · Lu par "+readCount+" participant(s)":"";
      const deleteDraft=m.status==="draft"&&m.sender_user_id===window.monUnivers.user?.id?'<button type="button" class="soft-action" data-delete-message-draft="'+escapePhotoName(m.id)+'">Supprimer le brouillon</button>':"";
-     return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status+readLabel)+'</small>'+deleteDraft+'</article>';
+     const audioUrl=typeof m.metadata?.audio_url==="string"?m.metadata.audio_url:"",transcript=typeof m.metadata?.audio_transcript==="string"?m.metadata.audio_transcript:"";
+     const audio=audioUrl?'<audio controls preload="none" src="'+escapePhotoName(audioUrl)+'"></audio>':"";
+     const transcriptBlock=transcript?'<details><summary>Transcription du message vocal</summary><p>'+escapePhotoName(transcript)+'</p></details>':"";
+     return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p>'+audio+transcriptBlock+'<small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status+readLabel)+'</small>'+deleteDraft+'</article>';
     }).join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
    }
    requestAnimationFrame(()=>{thread.scrollTop=thread.scrollHeight;});
