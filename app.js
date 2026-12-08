@@ -314,7 +314,7 @@ async function renderPhoneWorkspace(){
  const contactsRoot=$("#phone-contact-list"),historyRoot=$("#phone-call-history"),search=$("#phone-contact-search");
  if(!contactsRoot||!historyRoot)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
- if(!ready||!window.monUnivers?.connected){contactsRoot.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis Mon Univers pour accéder à vos contacts.</p></div>';return;}
+ if(!ready||!window.monUnivers?.connected){contactsRoot.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Votre session centrale n’est pas active. Connectez-vous depuis Mon Univers, puis rouvrez Mon Nuage.</p><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/">Ouvrir Mon Univers</a></div>';return;}
  let contacts=[];
  const paintContacts=()=>{
   const q=String(search?.value||"").trim().toLocaleLowerCase("fr");
@@ -336,7 +336,7 @@ async function renderMessageWorkspace(){
  const root=$("#message-events");
  if(!root)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
- if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis Mon Univers pour consulter vos échanges.</p></div>';return;}
+ if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Votre session centrale n’est pas active. Connectez-vous depuis Mon Univers, puis rouvrez Mon Nuage.</p><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/">Ouvrir Mon Univers</a></div>';return;}
  try{
   const [sms,instant,rcs]=await Promise.all([
    window.monUnivers.listCommunications({channel:"sms",limit:100}),
