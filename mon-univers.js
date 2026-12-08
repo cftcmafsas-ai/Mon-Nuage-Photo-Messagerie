@@ -55,7 +55,12 @@ async function markScopedCollection(id,moduleKey,payload={}){
 }
 async function requireScopedCollection(id,moduleKey){
  const q=await db.from("app_records").select("record_key").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key",moduleKey).eq("record_key",String(id)).maybeSingle();
- if(q.error)throw q.error;if(!q.data)throw Error("Collection non rattachée à cette application.");return true;
+ if(q.error)throw q.error;if(q.data)return true;
+ if(moduleKey==="face-group-scope"){
+  const legacy=await db.from("photo_collections").select("id").eq("id",String(id)).eq("user_id",user.id).eq("kind","person").maybeSingle();
+  if(legacy.error)throw legacy.error;if(legacy.data)return true;
+ }
+ throw Error("Collection non rattachée à cette application.");
 }
 async function saveCategories(fileId,cats){const saved=[];for(const c of cats){const ids=await scopedCollectionIds("photo-classification-scope");let albumId=null;if(ids.length){const q=await db.from("photo_collections").select("id").eq("user_id",user.id).eq("kind",c.kind).eq("name",c.name).in("id",ids).limit(1).maybeSingle();if(q.error)throw q.error;albumId=q.data?.id||null;}if(!albumId){const q=await db.from("photo_collections").insert({user_id:user.id,kind:c.kind,name:c.name}).select("id").single();if(q.error)throw q.error;albumId=q.data.id;try{await markScopedCollection(albumId,"photo-classification-scope",{kind:c.kind,name:c.name});}catch(error){await db.from("photo_collections").delete().eq("id",albumId).eq("user_id",user.id);throw error;}}const q=await db.from("photo_collection_items").upsert({collection_id:albumId,file_id:fileId,user_id:user.id,source:"automatic",confidence:c.confidence},{onConflict:"collection_id,file_id",ignoreDuplicates:true});if(q.error)throw q.error;saved.push(c.name);}return saved;}
 async function analyzeStoredFile(file){
@@ -352,8 +357,9 @@ async function listClassifications(){
 }
 async function listFaceGroups(){
  if(!user)throw Error("Connexion à Mon Univers requise.");
- const ids=await scopedCollectionIds("face-group-scope");if(!ids.length)return[];
- const q=await db.from("photo_collections").select("id,name").eq("user_id",user.id).eq("kind","person").in("id",ids).order("name");
+ // Les groupes photo historiques sont conservés ; la propriété du compte suffit
+ // à les relire. Les nouveaux groupes continuent d'utiliser le marqueur central.
+ const q=await db.from("photo_collections").select("id,name,contact_id").eq("user_id",user.id).eq("kind","person").order("name");
  if(q.error)throw q.error;const validIds=(q.data||[]).map(x=>x.id);if(!validIds.length)return[];
  const [links,associations]=await Promise.all([
   db.from("photo_collection_items").select("collection_id,file_id,source").eq("user_id",user.id).in("collection_id",validIds),
@@ -361,7 +367,7 @@ async function listFaceGroups(){
  ]);
  if(links.error)throw links.error;if(associations.error)throw associations.error;
  const contactByGroup=new Map((associations.data||[]).map(x=>[x.record_key,x.payload?.contact_id]));
- return(q.data||[]).map(g=>{const rows=(links.data||[]).filter(x=>x.collection_id===g.id);return{...g,contact_id:contactByGroup.get(g.id)||null,fileIds:rows.map(x=>x.file_id),automaticFileIds:rows.filter(x=>x.source==="automatic").map(x=>x.file_id)};});
+ return(q.data||[]).map(g=>{const rows=(links.data||[]).filter(x=>x.collection_id===g.id);return{...g,contact_id:contactByGroup.get(g.id)||g.contact_id||null,fileIds:rows.map(x=>x.file_id),automaticFileIds:rows.filter(x=>x.source==="automatic").map(x=>x.file_id)};});
 }
 async function createFaceGroup(name){
  if(!user)throw Error("Connexion à Mon Univers requise.");
