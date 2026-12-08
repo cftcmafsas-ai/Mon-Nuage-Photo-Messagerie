@@ -425,6 +425,8 @@ function show(name){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",e=>{const target=e.target.closest("[data-view],[data-go]");if(!target)return;const name=target.dataset.view||target.dataset.go;if(name&&names[name]){e.preventDefault();show(name)}});
+window.addEventListener("focus",()=>{const active=document.querySelector(".nav.active")?.dataset.view;if(active==="phone")renderPhoneWorkspace();else if(active==="messages")renderMessageWorkspace();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;const active=document.querySelector(".nav.active")?.dataset.view;if(active==="phone")renderPhoneWorkspace();else if(active==="messages")renderMessageWorkspace();});
 async function recordCommunicationIntent(eventData){
  try{const created=await window.monUnivers.createCommunicationEvent(eventData);if(created?.id)console.info("Intention de communication enregistrée ; envoi ou appel non confirmé.",created.id);}
  catch(error){console.warn("Historique de communication non enregistré :",error);}
