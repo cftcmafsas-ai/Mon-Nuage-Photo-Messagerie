@@ -122,7 +122,10 @@ Deno.serve(async(req:Request)=>{
   if(action==="delete-draft"){
    if(!["admin","user"].includes(access?.access_level))return response(req,403,{ok:false,error:"Suppression interdite."});
    if(!validText(body.message_id,36))return response(req,400,{ok:false,error:"Brouillon invalide."});
-   const {data,error}=await service.from("mon_nuage_messages").delete().eq("id",body.message_id).eq("owner_id",user.id).eq("sender_user_id",user.id).eq("source_app",APP).eq("status","draft").select("id").maybeSingle();
+   const {data:message,error:messageError}=await service.from("mon_nuage_messages").select("id,conversation_id").eq("id",body.message_id).eq("sender_user_id",user.id).eq("source_app",APP).eq("status","draft").maybeSingle();
+   if(messageError)throw messageError;if(!message)return response(req,404,{ok:false,error:"Brouillon introuvable ou déjà envoyé."});
+   const conversation=await canUseConversation(message.conversation_id);if(!conversation)return response(req,404,{ok:false,error:"Conversation introuvable."});
+   const {data,error}=await service.from("mon_nuage_messages").delete().eq("id",message.id).eq("sender_user_id",user.id).eq("source_app",APP).eq("status","draft").select("id").maybeSingle();
    if(error)throw error;if(!data)return response(req,404,{ok:false,error:"Brouillon introuvable ou déjà envoyé."});
    return response(req,200,{ok:true,data});
   }
