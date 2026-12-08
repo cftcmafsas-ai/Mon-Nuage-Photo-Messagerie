@@ -6,7 +6,7 @@ function notify(msg){const t=$("#toast");if(!t)return;t.textContent=msg;t.classL
 const icon=(symbol)=>'<span class="feature-icon">'+symbol+'</span>';
 const card=(symbol,title,copy,tag="À connecter")=>'<article class="feature-card">'+icon(symbol)+'<div class="feature-card-body"><h3>'+title+'</h3><p>'+copy+'</p></div><span class="feature-tag">'+tag+'</span></article>';
 const pages={
-contacts:{kicker:"CARNET CENTRAL",title:"Contacts",subtitle:"Une fiche unique par personne, avec tout l’historique de vos communications.",html:()=>'<section class="contacts-workspace"><form id="central-contact-create-form" class="contact-create-form"><input name="display_name" maxlength="180" required placeholder="Nom du contact *"><input name="email" type="email" maxlength="254" placeholder="Adresse courriel"><input name="phone" type="tel" maxlength="80" placeholder="Numéro de téléphone"><input name="company" maxlength="180" placeholder="Entreprise"><textarea name="notes" maxlength="20000" placeholder="Notes personnelles"></textarea><button class="soft-action" type="submit">＋ Ajouter le contact</button></form><input id="contacts-search" type="search" placeholder="Rechercher un contact"><div id="contacts-list" class="feature-grid"></div><section id="contact-detail" class="contact-detail" hidden></section><p class="feature-footnote">Les fiches et les historiques sont conservés dans le carnet central de Mon Univers.</p></section>'},
+contacts:{kicker:"CARNET CENTRAL",title:"Contacts",subtitle:"Votre carnet central, organisé et réutilisable dans tous vos échanges.",html:()=>'<section class="contacts-workspace"><form id="central-contact-create-form" class="contact-create-form"><input name="display_name" maxlength="180" required placeholder="Nom du contact *"><input name="email" type="email" maxlength="254" placeholder="Adresse courriel"><input name="phone" type="tel" maxlength="80" placeholder="Numéro de téléphone"><input name="company" maxlength="180" placeholder="Entreprise"><textarea name="notes" maxlength="20000" placeholder="Notes personnelles"></textarea><button class="soft-action" type="submit">＋ Ajouter le contact</button></form><div class="feature-toolbar"><div><b>Importer vos contacts</b><small>Importez un carnet au format vCard (.vcf) si vos contacts ne sont pas encore enregistrés.</small></div><button class="soft-action" type="button" id="contacts-import-open">Importer un carnet (.vcf)</button><input id="contacts-vcf-file" type="file" accept=".vcf,text/vcard,text/x-vcard" hidden></div><input id="contacts-search" type="search" placeholder="Rechercher un contact"><div id="contacts-list" class="feature-grid"></div><section id="contact-detail" class="contact-detail" hidden></section><p class="feature-footnote">Les fiches et les historiques sont conservés dans le carnet central de Mon Univers.</p></section>'},
 phone:{kicker:"ESPACE TÉLÉPHONE",title:"Téléphone",subtitle:"Votre carnet central et vos appels, reliés à Mon Univers.",html:()=>'<section class="phone-workspace"><div class="feature-toolbar"><div><b>Votre carnet de contacts</b><small>Les coordonnées sont chargées depuis votre compte central Mon Univers.</small></div></div><input id="phone-contact-search" type="search" placeholder="Rechercher un nom ou un numéro"><div id="phone-contact-list" class="feature-grid"></div><div class="feature-toolbar"><div><b>Historique des appels</b><small>Événements téléphoniques déjà enregistrés dans votre espace central.</small></div></div><div id="phone-call-history" class="feature-grid"></div><p class="feature-footnote">Les boutons Appeler ouvrent le composeur du téléphone. Mon Nuage ne lit pas les journaux privés de votre opérateur.</p></section>'},
 collections:{kicker:"VOTRE BIBLIOTHÈQUE VISUELLE",title:"Collections",subtitle:"Créez vos albums et rassemblez vos photos, vidéos et souvenirs.",html:()=>'<section class="collections-workspace"><div class="feature-toolbar"><div><b>Vos collections</b><small>Créez vos albums et classez-y vos contenus importés.</small></div><button class="soft-action" type="button" id="new-collection">＋ Nouvelle collection</button></div><div class="collection-create" id="collection-create" hidden><input id="collection-name" type="text" maxlength="60" placeholder="Nom de la collection"><button class="soft-action" type="button" id="save-collection">Créer la collection</button><button class="soft-action" type="button" id="cancel-collection">Annuler</button></div><div id="collection-list" class="collection-grid"></div><section id="collection-detail" class="collection-detail" hidden></section><p class="feature-footnote">Les collections et leurs associations sont enregistrées dans votre espace central Mon Univers.</p></section>'},
 people:{kicker:"CLASSEMENT INTELLIGENT",title:"Personnes & animaux",subtitle:"Retrouvez les catégories détectées et gérez votre carnet de contacts central.",html:()=>'<section class="people-workspace"><div class="feature-toolbar"><div><b>Catégories automatiques</b><small>Les thèmes proposés par l’analyse des photos, sans identification forcée.</small></div></div><div class="feature-toolbar"><button type="button" class="soft-action" id="analyze-uncategorized">Analyser les photos non classées</button></div><div id="classification-list" class="feature-grid two-col"></div><div class="feature-toolbar"><div><b>Mon carnet de contacts</b><small>Contacts personnels centralisés dans Mon Univers.</small></div></div><form id="contact-create-form" class="contact-create-form"><input name="display_name" maxlength="180" required placeholder="Nom affiché *"><input name="first_name" maxlength="120" placeholder="Prénom"><input name="last_name" maxlength="120" placeholder="Nom"><input name="email" type="email" maxlength="254" placeholder="Adresse e-mail"><input name="phone" type="tel" maxlength="80" placeholder="Téléphone"><input name="company" maxlength="180" placeholder="Entreprise"><input name="job_title" maxlength="180" placeholder="Fonction"><textarea name="addresses" maxlength="5000" placeholder="Adresses (une par ligne)"></textarea><input name="tags" maxlength="1000" placeholder="Étiquettes, séparées par des virgules"><textarea name="notes" maxlength="20000" placeholder="Notes personnelles"></textarea><button class="soft-action" type="submit">＋ Ajouter le contact</button></form><div class="feature-toolbar"><button type="button" class="soft-action" id="contacts-export">Télécharger le carnet (.vcf)</button><button type="button" class="soft-action" id="contacts-import-open">Importer un carnet (.vcf)</button><input id="contacts-vcf-file" type="file" accept=".vcf,text/vcard,text/x-vcard" hidden><button type="button" class="soft-action" id="contacts-find-duplicates">Rechercher les doublons</button></div><div id="contact-duplicates" class="feature-grid"></div><input id="contact-search" type="search" placeholder="Rechercher un contact"><div id="central-contact-list" class="feature-grid"></div><div class="feature-toolbar"><button type="button" class="soft-action" id="contacts-show-archived">Afficher les contacts archivés</button></div><div id="archived-contact-list" class="feature-grid"></div><section class="feature-card"><div class="feature-card-body"><h3>Reconnaissance et regroupement des visages</h3><p>Analyse locale sur cet appareil ; signatures conservées uniquement en mémoire pendant la session. Les groupes sont des propositions à vérifier, sans nom automatique.</p><div id="face-analysis"></div></div></section><section class="feature-card"><div class="feature-card-body"><h3>Comparaison visuelle avancée</h3><p>Détectez les copies identiques et les versions visuellement proches, comparez la définition, la netteté indicative et les métadonnées.</p><div id="visual-comparison"></div></div></section><p class="feature-footnote">Les suggestions automatiques ne sont jamais des identifications certaines. Vous gardez le contrôle des associations et des suppressions.</p></section>'},
@@ -321,9 +321,9 @@ async function renderContacts(){
  const ready=await(window.monUniversReady||Promise.resolve(false));
  if(!ready||!window.monUnivers?.connected){list.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis Mon Univers pour retrouver votre carnet central.</p></div>';detail.hidden=true;return;}
  try{
-  const contacts=await window.monUnivers.listContacts(search?.value||"");
+  const contacts=(await window.monUnivers.listContacts(search?.value||"")).slice().sort((a,b)=>String(a.display_name||"").localeCompare(String(b.display_name||""),"fr",{sensitivity:"base"}));
   list.replaceChildren();
-  if(!contacts.length){const empty=document.createElement("div");empty.className="collection-empty";empty.textContent="Aucun contact trouvé. Ajoutez votre premier contact.";list.append(empty);}
+  if(!contacts.length){const empty=document.createElement("div");empty.className="collection-empty";empty.textContent="Aucun contact enregistré. Importez un carnet (.vcf) ou ajoutez votre premier contact.";list.append(empty);}
   for(const contact of contacts){
    const card=document.createElement("button");card.type="button";card.className="feature-card contact-list-card";card.dataset.openCentralContact=contact.id;
    const title=document.createElement("b");title.textContent=contact.display_name;
@@ -345,6 +345,9 @@ async function renderContacts(){
  });}
  if(search&&!search.dataset.bound){search.dataset.bound="true";search.addEventListener("input",()=>{clearTimeout(window.__monNuageCentralContactsSearch);window.__monNuageCentralContactsSearch=setTimeout(()=>renderContacts(),220);});}
  if(!list.dataset.bound){list.dataset.bound="true";list.addEventListener("click",event=>{const button=event.target.closest("[data-open-central-contact]");if(!button)return;selectedCentralContactId=button.dataset.openCentralContact;renderContacts();});}
+ const importButton=$("#contacts-import-open"),importInput=$("#contacts-vcf-file");
+ if(importButton&&importInput&&!importButton.dataset.bound){importButton.dataset.bound="true";importButton.addEventListener("click",()=>importInput.click());}
+ if(importInput&&!importInput.dataset.bound){importInput.dataset.bound="true";importInput.addEventListener("change",async()=>{const file=importInput.files?.[0];if(!file)return;const button=importButton;if(button)button.disabled=true;try{const module=await import("./assets/vcard-import.js");const incoming=module.parseVCardText(await file.text());if(!incoming.length)throw Error("Aucun contact valide trouvé dans ce fichier.");const existing=await window.monUnivers.listContacts();const knownEmails=new Set(existing.map(c=>String(c.email||"").trim().toLowerCase()).filter(Boolean));const knownPhones=new Set(existing.map(c=>String(c.phone||"").replace(/\\D/g,"")).filter(Boolean));let created=0,duplicates=0;for(const contact of incoming){const email=String(contact.email||"").trim().toLowerCase(),phone=String(contact.phone||"").replace(/\\D/g,"");if((email&&knownEmails.has(email))||(phone&&knownPhones.has(phone))){duplicates++;continue;}await window.monUnivers.createContact({...contact,source_app:"mon-nuage"});if(email)knownEmails.add(email);if(phone)knownPhones.add(phone);created++;}selectedCentralContactId=null;await renderContacts();notify(created+" contact(s) importé(s)"+(duplicates?" · "+duplicates+" doublon(s) ignoré(s)":"")+".");}catch(error){notify("Importation impossible : "+(error.message||error));}finally{importInput.value="";if(button)button.disabled=false;}});}
 }
 async function renderCentralContactDetail(contact,root){
  root.hidden=false;root.replaceChildren();
@@ -429,6 +432,39 @@ let messageRealtimeUnsubscribe = null;
 let messageInvitationAttempted = false;
 let messageRenderPromise = null;
 let messageRenderPending = false;
+function bindMessageComposerMode(){
+ const compose=$("#message-compose-form");
+ if(!compose)return;
+ const modeBoxes=[...compose.querySelectorAll('input[name="message-mode"]')];
+ const sync=()=>{
+  const selected=modeBoxes.find(box=>box.checked)?.value||"sms";
+  $("#unified-sms-fields")?.toggleAttribute("hidden",selected!=="sms");
+  $("#unified-email-fields")?.toggleAttribute("hidden",selected!=="email");
+  if(selected==="email"&&window.monUnivers?.connected)loadUnifiedMailAccounts();
+ };
+ if(!compose.dataset.modeBound){
+  compose.dataset.modeBound="true";
+  modeBoxes.forEach(box=>box.addEventListener("change",()=>{
+   if(box.checked)modeBoxes.forEach(other=>{if(other!==box)other.checked=false;});
+   if(!modeBoxes.some(item=>item.checked)){const sms=modeBoxes.find(item=>item.value==="sms");if(sms)sms.checked=true;}
+   sync();
+  }));
+ }
+ if(!compose.dataset.draftRestored){
+  compose.dataset.draftRestored="true";
+  try{
+   const draft=JSON.parse(localStorage.getItem("mon-nuage-message-draft-v1")||"null");
+   if(draft){
+    const mode=modeBoxes.find(box=>box.value===draft.mode);if(mode)mode.checked=true;
+    const field=compose.elements.namedItem("body_text");if(field)field.value=String(draft.body||"");
+    const contact=$("#unified-message-contact");if(contact&&draft.contactId)contact.value=draft.contactId;
+    const values={"#message-sms-to":draft.phone,"#message-email-to":draft.to,"#message-email-cc":draft.cc,"#message-email-subject":draft.subject};
+    Object.entries(values).forEach(([selector,value])=>{const node=$(selector);if(node)node.value=String(value||"");});
+   }
+  }catch(error){console.warn("Brouillon local illisible",error);}
+ }
+ sync();
+}
 function renderMessageWorkspace(){
  if(messageRenderPromise){messageRenderPending=true;return messageRenderPromise;}
  messageRenderPromise=(async()=>{
@@ -600,25 +636,7 @@ async function renderMessageWorkspaceNow(){
    finally{if(button)button.disabled=false;}
   });
  }
- if(compose){
-  const modeBoxes=[...compose.querySelectorAll('input[name="message-mode"]')];
-  const syncComposerMode=()=>{
-   const selected=modeBoxes.find(box=>box.checked)?.value||"sms";
-   $("#unified-sms-fields")?.toggleAttribute("hidden",selected!=="sms");
-   $("#unified-email-fields")?.toggleAttribute("hidden",selected!=="email");
-   const save=$("#message-save-draft");if(save)save.hidden=selected!=="conversation";
-   if(selected==="email")loadUnifiedMailAccounts();
-  };
-  if(!compose.dataset.modeBound){
-   compose.dataset.modeBound="true";
-   modeBoxes.forEach(box=>box.addEventListener("change",()=>{
-    if(box.checked)modeBoxes.forEach(other=>{if(other!==box)other.checked=false;});
-    if(!modeBoxes.some(item=>item.checked)){const sms=modeBoxes.find(item=>item.value==="sms");if(sms)sms.checked=true;}
-    syncComposerMode();
-   }));
-  }
-  syncComposerMode();
- }
+ bindMessageComposerMode();
  if(compose&&!compose.dataset.bound){
   compose.dataset.bound="true";
   compose.addEventListener("submit",async event=>{
@@ -675,15 +693,39 @@ async function renderMessageWorkspaceNow(){
    saveDraftButton.dataset.bound="true";
    saveDraftButton.addEventListener("click",async()=>{
     const mode=compose.querySelector('input[name="message-mode"]:checked')?.value||"sms";
-    if(mode!=="conversation"||!activeMessageConversationId){notify("Sélectionnez une conversation pour enregistrer un brouillon.");return;}
-    const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
-    const button=saveDraftButton;button.disabled=true;
-    try{await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Brouillon enregistré. Il n'a pas été envoyé.");}
-    catch(error){notify(error.message||"Enregistrement impossible.");}
-    finally{button.disabled=false;}
+    const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();
+    if(!body){notify("Écrivez un message avant de l’enregistrer.");return;}
+    const contactId=$("#unified-message-contact")?.value||activeMessageContactId||"";
+    const contact=(window.__monNuageContactsCache||[]).find(item=>item.id===contactId)||null;
+    saveDraftButton.disabled=true;
+    try{
+     if(mode==="conversation"){
+      if(!activeMessageConversationId||activeMessageContactId!==contactId){
+       if(!contactId)throw Error("Choisissez un contact pour enregistrer ce brouillon de conversation.");
+       const conversation=await window.monUnivers.createMessageConversation({title:contact?.display_name||"",conversation_type:"direct",contact_ids:[contactId]});
+       activeMessageConversationId=conversation.id;activeMessageContactId=contactId;
+      }
+      await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);
+      await renderMessageWorkspace();
+     }else{
+      const draft={mode,body,contactId,phone:$("#message-sms-to")?.value||"",to:$("#message-email-to")?.value||"",cc:$("#message-email-cc")?.value||"",subject:$("#message-email-subject")?.value||"",savedAt:new Date().toISOString()};
+      localStorage.setItem("mon-nuage-message-draft-v1",JSON.stringify(draft));
+     }
+     notify("Brouillon enregistré.");
+    }catch(error){notify(error.message||"Enregistrement impossible.");}
+    finally{saveDraftButton.disabled=false;}
    });
   }
- }
+  const deleteDraftButton=$("#message-delete-draft");
+  if(deleteDraftButton&&!deleteDraftButton.dataset.bound){
+   deleteDraftButton.dataset.bound="true";
+   deleteDraftButton.addEventListener("click",()=>{
+    compose.elements.namedItem("body_text").value="";
+    ["#message-sms-to","#message-email-to","#message-email-cc","#message-email-subject"].forEach(selector=>{const field=$(selector);if(field)field.value="";});
+    try{localStorage.removeItem("mon-nuage-message-draft-v1");}catch{}
+    notify("Brouillon supprimé.");
+   });
+  }
  const inviteForm=$("#message-invite-form");
  if(inviteForm&&!inviteForm.dataset.bound){
   inviteForm.dataset.bound="true";
@@ -801,7 +843,7 @@ function show(name){
  if(name==="photos"||name==="messages")$("#"+name)?.classList.add("active");
  else{$("#generic")?.classList.add("active");renderPage(name);if(name==="imports")renderImportPreview()}
  if(name==="photos")renderImportedLibrary();
- if(name==="messages")renderMessageWorkspace();
+ if(name==="messages"){bindMessageComposerMode();renderMessageWorkspace();}
  $("#crumb").textContent=names[name];
  window.scrollTo({top:0,behavior:"smooth"});
 }
