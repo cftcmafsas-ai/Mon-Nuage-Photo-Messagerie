@@ -97,8 +97,12 @@ Deno.serve(async(req:Request)=>{
    if(!validText(body.conversation_id,36)||!validText(body.email,254)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim()))return response(req,400,{ok:false,error:"Conversation ou adresse e-mail invalide."});
    const c=await canUseConversation(body.conversation_id);if(!c||c.owner_id!==user.id)return response(req,404,{ok:false,error:"Conversation introuvable ou invitation non autorisée."});
    const email=body.email.trim().toLowerCase();if(email===String(user.email??"").toLowerCase())return response(req,400,{ok:false,error:"Vous êtes déjà propriétaire de cette conversation."});
-   const {data:users,error:usersError}=await service.auth.admin.listUsers({page:1,perPage:1000});if(usersError)throw usersError;
-   const invitee=users.users.find((u:any)=>String(u.email??"").toLowerCase()===email);
+   let invitee:any=null;
+   for(let page=1;page<=10&&!invitee;page++){
+    const {data:users,error:usersError}=await service.auth.admin.listUsers({page,perPage:1000});if(usersError)throw usersError;
+    invitee=users.users.find((u:any)=>String(u.email??"").toLowerCase()===email)??null;
+    if(users.users.length<1000)break;
+   }
    if(!invitee)return response(req,404,{ok:false,error:"Ce compte n'existe pas encore dans Mon Univers. La messagerie invite uniquement les comptes déjà créés via Mon Univers."});
    if(invitee.id===user.id)return response(req,400,{ok:false,error:"Invitation vers votre propre compte impossible."});
    const {data:existing,error:existingError}=await service.from("mon_nuage_conversation_participants").select("id").eq("conversation_id",c.id).eq("user_id",invitee.id).maybeSingle();if(existingError)throw existingError;
@@ -127,7 +131,11 @@ Deno.serve(async(req:Request)=>{
    if(invitation.accepted_at&&invitation.accepted_by!==user.id)return response(req,409,{ok:false,error:"Cette invitation a déjà été utilisée."});
    if(!await userHasAppPermission(user.id,"communications.read")||!await userHasAppPermission(user.id,"communications.write"))return response(req,403,{ok:false,error:"Votre compte Mon Univers n'a pas encore les autorisations de messagerie pour Mon Nuage."});
    const {data:c,error:ce}=await service.from("mon_nuage_conversations").select("id,owner_id,title,conversation_type").eq("id",invitation.conversation_id).eq("owner_id",invitation.owner_id).eq("source_app",APP).maybeSingle();if(ce)throw ce;if(!c)return response(req,404,{ok:false,error:"La conversation n'existe plus."});
-   const {error:pe}=await service.from("mon_nuage_conversation_participants").upsert({owner_id:c.owner_id,conversation_id:c.id,user_id:user.id,contact_id:null,participant_role:"participant"},{onConflict:"conversation_id,user_id"});if(pe)throw pe;
+   const {data:existingParticipant,error:existingParticipantError}=await service.from("mon_nuage_conversation_participants").select("id").eq("conversation_id",c.id).eq("user_id",user.id).maybeSingle();if(existingParticipantError)throw existingParticipantError;
+   if(!existingParticipant){
+    const {error:pe}=await service.from("mon_nuage_conversation_participants").insert({owner_id:c.owner_id,conversation_id:c.id,user_id:user.id,contact_id:null,participant_role:"participant"});
+    if(pe&&pe.code!=="23505")throw pe;
+   }
    if(!invitation.accepted_at){const {error:ie}=await service.from("mon_nuage_conversation_invitations").update({accepted_at:new Date().toISOString(),accepted_by:user.id}).eq("id",invitation.id).is("accepted_at",null);if(ie)throw ie;}
    return response(req,200,{ok:true,data:{conversation:c}});
   }
