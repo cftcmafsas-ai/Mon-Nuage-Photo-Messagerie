@@ -2315,3 +2315,14 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
  #messages .message-layout > .conversation-preview,
  #messages > .conversation-preview{padding:20px}
 }
+
+#messages .message-layout > .conversation-preview{min-height:0}
+#messages .message-layout > .conversation-preview #message-compose-form,
+#messages .message-layout > .conversation-preview #message-invite-form{margin-top:12px}
+#messages #message-invitations[hidden],
+#messages #message-invite-form[hidden],
+#messages #message-conversation-form[hidden]{display:none!important}
+#messages #message-thread .message-bubble{align-items:flex-start;text-align:left}
+#messages #message-thread .message-bubble p{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+#import-summary .import-progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:#7eafd5}
+#import-summary .import-progress-status{display:block;margin-top:5px}
