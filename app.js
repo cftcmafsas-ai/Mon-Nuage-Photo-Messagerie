@@ -467,13 +467,18 @@ function bindMessageComposerActions(){
  const deleteDraftButton=$("#message-delete-draft");
  if(deleteDraftButton&&!deleteDraftButton.dataset.bound){
   deleteDraftButton.dataset.bound="true";
-  deleteDraftButton.addEventListener("click",()=>{
-   compose.elements.namedItem("body_text").value="";
-   ["#message-sms-to","#message-email-to","#message-email-cc","#message-email-subject"].forEach(selector=>{const field=$(selector);if(field)field.value="";});
-   const sms=compose.querySelector('input[name="message-mode"][value="sms"]');if(sms)sms.checked=true;
-   try{localStorage.removeItem("mon-nuage-message-draft-v1");}catch{}
-   bindMessageComposerMode();
-   notify("Brouillon supprimé.");
+  deleteDraftButton.addEventListener("click",async()=>{
+   const mode=compose.querySelector('input[name="message-mode"]:checked')?.value||"sms",field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();
+   deleteDraftButton.disabled=true;
+   try{
+    if(mode==="conversation"&&activeMessageConversationId&&window.monUnivers?.connected){const messages=await window.monUnivers.listConversationMessages(activeMessageConversationId);const draft=messages.find(message=>message.status==="draft"&&message.sender_user_id===window.monUnivers.user?.id&&message.body_text===body);if(draft)await window.monUnivers.deleteMessageDraft(draft.id);}
+    field.value="";
+    ["#message-sms-to","#message-email-to","#message-email-cc","#message-email-subject"].forEach(selector=>{const input=$(selector);if(input)input.value="";});
+    try{localStorage.removeItem("mon-nuage-message-draft-v1");}catch{}
+    if(mode==="conversation"&&activeMessageConversationId)await renderMessageWorkspace();
+    notify("Brouillon supprimé.");
+   }catch(error){notify(error.message||"Suppression impossible.");}
+   finally{deleteDraftButton.disabled=false;}
   });
  }
 }
@@ -582,6 +587,7 @@ async function renderMailInbox(sync=false){
 async function renderMessageWorkspaceNow(){
  const root=$("#message-thread");
  if(!root)return;
+ if(!root.dataset.draftDeleteBound){root.dataset.draftDeleteBound="true";root.addEventListener("click",async event=>{const button=event.target.closest("[data-delete-message-draft]");if(!button)return;button.disabled=true;try{await window.monUnivers.deleteMessageDraft(button.dataset.deleteMessageDraft);await renderMessageWorkspace();notify("Brouillon supprimé.");}catch(error){notify(error.message||"Suppression impossible.");button.disabled=false;}});}
  const ready=await(window.monUniversReady||Promise.resolve(false));
  if(!ready||!window.monUnivers?.connected){
   const list=$("#message-conversation-list"),create=$("#message-conversation-form"),invite=$("#message-invite-form"),invitations=$("#message-invitations");
@@ -626,7 +632,8 @@ async function renderMessageWorkspaceNow(){
      const status=m.status==="draft"?"Brouillon — non envoyé":m.status==="sent"?"Envoyé dans Mon Nuage":m.status;
      const readCount=Array.isArray(m.read_receipts)?m.read_receipts.filter(r=>r.user_id!==m.sender_user_id).length:0;
      const readLabel=m.sender_user_id===window.monUnivers.user?.id&&readCount>0?" · Lu par "+readCount+" participant(s)":"";
-     return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status+readLabel)+'</small></article>';
+     const deleteDraft=m.status==="draft"&&m.sender_user_id===window.monUnivers.user?.id?'<button type="button" class="soft-action" data-delete-message-draft="'+escapePhotoName(m.id)+'">Supprimer le brouillon</button>':"";
+     return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status+readLabel)+'</small>'+deleteDraft+'</article>';
     }).join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
    }
    requestAnimationFrame(()=>{thread.scrollTop=thread.scrollHeight;});
