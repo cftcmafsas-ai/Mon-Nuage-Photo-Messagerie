@@ -2378,25 +2378,28 @@ body{
 }
 
 
-/* AJUSTEMENT VALIDATION — Mon Nuage Messagerie : textes noirs et cadres réellement transparents.
-   Le fond général Écran Mon Nuage reste inchangé. Les contours rose électrique sont conservés. */
+/* MON NUAGE — messagerie : texte blanc et panneaux entièrement transparents.
+   Le fond général « Écran Mon Nuage » sur body reste volontairement intact.
+   Les contours rose électrique et la structure des composants sont conservés. */
 #messages,
 #messages *{
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
 }
 #messages input,
 #messages textarea,
 #messages select{
-  color:#000!important;
-  -webkit-text-fill-color:#000!important;
-  caret-color:#000!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  caret-color:#fff!important;
 }
 #messages input::placeholder,
-#messages textarea::placeholder{
-  color:rgba(0,0,0,.62)!important;
-  -webkit-text-fill-color:rgba(0,0,0,.62)!important;
+#messages textarea::placeholder,
+#messages select::placeholder{
+  color:rgba(255,255,255,.72)!important;
+  -webkit-text-fill-color:rgba(255,255,255,.72)!important;
 }
+#messages,
 #messages .conversation-list,
 #messages .conversation-preview,
 #messages .message-security,
@@ -2422,7 +2425,11 @@ body{
 #messages [class*="card"],
 #messages [class*="panel"],
 #messages [class*="pack"],
-#messages [class*="frame"]{
+#messages [class*="frame"],
+#messages button,
+#messages input,
+#messages select,
+#messages textarea{
   background:transparent!important;
   background-color:transparent!important;
   background-image:none!important;
@@ -2430,16 +2437,9 @@ body{
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
 }
-/* Les contours rose électrique des cadres principaux restent présents. */
+/* Garder les contours rose électrique existants sur les cadres principaux. */
 #messages .conversation-list,
 #messages .conversation-preview,
 #messages .message-security{
   border:1.6px solid var(--nuage-electric-pink,#FF2DAA)!important;
-}
-/* Les contrôles et les petites zones ne récupèrent aucun fond opaque. */
-#messages button,
-#messages input,
-#messages select,
-#messages textarea{
-  background-color:transparent!important;
 }
