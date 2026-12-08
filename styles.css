@@ -2619,3 +2619,7 @@ body{
 #unified-email-fields,#unified-sms-fields{display:grid;gap:10px}
 #unified-email-fields[hidden],#unified-sms-fields[hidden]{display:none}
 @media(max-width:680px){.contacts-workspace>.contact-create-form{grid-template-columns:1fr}.contacts-workspace>.contact-create-form>*{grid-column:1}}
+
+
+/* Commandes des messages vocaux */
+.voice-message-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.voice-message-tools [role=status]{flex:1 1 220px;min-width:180px;color:var(--blue-deep);font-size:12px;line-height:1.5}#message-voice-preview{display:block;width:min(100%,520px);margin:8px 0}
