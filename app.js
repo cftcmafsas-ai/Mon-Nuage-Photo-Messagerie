@@ -352,6 +352,17 @@ async function renderCentralContactDetail(contact,root){
  const title=document.createElement("h2");title.textContent=contact.display_name;
  const coordinates=document.createElement("p");coordinates.textContent=[contact.email,contact.phone,contact.company,contact.job_title].filter(Boolean).join(" · ")||"Aucune coordonnée complémentaire";
  heading.append(title,coordinates);
+ const actions=document.createElement("div");actions.className="feature-toolbar contact-quick-actions";
+ if(contact.phone){
+  const number=String(contact.phone).replace(/[^+\\d]/g,"");
+  const call=document.createElement("a");call.className="soft-action";call.href="tel:"+number;call.dataset.phoneCall="";call.dataset.phoneNumber=number;call.dataset.contactId=contact.id;call.dataset.contactName=contact.display_name;call.textContent="☎ Appeler";actions.append(call);
+  const sms=document.createElement("a");sms.className="soft-action";sms.href="sms:"+number;sms.dataset.phoneSms="";sms.dataset.phoneNumber=number;sms.dataset.contactId=contact.id;sms.dataset.contactName=contact.display_name;sms.textContent="SMS";actions.append(sms);
+ }
+ if(contact.email){
+  const email=document.createElement("button");email.type="button";email.className="soft-action";email.dataset.contactCompose="email";email.dataset.contactId=contact.id;email.textContent="✉ Courriel";actions.append(email);
+ }
+ const conversation=document.createElement("button");conversation.type="button";conversation.className="soft-action";conversation.dataset.contactCompose="conversation";conversation.dataset.contactId=contact.id;conversation.textContent="Conversation";actions.append(conversation);
+ heading.append(actions);
  const extras=[...(Array.isArray(contact.addresses)?contact.addresses.map(address=>address?.formatted).filter(Boolean):[]),...(Array.isArray(contact.tags)&&contact.tags.length?["Étiquettes : "+contact.tags.join(" · ")]:[]),...(contact.notes?["Notes : "+contact.notes]:[]),...(Array.isArray(contact.social_links)?contact.social_links.map(link=>(link.label||"Lien")+" : "+(link.url||"")).filter(Boolean):[])];
  if(extras.length){const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Informations complémentaires";details.append(summary);for(const value of extras){const line=document.createElement("p");line.textContent=value;details.append(line);}heading.append(details);}
  root.append(heading);
@@ -828,6 +839,14 @@ document.addEventListener("click",async e=>{
  }catch(error){notify("Impossible d’ouvrir le composeur : "+(error.message||error));}
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")});
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-contact-compose]");if(!button)return;
+ const contactId=button.dataset.contactId,mode=button.dataset.contactCompose;
+ show("messages");
+ const picker=$("#unified-message-contact");if(picker){picker.value=contactId;picker.dispatchEvent(new Event("change",{bubbles:true}));}
+ const modeBox=document.querySelector('input[name="message-mode"][value="'+mode+'"]');
+ if(modeBox){modeBox.checked=true;modeBox.dispatchEvent(new Event("change",{bubbles:true}));}
+});
 function findFifouHost(){
  const host=document.getElementById("mon-univers-ai-panel-host");
  const orb=host?.shadowRoot?.querySelector(".fifou-orb");
