@@ -354,12 +354,12 @@ async function renderMessageWorkspace(){
  if(!ready||!window.monUnivers?.connected)return;
  if(!messageInvitationAttempted){
   messageInvitationAttempted=true;
-  const invitationToken=new URLSearchParams(window.location.search).get("invitation");
+  const invitationToken=new URLSearchParams(window.location.hash.slice(1)).get("invitation");
   if(invitationToken){
    try{
     const accepted=await window.monUnivers.acceptMessageInvitation(invitationToken);
     activeMessageConversationId=accepted?.conversation?.id||null;
-    const cleanUrl=new URL(window.location.href);cleanUrl.searchParams.delete("invitation");window.history.replaceState({},document.title,cleanUrl.toString());
+    const cleanUrl=new URL(window.location.href);cleanUrl.hash="";window.history.replaceState({},document.title,cleanUrl.toString());
     notify("Invitation acceptée. La conversation est maintenant accessible.");
    }catch(error){notify(error.message||"Impossible d'accepter l'invitation.");}
   }
