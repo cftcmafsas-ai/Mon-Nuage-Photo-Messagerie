@@ -428,12 +428,15 @@ document.addEventListener("click",e=>{const target=e.target.closest("[data-view]
 window.addEventListener("focus",()=>{const active=document.querySelector(".nav.active")?.dataset.view;if(active==="phone")renderPhoneWorkspace();else if(active==="messages")renderMessageWorkspace();});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;const active=document.querySelector(".nav.active")?.dataset.view;if(active==="phone")renderPhoneWorkspace();else if(active==="messages")renderMessageWorkspace();});
 async function recordCommunicationIntent(eventData){
- try{const created=await window.monUnivers.createCommunicationEvent(eventData);if(created?.id)console.info("Intention de communication enregistrée ; envoi ou appel non confirmé.",created.id);}
- catch(error){console.warn("Historique de communication non enregistré :",error);}
+ try{const created=await window.monUnivers.createCommunicationEvent(eventData);if(created?.id)console.info("Intention de communication enregistrée ; envoi ou appel non confirmé.",created.id);return created||null;}
+ catch(error){console.warn("Historique de communication non enregistré :",error);return null;}
 }
-document.addEventListener("click",e=>{
- const link=e.target.closest("a[data-phone-call]");if(!link)return;
- recordCommunicationIntent({channel:"phone_call",event_type:"call",direction:"outgoing",status:"queued",subject:"Appel préparé vers "+(link.dataset.contactName||link.dataset.phoneNumber),preview:"Ouverture du composeur téléphonique ; appel non confirmé.",source_provider:"native_phone_dialer",metadata:{phone:link.dataset.phoneNumber||"",contact_id:link.dataset.contactId||null,initiated_from:"mon-nuage-pwa"}});
+document.addEventListener("click",async e=>{
+ const link=e.target.closest("a[data-phone-call],a[data-phone-sms]");if(!link)return;
+ e.preventDefault();
+ const isCall=link.hasAttribute("data-phone-call");
+ await recordCommunicationIntent({channel:isCall?"phone_call":"sms",event_type:isCall?"call":"message",direction:"outgoing",status:"queued",subject:(isCall?"Appel":"SMS")+" préparé vers "+(link.dataset.contactName||link.dataset.phoneNumber),preview:isCall?"Ouverture du composeur téléphonique ; appel non confirmé.":"Ouverture du composeur SMS ; envoi non confirmé.",source_provider:isCall?"native_phone_dialer":"native_sms_composer",metadata:{phone:link.dataset.phoneNumber||"",contact_id:link.dataset.contactId||null,initiated_from:"mon-nuage-pwa"}});
+ location.href=link.href;
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")});
 function findFifouHost(){
