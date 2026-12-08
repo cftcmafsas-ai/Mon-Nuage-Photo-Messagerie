@@ -317,7 +317,7 @@ async function renderPhoneWorkspace(){
  const contactsRoot=$("#phone-contact-list"),historyRoot=$("#phone-call-history"),search=$("#phone-contact-search");
  if(!contactsRoot||!historyRoot)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
- if(!ready||!window.monUnivers?.connected){contactsRoot.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Votre session centrale n’est pas active. Connectez-vous depuis Mon Univers, puis rouvrez Mon Nuage.</p><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/">Ouvrir Mon Univers</a></div>';return;}
+ if(!ready||!window.monUnivers?.connected){contactsRoot.innerHTML='<div class="collection-empty"><b>Votre espace Téléphone</b><p>Votre carnet et vos communications apparaîtront ici.</p></div>';historyRoot.innerHTML='<div class="collection-empty"><b>Historique des appels</b><p>Vos événements téléphoniques apparaîtront ici.</p></div>';return;}
  let contacts=[];
  const paintContacts=()=>{
   const q=String(search?.value||"").trim().toLocaleLowerCase("fr");
