@@ -62,7 +62,19 @@ Deno.serve(async(req:Request)=>{
    let query=service.from("mon_nuage_conversations").select("id,owner_id,title,conversation_type,created_at,updated_at,last_message_at,mon_nuage_conversation_participants(id,contact_id,user_id,participant_role)").eq("source_app",APP);
    query=ids.length?query.or("owner_id.eq."+user.id+",id.in.("+ids.join(",")+")"):query.eq("owner_id",user.id);
    const {data,error}=await query.order("last_message_at",{ascending:false,nullsFirst:false}).limit(100);
-   if(error)throw error;return response(req,200,{ok:true,data:data??[]});
+   if(error)throw error;
+   const rows=data??[],conversationIds=rows.map((conversation:any)=>conversation.id);
+   if(!conversationIds.length)return response(req,200,{ok:true,data:[]});
+   const {data:sentMessages,error:sentError}=await service.from("mon_nuage_messages").select("id,conversation_id,sender_user_id").in("conversation_id",conversationIds).eq("source_app",APP).eq("status","sent").is("deleted_at",null);
+   if(sentError)throw sentError;
+   const incoming=(sentMessages??[]).filter((message:any)=>message.sender_user_id!==user.id);
+   const incomingIds=incoming.map((message:any)=>message.id);
+   const {data:receipts,error:receiptError}=incomingIds.length?await service.from("mon_nuage_message_receipts").select("message_id").eq("user_id",user.id).in("message_id",incomingIds):{data:[],error:null};
+   if(receiptError)throw receiptError;
+   const readIds=new Set((receipts??[]).map((receipt:any)=>receipt.message_id));
+   const unreadByConversation=new Map<string,number>();
+   for(const message of incoming){if(!readIds.has(message.id))unreadByConversation.set(message.conversation_id,(unreadByConversation.get(message.conversation_id)??0)+1);}
+   return response(req,200,{ok:true,data:rows.map((conversation:any)=>({...conversation,unread_count:unreadByConversation.get(conversation.id)??0}))});
   }
   if(action==="create-conversation"){
    if(!["admin","user"].includes(access?.access_level))return response(req,403,{ok:false,error:"Création interdite."});
