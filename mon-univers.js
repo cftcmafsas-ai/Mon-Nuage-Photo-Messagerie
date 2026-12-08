@@ -244,7 +244,7 @@ async function listConversationMessages(conversationId){const result=await messa
 async function saveMessageDraft(conversationId,bodyText){const result=await messagingAction({action:"save-draft",conversation_id:conversationId,body_text:bodyText});return result.data;}
 async function deleteMessageDraft(messageId){const result=await messagingAction({action:"delete-draft",message_id:messageId});return result.data;}
 async function updateMessageStatus(messageId,status){const result=await messagingAction({action:"update-message-status",message_id:messageId,status});return result.data;}
-async function sendMessage(conversationId,bodyText){const result=await messagingAction({action:"send-message",conversation_id:conversationId,body_text:bodyText});return result.data;}
+async function sendMessage(conversationId,bodyText,metadata={}){const result=await messagingAction({action:"send-message",conversation_id:conversationId,body_text:bodyText,metadata});return result.data;}
 async function createMessageInvitation(conversationId,email){const result=await messagingAction({action:"create-invitation",conversation_id:conversationId,email});return result.data;}
 async function listMessageInvitations(conversationId){const result=await messagingAction({action:"list-invitations",conversation_id:conversationId});return result.data||[];}
 async function revokeMessageInvitation(invitationId){const result=await messagingAction({action:"revoke-invitation",invitation_id:invitationId});return result.data;}
