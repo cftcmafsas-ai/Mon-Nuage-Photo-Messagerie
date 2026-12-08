@@ -90,17 +90,24 @@ Deno.serve(async(req:Request)=>{
    if(!validText(body.conversation_id,36))return response(req,400,{ok:false,error:"Conversation obligatoire."});
    const c=await canUseConversation(body.conversation_id);if(!c)return response(req,404,{ok:false,error:"Conversation introuvable."});
    const {data:messages,error}=await service.from("mon_nuage_messages").select("id,conversation_id,sender_kind,sender_user_id,sender_contact_id,body_text,status,created_at,sent_at,delivered_at,read_at").eq("owner_id",c.owner_id).eq("source_app",APP).eq("conversation_id",c.id).is("deleted_at",null).order("created_at",{ascending:true}).limit(500);if(error)throw error;
-   const unread=(messages??[]).filter((message:any)=>message.sender_user_id!==user.id&&message.status==="sent");
+   // Les brouillons et états non envoyés restent privés à leur auteur.
+   // Les anciens brouillons sans sender_user_id restent visibles uniquement au propriétaire.
+   const visibleMessages=(messages??[]).filter((message:any)=>
+    ["sent","delivered","read"].includes(message.status)
+    ||message.sender_user_id===user.id
+    ||(message.sender_user_id==null&&c.owner_id===user.id)
+   );
+   const unread=visibleMessages.filter((message:any)=>message.sender_user_id!==user.id&&message.status==="sent");
    if(unread.length){
     const receipts=unread.map((message:any)=>({owner_id:c.owner_id,conversation_id:c.id,message_id:message.id,user_id:user.id}));
     const {error:receiptError}=await service.from("mon_nuage_message_receipts").upsert(receipts,{onConflict:"message_id,user_id",ignoreDuplicates:true});if(receiptError)throw receiptError;
    }
-   const messageIds=(messages??[]).map((message:any)=>message.id);
+   const messageIds=visibleMessages.map((message:any)=>message.id);
    const {data:readReceipts,error:readError}=messageIds.length?await service.from("mon_nuage_message_receipts").select("message_id,user_id,read_at").in("message_id",messageIds):{data:[],error:null};
    if(readError)throw readError;
    const byMessage=new Map<string,any[]>();
    for(const receipt of readReceipts??[]){const group=byMessage.get(receipt.message_id)??[];group.push({user_id:receipt.user_id,read_at:receipt.read_at});byMessage.set(receipt.message_id,group);}
-   return response(req,200,{ok:true,data:(messages??[]).map((message:any)=>({...message,read_receipts:byMessage.get(message.id)??[]}))});
+   return response(req,200,{ok:true,data:visibleMessages.map((message:any)=>({...message,read_receipts:byMessage.get(message.id)??[]}))});
   }
   if(action==="save-draft"||action==="send-message"){
    if(!["admin","user"].includes(access?.access_level)&&!(action==="send-message"&&access?.access_level==="viewer"))return response(req,403,{ok:false,error:"Écriture interdite."});
