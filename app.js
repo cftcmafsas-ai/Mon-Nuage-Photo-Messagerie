@@ -567,7 +567,7 @@ async function renderMessageWorkspaceNow(){
    try{
     if(mode==="sms"){
      const phone=String($("#message-sms-to")?.value||contact?.phone||"").trim();
-     const cleanPhone=phone.replace(/[^+\\d]/g,"");
+     const cleanPhone=phone.replace(/[^+\d]/g,"");
      if(!cleanPhone)throw Error("Choisissez un contact avec un numéro ou saisissez un numéro de téléphone.");
      await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanPhone,preview:"Ouverture du composeur SMS natif ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanPhone,contact_id:contactId||null,initiated_from:"mon-nuage-unified-messages"}});
      await window.MonNuageNative?.composeSms({phone:cleanPhone,body});
@@ -581,8 +581,8 @@ async function renderMessageWorkspaceNow(){
      if(!to||!subject)throw Error("Indiquez le destinataire et l’objet du courriel.");
      const account=messageMailAccounts.find(item=>item.id===connectionId);
      const profile=messageSignatures[account?.account_email?.toLowerCase()]||messageSignatures.all||{};
-     const signature=[profile.name,profile.title,profile.phone,profile.website,profile.text].filter(Boolean).join("\\n");
-     const finalBody=signature?body+"\\n\\n"+signature:body;
+     const signature=[profile.name,profile.title,profile.phone,profile.website,profile.text].filter(Boolean).join("\n");
+     const finalBody=signature?body+"\n\n"+signature:body;
      const sent=await window.monUnivers.sendMail({connection_id:connectionId,to,cc,subject,body:finalBody});
      field.value="";$("#message-email-subject").value="";$("#message-email-to").value="";$("#message-email-cc").value="";
      try{
