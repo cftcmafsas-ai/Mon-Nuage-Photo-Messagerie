@@ -2443,3 +2443,85 @@ body{
 #messages .message-security{
   border:1.6px solid var(--nuage-electric-pink,#FF2DAA)!important;
 }
+
+
+/* CORRECTION PRIORITAIRE — Messagerie Mon Nuage.
+   Double identifiant pour neutraliser les anciennes règles violettes et Image message.JPG,
+   dont la spécificité était supérieure au correctif précédent.
+   Le fond général du body (Écran Mon Nuage) n'est volontairement pas modifié. */
+#messages#messages,
+#messages#messages *{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#messages#messages input,
+#messages#messages textarea,
+#messages#messages select{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  caret-color:#fff!important;
+}
+#messages#messages input::placeholder,
+#messages#messages textarea::placeholder{
+  color:rgba(255,255,255,.76)!important;
+  -webkit-text-fill-color:rgba(255,255,255,.76)!important;
+}
+/* Retirer toute image, couleur, dégradé ou voile des cadres de messagerie. */
+#messages#messages,
+#messages#messages .conversation-list,
+#messages#messages .conversation-preview,
+#messages#messages .message-layout > .conversation-preview,
+#messages#messages > .conversation-preview,
+#messages#messages .message-security,
+#messages#messages .message-conversation-choice,
+#messages#messages .message-bubble,
+#messages#messages .collection-empty,
+#messages#messages .notice-panel,
+#messages#messages .contact-create-form,
+#messages#messages #message-conversation-list,
+#messages#messages #message-thread,
+#messages#messages #message-invitations,
+#messages#messages .feature-toolbar,
+#messages#messages #message-conversation-form,
+#messages#messages #message-compose-form,
+#messages#messages #message-invite-form,
+#messages#messages #sms-compose-form,
+#messages#messages .feature-grid,
+#messages#messages .feature-card,
+#messages#messages .generic-card,
+#messages#messages .panel,
+#messages#messages .card,
+#messages#messages .pack,
+#messages#messages [class*="card"],
+#messages#messages [class*="panel"],
+#messages#messages [class*="pack"],
+#messages#messages [class*="frame"],
+#messages#messages button,
+#messages#messages input,
+#messages#messages select,
+#messages#messages textarea{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+/* Neutraliser aussi les anciens voiles décoratifs attachés aux cadres. */
+#messages#messages .conversation-list::before,
+#messages#messages .conversation-list::after,
+#messages#messages .conversation-preview::before,
+#messages#messages .conversation-preview::after,
+#messages#messages .message-security::before,
+#messages#messages .message-security::after{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+/* Préserver explicitement les contours rose électrique existants. */
+#messages#messages .conversation-list,
+#messages#messages .conversation-preview,
+#messages#messages .message-security{
+  border:1.6px solid var(--nuage-electric-pink,#FF2DAA)!important;
+}
