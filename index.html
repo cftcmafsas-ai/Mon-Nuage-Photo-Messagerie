@@ -51,26 +51,47 @@
   <div class="central-note"><span>✦</span><div><b>Un seul centre, tous vos espaces.</b><small>Les contenus seront chargés et enregistrés par Mon Univers après raccordement sécurisé. Cette interface ne crée pas de stockage indépendant.</small></div><button data-connect>En savoir plus ↗</button></div>
  </section>
  <section class="view" id="messages">
-  <div class="page-heading"><div class="eyebrow">ESPACE DE COMMUNICATION</div><h1>Vos conversations<span>.</span></h1><p>Une messagerie personnelle reliée à votre session Mon Univers.</p></div>
+  <div class="page-heading"><div class="eyebrow">ESPACE DE COMMUNICATION</div><h1>Messages<span>.</span></h1><p>SMS, conversations et courriels réunis dans une seule messagerie.</p></div>
   <div class="message-layout">
    <div class="conversation-list">
     <div class="panel-heading"><b>Mes conversations</b></div>
+    <form id="message-conversation-form" class="contact-create-form">
+     <select id="message-contact-picker" name="contact_id" aria-label="Choisir un contact pour une conversation"><option value="">Choisir un contact</option></select>
+     <input name="title" maxlength="180" placeholder="Nom de la conversation (facultatif)">
+     <button class="soft-action" type="submit">＋ Nouvelle conversation</button>
+    </form>
     <div id="message-conversation-list" class="feature-grid"><div class="notice-panel"><b>Chargement</b><p>Vos conversations vont apparaître ici.</p></div></div>
    </div>
    <div class="conversation-preview">
     <div class="panel-heading"><b>Le cadre des échanges</b></div>
     <div id="message-thread" class="feature-grid"><div class="collection-empty"><b>Sélectionnez une conversation</b><p>Vos messages s'afficheront ici.</p></div></div>
-    <form id="message-compose-form" class="contact-create-form">
-     <textarea name="body_text" maxlength="20000" required placeholder="Écrire un message dans cette conversation…"></textarea>
-     <div class="feature-toolbar"><button class="soft-action" type="submit">Envoyer le message</button><button class="soft-action" type="button" id="message-save-draft">Enregistrer en brouillon</button></div>
+    <form id="message-invite-form" class="contact-create-form" hidden>
+     <input name="email" type="email" required placeholder="Adresse e-mail du participant">
+     <button class="soft-action" type="submit">Inviter à cette conversation</button>
     </form>
-
+    <div id="message-invitations" class="feature-grid" hidden></div>
    </div>
   </div>
-  <div class="conversation-preview">
-   <h3>Envoyer un SMS avec le téléphone</h3><p>Cette action ouvre le composeur SMS natif de votre appareil.</p>
-   <form id="sms-compose-form" class="contact-create-form"><select id="sms-contact-picker" aria-label="Choisir un contact"><option value="">Choisir un contact (facultatif)</option></select><input name="phone" type="tel" required maxlength="80" placeholder="Numéro du destinataire"><textarea name="body" maxlength="5000" placeholder="Votre SMS"></textarea><button class="soft-action" type="submit">Ouvrir les SMS du téléphone</button></form>
-  </div>
+  <section class="conversation-preview unified-message-composer">
+   <div class="panel-heading"><b>Nouveau message</b><small>Le SMS est sélectionné automatiquement.</small></div>
+   <form id="message-compose-form" class="contact-create-form">
+    <div class="message-type-options" role="group" aria-label="Type de message">
+     <label><input type="checkbox" name="message-mode" value="sms" checked> SMS</label>
+     <label><input type="checkbox" name="message-mode" value="conversation"> Conversation</label>
+     <label><input type="checkbox" name="message-mode" value="email"> Courriel</label>
+    </div>
+    <select id="unified-message-contact" aria-label="Choisir un contact"><option value="">Choisir un contact</option></select>
+    <div id="unified-sms-fields"><input id="message-sms-to" type="tel" maxlength="80" placeholder="Numéro de téléphone du destinataire"></div>
+    <div id="unified-email-fields" hidden>
+     <select id="message-mail-account" aria-label="Adresse d'envoi"><option value="">Choisir une adresse connectée</option></select>
+     <input id="message-email-to" type="email" maxlength="254" placeholder="Adresse courriel du destinataire">
+     <input id="message-email-cc" type="text" maxlength="2000" placeholder="Copie (CC) — plusieurs adresses séparées par des virgules">
+     <input id="message-email-subject" type="text" maxlength="500" placeholder="Objet du courriel">
+    </div>
+    <textarea name="body_text" maxlength="20000" required placeholder="Écrire votre message…"></textarea>
+    <div class="feature-toolbar"><button class="soft-action" type="submit">Envoyer</button><button class="soft-action" type="button" id="message-save-draft">Enregistrer en brouillon</button><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/messagerie.html" target="_blank" rel="noopener noreferrer">Gérer les comptes courriel</a></div>
+   </form>
+  </section>
  </section>
  <section class="view" id="generic"><div class="page-heading"><div class="eyebrow">MON NUAGE PHOTO & MESSAGERIE</div><h1 id="generic-title">Votre espace<span>.</span></h1><p id="generic-subtitle">Un espace pensé pour retrouver et organiser vos contenus.</p></div><div class="generic-card feature-page" id="generic-content"><div class="feature-eyebrow">ESPACE PERSONNEL</div><div class="notice-panel"><b>Chargement de votre espace</b><p>Votre contenu va apparaître ici.</p></div></div></section>
  <footer><span>MON NUAGE <i>•</i> PHOTO & MESSAGERIE</span><span><i class="footer-orbit">✦</i> Architecture centralisée Mon Univers</span></footer>
