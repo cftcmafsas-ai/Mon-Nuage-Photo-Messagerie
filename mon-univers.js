@@ -185,6 +185,16 @@ async function createCommunicationEvent(event){
  const result=await communicationAction({action:"create",...event});
  return result.data;
 }
+async function listContactTimeline(contactId){
+ if(!contactId)throw Error("Identifiant du contact requis.");
+ const result=await communicationAction({action:"contact-timeline",contact_id:String(contactId)});
+ return result.data||[];
+}
+async function linkCommunicationContact(eventId,contactId,participantRole="participant"){
+ if(!eventId||!contactId)throw Error("Communication et contact requis.");
+ const result=await communicationAction({action:"link-contact",event_id:String(eventId),contact_id:String(contactId),participant_role:participantRole});
+ return result.data;
+}
 function subscribeMessageChanges(callback){
  if(!user)throw Error("Connexion à Mon Univers requise.");
  // Les lignes sont filtrées par RLS : un participant doit aussi recevoir les changements
@@ -420,4 +430,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,renameFile,listContacts,createContact,updateContact,archiveContact,restoreContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,listCommunications,createCommunicationEvent,subscribeMessageChanges,listMessageConversations,createMessageConversation,listConversationMessages,saveMessageDraft,updateMessageStatus,sendMessage,createMessageInvitation,listMessageInvitations,revokeMessageInvitation,acceptMessageInvitation,getPreference,setPreference,getCentralLanguage,listFaceGroups,createFaceGroup,addFacePhoto,removeFaceSuggestions,linkFaceGroupContact,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user},get accessLevel(){return accessLevel}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,renameFile,listContacts,createContact,updateContact,archiveContact,restoreContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,listCommunications,createCommunicationEvent,listContactTimeline,linkCommunicationContact,subscribeMessageChanges,listMessageConversations,createMessageConversation,listConversationMessages,saveMessageDraft,updateMessageStatus,sendMessage,createMessageInvitation,listMessageInvitations,revokeMessageInvitation,acceptMessageInvitation,getPreference,setPreference,getCentralLanguage,listFaceGroups,createFaceGroup,addFacePhoto,removeFaceSuggestions,linkFaceGroupContact,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user},get accessLevel(){return accessLevel}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
