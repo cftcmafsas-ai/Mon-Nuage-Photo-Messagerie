@@ -4,7 +4,7 @@ const APP_SHELL=[
  "./manifest.webmanifest","./Logo%20Rodolphe%20arrondi.JPG",
  "./assets/contact-search.css","./assets/contact-search.js",
  "./assets/advanced-photo-tools.js","./assets/contact-actions.js",
- "./assets/photo-compare-worker.js","./assets/vcard-import.js"
+ "./assets/photo-compare-worker.js","./assets/vcard-import.js","./assets/i18n.js"
 ];
 const STATIC_PATHS=new Set(APP_SHELL.map(path=>new URL(path,self.location.href).pathname));
 const INDEX_URL=new URL("./index.html",self.location.href).href;
