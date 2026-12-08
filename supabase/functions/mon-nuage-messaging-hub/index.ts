@@ -65,7 +65,7 @@ Deno.serve(async(req:Request)=>{
    if(error)throw error;return response(req,200,{ok:true,data:data??[]});
   }
   if(action==="create-conversation"){
-   if(!["admin","user"].includes(access.access_level))return response(req,403,{ok:false,error:"Création interdite."});
+   if(!["admin","user"].includes(access?.access_level))return response(req,403,{ok:false,error:"Création interdite."});
    const title=typeof body.title==="string"?body.title.trim():"";if(title.length>200)return response(req,400,{ok:false,error:"Titre trop long."});
    const type=body.conversation_type===undefined?"direct":body.conversation_type;if(typeof type!=="string"||!["direct","group","notes"].includes(type))return response(req,400,{ok:false,error:"Type invalide."});
    const ids=body.contact_ids===undefined?[]:body.contact_ids;if(!validIds(ids)||(type==="direct"&&ids.length>1))return response(req,400,{ok:false,error:"Liste de contacts invalide."});
@@ -90,12 +90,12 @@ Deno.serve(async(req:Request)=>{
    return response(req,201,{ok:true,data,delivery:sent?"internal_message_saved":"not_sent"});
   }
   if(action==="update-message-status"){
-   if(!["admin","user"].includes(access.access_level))return response(req,403,{ok:false,error:"Modification interdite."});
+   if(!["admin","user"].includes(access?.access_level))return response(req,403,{ok:false,error:"Modification interdite."});
    if(!validText(body.message_id,36)||!["draft","queued","failed"].includes(String(body.status)))return response(req,400,{ok:false,error:"État invalide."});
    const {data,error}=await service.from("mon_nuage_messages").update({status:body.status}).eq("id",body.message_id).eq("owner_id",user.id).eq("sender_user_id",user.id).eq("source_app",APP).select("id,status").maybeSingle();if(error)throw error;if(!data)return response(req,404,{ok:false,error:"Message introuvable."});return response(req,200,{ok:true,data});
   }
   if(action==="create-invitation"){
-   if(!["admin","user"].includes(access.access_level))return response(req,403,{ok:false,error:"Invitation interdite."});
+   if(!["admin","user"].includes(access?.access_level))return response(req,403,{ok:false,error:"Invitation interdite."});
    if(!validText(body.conversation_id,36)||!validText(body.email,254)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim()))return response(req,400,{ok:false,error:"Conversation ou adresse e-mail invalide."});
    const c=await canUseConversation(body.conversation_id);if(!c||c.owner_id!==user.id)return response(req,404,{ok:false,error:"Conversation introuvable ou invitation non autorisée."});
    const email=body.email.trim().toLowerCase();if(email===String(user.email??"").toLowerCase())return response(req,400,{ok:false,error:"Vous êtes déjà propriétaire de cette conversation."});
