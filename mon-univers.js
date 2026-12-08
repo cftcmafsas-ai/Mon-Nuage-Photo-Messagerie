@@ -152,6 +152,18 @@ async function createCommunicationEvent(event){
  const result=await communicationAction({action:"create",...event});
  return result.data;
 }
+async function messagingAction(body){
+ if(!user)throw Error("Connexion à Mon Univers requise.");
+ const result=await db.functions.invoke("mon-nuage-messaging-hub",{body});
+ if(result.error)throw result.error;
+ if(!result.data?.ok)throw Error(result.data?.error||"Messagerie indisponible.");
+ return result.data;
+}
+async function listMessageConversations(){const result=await messagingAction({action:"list-conversations"});return result.data||[];}
+async function createMessageConversation({title="",conversation_type="direct",contact_ids=[]}={}){const result=await messagingAction({action:"create-conversation",title,conversation_type,contact_ids});return result.data;}
+async function listConversationMessages(conversationId){const result=await messagingAction({action:"list-messages",conversation_id:conversationId});return result.data||[];}
+async function saveMessageDraft(conversationId,bodyText){const result=await messagingAction({action:"save-draft",conversation_id:conversationId,body_text:bodyText});return result.data;}
+async function updateMessageStatus(messageId,status){const result=await messagingAction({action:"update-message-status",message_id:messageId,status});return result.data;}
 async function listPhotoContactLinks(){
  if(!user)return[];
  const q=await db.from("app_records").select("record_key,payload").eq("owner_id",user.id).eq("app_slug",APP).eq("module_key","photo-contact-links").limit(5000);
@@ -351,4 +363,4 @@ async function setFavorite(fileId,value){
  const q=await db.from("files").update({is_favorite:!!value}).eq("id",fileId).eq("user_id",user.id);
  if(q.error)throw q.error;
 }
-const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,renameFile,listContacts,createContact,updateContact,archiveContact,restoreContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,listCommunications,createCommunicationEvent,getPreference,setPreference,getCentralLanguage,listFaceGroups,createFaceGroup,addFacePhoto,removeFaceSuggestions,linkFaceGroupContact,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
+const api={db,connect,importFile,listFiles,listCollections,listClassifications,listStorage,createFolder,downloadFile,moveFile,renameFile,listContacts,createContact,updateContact,archiveContact,restoreContact,mergeContacts,findDuplicateContacts,findDuplicateFiles,listCommunications,createCommunicationEvent,listMessageConversations,createMessageConversation,listConversationMessages,saveMessageDraft,updateMessageStatus,getPreference,setPreference,getCentralLanguage,listFaceGroups,createFaceGroup,addFacePhoto,removeFaceSuggestions,linkFaceGroupContact,listPhotoContactLinks,setPhotoContactLink,analyzeStoredFile,createCollection,setCollectionItem,setFavorite,get connected(){return!!user},get user(){return user}};window.monUnivers=api;window.monUniversReady=connect().then(connected=>{window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected}}));return connected;}).catch(e=>{announce(e.message||"Connexion à Mon Univers impossible.","error");window.dispatchEvent(new CustomEvent("mon-univers-ready",{detail:{connected:false}}));return false;});window.addEventListener("mon-univers-status",e=>{const el=document.querySelector("#central-status");if(el){el.textContent=e.detail.message;el.dataset.state=e.detail.state;}});
