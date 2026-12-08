@@ -275,6 +275,26 @@ let currentDocumentFolder="";
 let folderSymbols={};
 let folderCovers={};
 const folderSymbolChoices=["▱","📁","📷","🎞️","🎵","📄","⭐","❤️","🔖","🏠","💼","🗂️","🪷","🌐","🍃"];
+function documentFileIcon(fileName){
+ const ext=String(fileName||"").split(".").pop().toLowerCase();
+ const shapes={
+  pdf:'<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9 13h7M9 16h5"/><path d="M9 10h2.5"/>',
+  image:'<rect x="6" y="4" width="13" height="16" rx="2"/><circle cx="10" cy="9" r="1.4"/><path d="m7.5 17 4-4 2.5 2 2-2 2.5 3"/>',
+  audio:'<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M10 15v-3l5-1v3"/><circle cx="9.5" cy="16" r="1.5"/><circle cx="14" cy="15" r="1.5"/>',
+  video:'<rect x="5" y="6" width="14" height="12" rx="2"/><path d="m11 10 4 2-4 2z"/>',
+  sheet:'<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9 11h7M9 14h7M9 17h7M12 11v6M15 11v6"/>',
+  archive:'<path d="M7 3.5h10v17H7z"/><path d="M7 7h10M11 10h2v3h-2zM9 17h6"/>',
+  generic:'<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9 12h6M9 15h6"/>'
+ };
+ let type="generic";
+ if(ext==="pdf")type="pdf";
+ else if(["png","jpg","jpeg","gif","webp","heic","svg","bmp","tif","tiff"].includes(ext))type="image";
+ else if(["mp3","wav","m4a","aac","flac","ogg"].includes(ext))type="audio";
+ else if(["mp4","mov","avi","mkv","webm","m4v"].includes(ext))type="video";
+ else if(["xls","xlsx","csv","ods"].includes(ext))type="sheet";
+ else if(["zip","rar","7z","tar","gz"].includes(ext))type="archive";
+ return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[type]+'</svg>';
+}
 async function renderDocuments(){
  const root=$("#document-list");if(!root)return;
  try{
@@ -285,7 +305,7 @@ async function renderDocuments(){
   folderSymbols=savedSymbols||{};folderCovers=savedCovers||{};
   const path=$("#document-path");if(path)path.textContent=currentDocumentFolder||"Racine de Mon Nuage";
   const folders=(data.folders||[]).map(folder=>{const selected=folderSymbols[folder.name]||"▱",coverId=folderCovers[folder.name]||"",cover=importedPhotos.find(photo=>photo.centralId===coverId&&photo.kind==="photo");const choices=folderSymbolChoices.map(symbol=>'<option value="'+symbol+'" '+(selected===symbol?"selected":"")+'>'+symbol+'</option>').join("");const coverChoices='<option value="">Aucune couverture</option>'+importedPhotos.filter(photo=>photo.kind==="photo"&&photo.centralId).map(photo=>'<option value="'+escapePhotoName(photo.centralId)+'" '+(photo.centralId===coverId?"selected":"")+'>'+escapePhotoName(photo.file.name)+'</option>').join("");return '<article class="feature-card folder-feature-card">'+(cover?'<img class="folder-cover-preview" src="'+escapePhotoName(cover.url)+'" alt="Couverture de '+escapePhotoName(folder.name)+'">':'')+'<button type="button" class="soft-action" data-open-folder="'+encodeURIComponent(folder.name)+'"><span class="feature-icon">'+escapePhotoName(selected)+'</span><span class="feature-card-body"><h3>'+escapePhotoName(folder.name)+'</h3><p>Ouvrir ce dossier</p></span></button><label>Symbole <select aria-label="Symbole du dossier" data-folder-symbol="'+encodeURIComponent(folder.name)+'">'+choices+'</select></label><label>Couverture <select aria-label="Image de couverture du dossier" data-folder-cover="'+encodeURIComponent(folder.name)+'">'+coverChoices+'</select></label></article>';}).join("");
-  const moveTargets=[{path:"",label:"Racine"} ,...(data.folders||[]).map(folder=>({path:[currentDocumentFolder,folder.name].filter(Boolean).join("/"),label:folder.name}))];const files=(data.files||[]).map(file=>'<article class="feature-card"><span class="feature-icon">▤</span><div class="feature-card-body"><h3>'+escapePhotoName(file.name)+'</h3><p>'+(file.metadata?.size?photoSize(Number(file.metadata.size)):"Fichier")+'</p><label>Déplacer vers <select data-move-file="'+encodeURIComponent(file.path)+'">'+moveTargets.filter(target=>target.path!==currentDocumentFolder).map(target=>'<option value="'+encodeURIComponent(target.path)+'">'+escapePhotoName(target.label)+'</option>').join("")+'</select></label></div>'+(file.fileId?'<button type="button" class="soft-action" data-favorite-document="'+encodeURIComponent(file.fileId)+'" data-favorite-value="'+(file.is_favorite?"true":"false")+'">'+(file.is_favorite?"★ Favori":"☆ Ajouter aux favoris")+'</button>':'')+'<button type="button" class="soft-action" data-preview-path="'+encodeURIComponent(file.path)+'">Aperçu</button><button type="button" class="soft-action" data-rename-file="'+encodeURIComponent(file.path)+'">Renommer</button><button type="button" class="soft-action" data-download-path="'+encodeURIComponent(file.path)+'">Télécharger</button></article>').join("");
+  const moveTargets=[{path:"",label:"Racine"} ,...(data.folders||[]).map(folder=>({path:[currentDocumentFolder,folder.name].filter(Boolean).join("/"),label:folder.name}))];const files=(data.files||[]).map(file=>'<article class="feature-card"><span class="feature-icon file-type-icon" aria-hidden="true">'+documentFileIcon(file.name)+'</span><div class="feature-card-body"><h3>'+escapePhotoName(file.name)+'</h3><p>'+(file.metadata?.size?photoSize(Number(file.metadata.size)):"Fichier")+'</p><label>Déplacer vers <select data-move-file="'+encodeURIComponent(file.path)+'">'+moveTargets.filter(target=>target.path!==currentDocumentFolder).map(target=>'<option value="'+encodeURIComponent(target.path)+'">'+escapePhotoName(target.label)+'</option>').join("")+'</select></label></div>'+(file.fileId?'<button type="button" class="soft-action" data-favorite-document="'+encodeURIComponent(file.fileId)+'" data-favorite-value="'+(file.is_favorite?"true":"false")+'">'+(file.is_favorite?"★ Favori":"☆ Ajouter aux favoris")+'</button>':'')+'<button type="button" class="soft-action" data-preview-path="'+encodeURIComponent(file.path)+'">Aperçu</button><button type="button" class="soft-action" data-rename-file="'+encodeURIComponent(file.path)+'">Renommer</button><button type="button" class="soft-action" data-download-path="'+encodeURIComponent(file.path)+'">Télécharger</button></article>').join("");
   root.innerHTML=folders+files||'<div class="collection-empty"><span>▤</span><b>Ce dossier est vide</b><p>Importez un fichier ou créez un sous-dossier pour commencer.</p></div>';
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Impossible de charger ce dossier</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
 }
