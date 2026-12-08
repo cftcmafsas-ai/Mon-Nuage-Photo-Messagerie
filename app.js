@@ -698,4 +698,8 @@ $("#library-sort").addEventListener("change",e=>{librarySort=e.target.value;rend
 
 window.addEventListener("mon-univers-ready",hydrateCentralLibrary);
 hydrateCentralLibrary();
+/* Les liens d'invitation ouvrent directement l'espace Messages.
+   Le jeton reste dans le fragment URL et n'est jamais envoyé au serveur web. */
+const requestedView=new URLSearchParams(window.location.search).get("view");
+if(requestedView&&names[requestedView])show(requestedView);
 })();
