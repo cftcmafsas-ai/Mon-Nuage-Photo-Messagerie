@@ -337,8 +337,14 @@ let messageRealtimeUnsubscribe = null;
 async function renderMessageWorkspace(){
  const root=$("#message-thread");
  if(!root)return;
+ const messageView=$("#messages");
  const ready=await(window.monUniversReady||Promise.resolve(false));
- if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Connectez-vous depuis Mon Univers pour retrouver vos conversations.</p><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/">Ouvrir Mon Univers</a></div>';return;}
+ if(!ready||!window.monUnivers?.connected){
+  if(messageView)messageView.dataset.centralSession="pending";
+  root.replaceChildren();
+  return;
+ }
+ if(messageView)delete messageView.dataset.centralSession;
  if(!messageRealtimeUnsubscribe&&typeof window.monUnivers.subscribeMessageChanges==="function"){
   messageRealtimeUnsubscribe=window.monUnivers.subscribeMessageChanges(()=>{renderMessageWorkspace();});
  }
