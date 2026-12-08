@@ -369,8 +369,8 @@ async function renderMessageWorkspaceNow(){
  const ready=await(window.monUniversReady||Promise.resolve(false));
  if(!ready||!window.monUnivers?.connected){
   const list=$("#message-conversation-list"),create=$("#message-conversation-form"),invite=$("#message-invite-form"),invitations=$("#message-invitations");
-  if(list)list.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis votre espace Mon Univers pour retrouver vos conversations.</p></div>';
-  if(root)root.innerHTML='<div class="collection-empty"><b>Votre messagerie est protégée</b><p>Votre session Mon Univers sera nécessaire pour afficher les échanges.</p></div>';
+  if(list)list.innerHTML='<div class="collection-empty"><b>Vos conversations</b><p>Votre liste de conversations apparaîtra ici.</p></div>';
+  if(root)root.innerHTML='<div class="collection-empty"><b>Le cadre des échanges</b><p>Vos messages apparaîtront ici.</p></div>';
   if(create)create.hidden=true;if(invite)invite.hidden=true;if(invitations){invitations.hidden=true;invitations.replaceChildren();}
   return;
  }
@@ -400,7 +400,7 @@ async function renderMessageWorkspaceNow(){
    list.innerHTML=conversations.map(c=>'<button type="button" class="feature-card message-conversation-choice'+(c.id===activeMessageConversationId?' active':'')+'" data-message-conversation="'+escapePhotoName(c.id)+'"><b>'+escapePhotoName(c.title||"Conversation")+'</b><small>'+escapePhotoName(c.conversation_type==="group"?"Groupe":c.conversation_type==="notes"?"Notes":"Conversation")+' · '+(c.last_message_at?escapePhotoName(new Date(c.last_message_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR")):"Nouvelle")+'</small>'+(Number(c.unread_count)>0?'<span class="feature-tag">'+Number(c.unread_count)+' non lu(s)</span>':'')+'</button>').join("")||'<div class="collection-empty"><b>Aucune conversation</b><p>Créez une conversation pour commencer.</p></div>';
   }
   if(thread){
-   if(!activeMessageConversationId){thread.innerHTML='<div class="collection-empty"><b>Votre messagerie vous attend</b><p>Créez une conversation pour commencer à échanger.</p></div>';}
+   if(!activeMessageConversationId){thread.innerHTML='<div class="collection-empty"><b>Le cadre des échanges</b><p>Vos messages apparaîtront ici.</p></div>';}
    else{
     const messages=await window.monUnivers.listConversationMessages(activeMessageConversationId);
     thread.innerHTML=messages.map(m=>{
