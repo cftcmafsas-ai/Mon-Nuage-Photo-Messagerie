@@ -55,15 +55,10 @@
   <div class="message-layout">
    <div class="conversation-list">
     <div class="panel-heading"><b>Mes conversations</b></div>
-    <form id="message-conversation-form" class="contact-create-form">
-     <input name="title" type="text" maxlength="200" placeholder="Nom de la conversation (facultatif)">
-     <select id="message-contact-picker" name="contact_id" aria-label="Associer une fiche contact"><option value="">Aucune fiche contact associée</option></select><small>Associer une fiche du carnet ne partage pas la conversation. Pour donner accès à un autre compte, utilisez l’invitation dans le cadre des échanges.</small>
-     <button class="soft-action" type="submit">Créer une conversation</button>
-    </form>
     <div id="message-conversation-list" class="feature-grid"><div class="notice-panel"><b>Chargement</b><p>Vos conversations vont apparaître ici.</p></div></div>
    </div>
    <div class="conversation-preview">
-    <div class="panel-heading"><b>Échanges</b></div>
+    <div class="panel-heading"><b>Le cadre des échanges</b></div>
     <div id="message-thread" class="feature-grid"><div class="collection-empty"><b>Sélectionnez une conversation</b><p>Vos messages s'afficheront ici.</p></div></div>
     <form id="message-compose-form" class="contact-create-form">
      <textarea name="body_text" maxlength="20000" required placeholder="Écrire un message dans cette conversation…"></textarea>
@@ -76,14 +71,12 @@
      <button class="soft-action" type="submit">Créer un lien d'invitation</button>
     </form>
     <div id="message-invitations" class="feature-grid" aria-live="polite"></div>
-    <div class="notice-panel"><b>Échanges internes Mon Nuage</b><p>Les messages envoyés sont visibles par les participants autorisés. Les SMS restent une action distincte du téléphone et aucun accusé externe n'est simulé.</p></div>
    </div>
   </div>
   <div class="conversation-preview">
    <h3>Envoyer un SMS avec le téléphone</h3><p>Cette action ouvre le composeur SMS natif de votre appareil.</p>
    <form id="sms-compose-form" class="contact-create-form"><select id="sms-contact-picker" aria-label="Choisir un contact"><option value="">Choisir un contact (facultatif)</option></select><input name="phone" type="tel" required maxlength="80" placeholder="Numéro du destinataire"><textarea name="body" maxlength="5000" placeholder="Votre SMS"></textarea><button class="soft-action" type="submit">Ouvrir les SMS du téléphone</button></form>
   </div>
-  <div class="notice-panel message-security"><b>Confidentialité et maîtrise des échanges</b><p>Les conversations de Mon Nuage sont isolées des autres applications. La connexion et les autorisations restent gérées par Mon Univers.</p></div>
  </section>
  <section class="view" id="generic"><div class="page-heading"><div class="eyebrow">MON NUAGE PHOTO & MESSAGERIE</div><h1 id="generic-title">Votre espace<span>.</span></h1><p id="generic-subtitle">Un espace pensé pour retrouver et organiser vos contenus.</p></div><div class="generic-card feature-page" id="generic-content"><div class="feature-eyebrow">ESPACE PERSONNEL</div><div class="notice-panel"><b>Chargement de votre espace</b><p>Votre contenu va apparaître ici.</p></div></div></section>
  <footer><span>MON NUAGE <i>•</i> PHOTO & MESSAGERIE</span><span><i class="footer-orbit">✦</i> Architecture centralisée Mon Univers</span></footer>
