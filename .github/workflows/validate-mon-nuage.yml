@@ -18,6 +18,8 @@ jobs:
         run: |
           node --check app.js
           node --check mon-univers.js
+          node --check service-worker.js
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8'))"
           node --check assets/advanced-photo-tools.js
           node --check assets/contact-actions.js
           node --check assets/contact-search.js
