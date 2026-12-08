@@ -25,3 +25,4 @@ jobs:
           node --check assets/contact-search.js
           node --check assets/photo-compare-worker.js
           node --check assets/vcard-import.js
+          node --check assets/i18n.js
