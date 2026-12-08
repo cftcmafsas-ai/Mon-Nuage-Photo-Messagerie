@@ -321,7 +321,7 @@ async function renderPhoneWorkspace(){
   const rows=contacts.filter(c=>[c.display_name,c.phone,c.email].some(v=>String(v||"").toLocaleLowerCase("fr").includes(q)));
   contactsRoot.innerHTML=rows.map(c=>{
    const phone=String(c.phone||"").trim(),number=phone.replace(/[^+\d]/g,"");
-   return '<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(c.display_name)+'</h3><p>'+escapePhotoName(phone||c.email||"Aucun numéro enregistré")+'</p></div>'+(number?'<a class="soft-action" href="tel:'+encodeURIComponent(number)+'">☎ Appeler</a><a class="soft-action" href="sms:'+encodeURIComponent(number)+'">Message SMS</a>':'<span class="feature-tag">Numéro manquant</span>')+'</article>';
+   return '<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(c.display_name)+'</h3><p>'+escapePhotoName(phone||c.email||"Aucun numéro enregistré")+'</p></div>'+(number?'<a class="soft-action" href="tel:'+number+'">☎ Appeler</a><a class="soft-action" href="sms:'+number+'">Message SMS</a>':'<span class="feature-tag">Numéro manquant</span>')+'</article>';
   }).join("")||'<div class="collection-empty"><b>Aucun contact correspondant</b><p>Ajoutez un numéro dans Personnes & animaux pour pouvoir appeler ou envoyer un SMS.</p></div>';
  };
  try{
@@ -347,7 +347,7 @@ async function renderMessageWorkspace(){
   root.innerHTML=events.map(e=>'<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(e.subject||"Message")+'</h3><p>'+escapePhotoName(e.preview||e.body_text||"")+'</p><small>'+escapePhotoName(e.channel.toUpperCase())+' · '+escapePhotoName(new Date(e.occurred_at).toLocaleString("fr-FR"))+'</small></div><span class="feature-tag">'+escapePhotoName(e.status||"Enregistré")+'</span></article>').join("")||'<div class="collection-empty"><b>Aucun message synchronisé</b><p>Les messages disponibles via un service connecté et autorisé apparaîtront ici.</p></div>';
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
  const form=$("#sms-compose-form");
- if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",event=>{event.preventDefault();const number=String(form.elements.namedItem("phone").value||"").trim();const body=String(form.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const target="sms:"+number.replace(/[^+\d]/g,"")+"?body="+encodeURIComponent(body);location.href=target;});}
+ if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",event=>{event.preventDefault();const number=String(form.elements.namedItem("phone").value||"").trim();const body=String(form.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const cleanNumber=number.replace(/[^+\d]/g,"");const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const target="sms:"+cleanNumber+(ios?"&":"?")+"body="+encodeURIComponent(body);location.href=target;});}
 }
 function renderPage(name){
  const p=pages[name],root=$("#generic-content");
