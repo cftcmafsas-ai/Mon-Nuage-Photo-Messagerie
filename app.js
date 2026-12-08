@@ -381,7 +381,9 @@ async function renderMessageWorkspace(){
     thread.innerHTML=messages.map(m=>{
      const sender=(m.sender_user_id&&m.sender_user_id===window.monUnivers.user?.id)||(!m.sender_user_id&&m.sender_kind==="owner")?"Vous":"Participant";
      const status=m.status==="draft"?"Brouillon — non envoyé":m.status==="sent"?"Envoyé dans Mon Nuage":m.status;
-     return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status)+'</small></article>';
+     const readCount=Array.isArray(m.read_receipts)?m.read_receipts.filter(r=>r.user_id!==m.sender_user_id).length:0;
+     const readLabel=m.sender_user_id===window.monUnivers.user?.id&&readCount>0?" · Lu par "+readCount+" participant(s)":"";
+     return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status+readLabel)+'</small></article>';
     }).join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
    }
   }
