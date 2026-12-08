@@ -457,6 +457,14 @@ async function renderMailInbox(sync=false){
  const button=$("#message-mail-refresh");if(button)button.disabled=true;
  try{
   messageMailAccounts=await window.monUnivers.listMailAccounts();
+  const accountSelect=$("#message-mail-account");
+  if(accountSelect){
+   const selectedAccount=accountSelect.value;
+   accountSelect.replaceChildren(new Option("Choisir une adresse connectée",""));
+   messageMailAccounts.filter(account=>account.connection_status==="connected").forEach(account=>accountSelect.add(new Option(account.account_email+" · "+(account.mailbox_type==="professional"?"Professionnel":"Personnel"),account.id)));
+   accountSelect.value=messageMailAccounts.some(account=>account.id===selectedAccount&&account.connection_status==="connected")?selectedAccount:"";
+   try{const preferences=await window.monUnivers.getMailPreferences();messageSignatures=preferences.signatures||{};}catch(error){console.warn("Signatures courriel indisponibles",error);}
+  }
   const active=messageMailAccounts.filter(account=>account.connection_status==="connected"&&["gmail","microsoft","yahoo"].includes(account.provider));
   if(sync){for(const account of active){try{await window.monUnivers.syncMailAccount(account.id);}catch(error){console.warn("Synchronisation courriel impossible pour "+account.account_email,error);}}}
   messageMailMessages=await window.monUnivers.listMailMessages(100);
