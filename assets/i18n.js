@@ -44,7 +44,7 @@ function apply(root=document){
  });
 }
 async function initialize(){
- try{await window.monUniversReady;active=await window.monUnivers?.getCentralLanguage?.()||"fr";}catch{active="fr";}
+ try{const cookie=document.cookie.match(/(?:^|; )mu_lang=([a-z]{2})/);if(cookie)active=decodeURIComponent(cookie[1]);await window.monUniversReady;if(window.monUnivers?.connected)active=await window.monUnivers.getCentralLanguage()||active;}catch{}
  if(!supported.includes(active))active="fr";
  buildDictionary(active);apply();
  const observer=new MutationObserver(records=>{for(const record of records){if(record.type==="characterData")translateTextNode(record.target);else record.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE)translateTextNode(node);else if(node.nodeType===Node.ELEMENT_NODE)apply(node);});}});
