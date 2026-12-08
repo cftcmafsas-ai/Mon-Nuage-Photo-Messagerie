@@ -67,9 +67,16 @@
     <div id="message-thread" class="feature-grid"><div class="collection-empty"><b>Sélectionnez une conversation</b><p>Vos messages s'afficheront ici.</p></div></div>
     <form id="message-compose-form" class="contact-create-form">
      <textarea name="body_text" maxlength="20000" required placeholder="Écrire un message dans cette conversation…"></textarea>
-     <button class="soft-action" type="submit">Enregistrer le brouillon</button>
+     <div class="feature-toolbar"><button class="soft-action" type="submit">Envoyer le message</button><button class="soft-action" type="button" id="message-save-draft">Enregistrer en brouillon</button></div>
     </form>
-    <div class="notice-panel"><b>Envoi non activé</b><p>Pour le moment, les messages intégrés sont enregistrés comme brouillons. Aucun envoi ni accusé de livraison n'est simulé.</p></div>
+    <form id="message-invite-form" class="contact-create-form">
+     <b>Inviter un compte Mon Univers</b>
+     <small>Seuls les comptes déjà créés via Mon Univers peuvent rejoindre cette conversation.</small>
+     <input name="email" type="email" maxlength="254" required placeholder="Adresse e-mail du compte à inviter">
+     <button class="soft-action" type="submit">Créer un lien d'invitation</button>
+    </form>
+    <div id="message-invitations" class="feature-grid" aria-live="polite"></div>
+    <div class="notice-panel"><b>Échanges internes Mon Nuage</b><p>Les messages envoyés sont visibles par les participants autorisés. Les SMS restent une action distincte du téléphone et aucun accusé externe n'est simulé.</p></div>
    </div>
   </div>
   <div class="conversation-preview">
