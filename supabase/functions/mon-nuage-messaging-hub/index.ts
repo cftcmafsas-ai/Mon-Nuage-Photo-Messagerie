@@ -36,7 +36,7 @@ Deno.serve(async(req:Request)=>{
   const action=String(body.action??"");
   if(action!=="accept-invitation"&&(!access||!["admin","user","viewer"].includes(access.access_level)))return response(req,403,{ok:false,error:"Aucun accès à Mon Nuage."});
   const reads=new Set(["list-conversations","list-messages","list-invitations"]);
-  const writes=new Set(["create-conversation","save-draft","send-message","update-message-status","create-invitation","revoke-invitation","accept-invitation"]);
+  const writes=new Set(["create-conversation","save-draft","send-message","delete-draft","update-message-status","create-invitation","revoke-invitation","accept-invitation"]);
   const scope=reads.has(action)?"communications.read":writes.has(action)?"communications.write":null;
   if(!scope)return response(req,400,{ok:false,error:"Action inconnue."});
   if(action!=="accept-invitation"){
@@ -118,6 +118,13 @@ Deno.serve(async(req:Request)=>{
    const {data,error}=await service.from("mon_nuage_messages").insert({owner_id:c.owner_id,source_app:APP,conversation_id:c.id,sender_kind:c.owner_id===user.id?"owner":"participant",sender_user_id:user.id,body_text:(body.body_text as string).trim(),status:sent?"sent":"draft",sent_at:sent?now:null,metadata:{origin:APP}}).select("id,conversation_id,sender_kind,sender_user_id,body_text,status,created_at,sent_at").single();if(error)throw error;
    const {error:ue}=await service.from("mon_nuage_conversations").update({updated_at:now,last_message_at:now}).eq("id",c.id).eq("owner_id",c.owner_id).eq("source_app",APP);if(ue)throw ue;
    return response(req,201,{ok:true,data,delivery:sent?"internal_message_saved":"not_sent"});
+  }
+  if(action==="delete-draft"){
+   if(!["admin","user"].includes(access?.access_level))return response(req,403,{ok:false,error:"Suppression interdite."});
+   if(!validText(body.message_id,36))return response(req,400,{ok:false,error:"Brouillon invalide."});
+   const {data,error}=await service.from("mon_nuage_messages").delete().eq("id",body.message_id).eq("owner_id",user.id).eq("sender_user_id",user.id).eq("source_app",APP).eq("status","draft").select("id").maybeSingle();
+   if(error)throw error;if(!data)return response(req,404,{ok:false,error:"Brouillon introuvable ou déjà envoyé."});
+   return response(req,200,{ok:true,data});
   }
   if(action==="update-message-status"){
    if(!["admin","user"].includes(access?.access_level))return response(req,403,{ok:false,error:"Modification interdite."});
