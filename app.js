@@ -516,6 +516,7 @@ async function renderMessageWorkspaceNow(){
   if(!activeMessageConversationId||!conversations.some(c=>c.id===activeMessageConversationId))activeMessageConversationId=conversations[0]?.id||null;
   const activeConversation=conversations.find(c=>c.id===activeMessageConversationId);
   activeMessageConversationOwnerId=activeConversation?.owner_id||null;
+  activeMessageContactId=activeConversation?.mon_nuage_conversation_participants?.find(participant=>participant.contact_id)?.contact_id||null;
   if(createForm)createForm.hidden=window.monUnivers.accessLevel==="viewer";
   if(list){
    list.innerHTML=conversations.map(c=>'<button type="button" class="feature-card message-conversation-choice'+(c.id===activeMessageConversationId?' active':'')+'" data-message-conversation="'+escapePhotoName(c.id)+'"><b>'+escapePhotoName(c.title||"Conversation")+'</b><small>'+escapePhotoName(c.conversation_type==="group"?"Groupe":c.conversation_type==="notes"?"Notes":"Conversation")+' · '+(c.last_message_at?escapePhotoName(new Date(c.last_message_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR")):"Nouvelle")+'</small>'+(Number(c.unread_count)>0?'<span class="feature-tag">'+Number(c.unread_count)+' non lu(s)</span>':'')+'</button>').join("")||'<div class="collection-empty"><b>Aucune conversation</b><p>Vos échanges apparaîtront ici.</p></div>';
@@ -556,7 +557,7 @@ async function renderMessageWorkspaceNow(){
   const selected=unifiedContactPicker.value;
   unifiedContactPicker.replaceChildren(new Option("Choisir un contact",""));
   contacts.forEach(contact=>unifiedContactPicker.add(new Option(contact.display_name,contact.id)));
-  unifiedContactPicker.value=contacts.some(contact=>contact.id===selected)?selected:"";
+  unifiedContactPicker.value=contacts.some(contact=>contact.id===selected)?selected:(contacts.some(contact=>contact.id===activeMessageContactId)?activeMessageContactId:"");
  }
  const composerContact=$("#unified-message-contact");
  if(composerContact&&!composerContact.dataset.bound){
@@ -610,7 +611,7 @@ async function renderMessageWorkspaceNow(){
    event.preventDefault();
    const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
    const mode=compose.querySelector('input[name="message-mode"]:checked')?.value||"sms";
-   const contactId=$("#unified-message-contact")?.value||"";
+   const contactId=$("#unified-message-contact")?.value||activeMessageContactId||"";
    const contact=(window.__monNuageContactsCache||[]).find(item=>item.id===contactId)||null;
    const button=compose.querySelector('button[type="submit"]');if(button)button.disabled=true;
    try{
