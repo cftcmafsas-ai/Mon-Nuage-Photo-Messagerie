@@ -26,7 +26,7 @@ const supported=["fr","en","es","pt","de","it","nl","ar","zh","ja","ko","ru","hi
 const locale={fr:"fr-FR",en:"en-GB",es:"es-ES",pt:"pt-PT",de:"de-DE",it:"it-IT",nl:"nl-NL",ar:"ar",zh:"zh-CN",ja:"ja-JP",ko:"ko-KR",ru:"ru-RU",hi:"hi-IN",tr:"tr-TR",pl:"pl-PL",uk:"uk-UA",vi:"vi-VN",id:"id-ID",sw:"sw-KE",fa:"fa-IR"};
 let active="fr",dictionary=new Map();
 function normalize(value){return String(value||"").replace(/\s+/g," ").trim();}
-function buildDictionary(lang){const values=rows[lang]||source;dictionary=new Map(source.map((key,index)=>[key,values[index]||key]));}
+function buildDictionary(lang){const values=rows[lang]||source;dictionary=new Map(source.map((key,index)=>[key,values[index]||key]));dictionary.set("Photo",values[1]||"Photo");dictionary.set("Message",values[2]||"Message");}
 function translateTextNode(node){
  const original=node.nodeValue||"",trimmed=normalize(original);if(!trimmed)return;
  const translated=dictionary.get(trimmed);if(!translated||translated===trimmed)return;
