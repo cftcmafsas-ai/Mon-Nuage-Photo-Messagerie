@@ -1,1 +1,36 @@
-{"name":"Mon Nuage Photo et Messagerie","short_name":"Mon Nuage","lang":"fr-FR","start_url":"./","display":"standalone","background_color":"#edf4fa","theme_color":"#eef5fb","icons":[]}
+{
+  "name": "Mon Nuage — Photo, Téléphone & Messages",
+  "short_name": "Mon Nuage",
+  "description": "Votre espace personnel, relié à Mon Univers.",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#f9eaf4",
+  "theme_color": "#d94f9d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./Logo%20Rodolphe%20arrondi.JPG",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Téléphone",
+      "short_name": "Téléphone",
+      "url": "./?view=phone"
+    },
+    {
+      "name": "Messages",
+      "short_name": "Messages",
+      "url": "./?view=messages"
+    }
+  ]
+}
