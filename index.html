@@ -90,7 +90,10 @@
      <input id="message-email-cc" type="text" maxlength="2000" placeholder="Copie (CC) — plusieurs adresses séparées par des virgules">
      <input id="message-email-subject" type="text" maxlength="500" placeholder="Objet du courriel">
     </div>
-    <textarea name="body_text" maxlength="20000" required placeholder="Écrire votre message…"></textarea>
+    <textarea name="body_text" maxlength="20000" placeholder="Écrire votre message…"></textarea>
+    <div class="voice-message-tools"><button class="soft-action" type="button" id="message-voice-start">Enregistrer un message vocal</button><button class="soft-action" type="button" id="message-voice-stop" disabled>Terminer l’enregistrement</button><span id="message-voice-status" role="status" aria-live="polite">Aucun enregistrement vocal.</span></div>
+    <audio id="message-voice-preview" controls preload="none" hidden></audio>
+    <p id="message-voice-transcript" class="feature-footnote" hidden></p>
     <div class="feature-toolbar"><button class="soft-action" type="submit">Envoyer</button><button class="soft-action" type="button" id="message-save-draft">Enregistrer le brouillon</button><button class="soft-action" type="button" id="message-delete-draft">Supprimer</button></div>
    </form>
   </section>
