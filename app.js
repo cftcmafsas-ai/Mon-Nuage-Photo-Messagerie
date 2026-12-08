@@ -333,11 +333,15 @@ async function renderPhoneWorkspace(){
  }catch(error){contactsRoot.innerHTML='<div class="notice-panel"><b>Chargement impossible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
 }
 let activeMessageConversationId = null;
+let activeMessageConversationOwnerId = null;
 let messageRealtimeUnsubscribe = null;
 let messageInvitationAttempted = false;
 async function renderMessageInvitations(){
- const root=$("#message-invitations");
- if(!root||!activeMessageConversationId||!window.monUnivers?.connected)return;
+ const root=$("#message-invitations"),inviteForm=$("#message-invite-form");
+ const ownerView=!!activeMessageConversationId&&activeMessageConversationOwnerId===window.monUnivers?.user?.id;
+ if(inviteForm)inviteForm.hidden=!ownerView;
+ if(root)root.hidden=!ownerView;
+ if(!root||!ownerView||!window.monUnivers?.connected){if(root)root.replaceChildren();return;}
  try{
   const invitations=await window.monUnivers.listMessageInvitations(activeMessageConversationId);
   root.innerHTML=invitations.map(inv=>{
@@ -351,7 +355,13 @@ async function renderMessageWorkspace(){
  const root=$("#message-thread");
  if(!root)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
- if(!ready||!window.monUnivers?.connected)return;
+ if(!ready||!window.monUnivers?.connected){
+  const list=$("#message-conversation-list"),create=$("#message-conversation-form"),invite=$("#message-invite-form"),invitations=$("#message-invitations");
+  if(list)list.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis votre espace Mon Univers pour retrouver vos conversations.</p></div>';
+  if(root)root.innerHTML='<div class="collection-empty"><b>Votre messagerie est protégée</b><p>Votre session Mon Univers sera nécessaire pour afficher les échanges.</p></div>';
+  if(create)create.hidden=true;if(invite)invite.hidden=true;if(invitations){invitations.hidden=true;invitations.replaceChildren();}
+  return;
+ }
  if(!messageInvitationAttempted){
   messageInvitationAttempted=true;
   const invitationToken=new URLSearchParams(window.location.hash.slice(1)).get("invitation");
@@ -371,6 +381,9 @@ async function renderMessageWorkspace(){
  try{
   const conversations=await window.monUnivers.listMessageConversations();
   if(!activeMessageConversationId||!conversations.some(c=>c.id===activeMessageConversationId))activeMessageConversationId=conversations[0]?.id||null;
+  const activeConversation=conversations.find(c=>c.id===activeMessageConversationId);
+  activeMessageConversationOwnerId=activeConversation?.owner_id||null;
+  if(createForm)createForm.hidden=window.monUnivers.accessLevel==="viewer";
   if(list){
    list.innerHTML=conversations.map(c=>'<button type="button" class="feature-card message-conversation-choice'+(c.id===activeMessageConversationId?' active':'')+'" data-message-conversation="'+escapePhotoName(c.id)+'"><b>'+escapePhotoName(c.title||"Conversation")+'</b><small>'+escapePhotoName(c.conversation_type==="group"?"Groupe":c.conversation_type==="notes"?"Notes":"Conversation")+' · '+(c.last_message_at?escapePhotoName(new Date(c.last_message_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR")):"Nouvelle")+'</small>'+(Number(c.unread_count)>0?'<span class="feature-tag">'+Number(c.unread_count)+' non lu(s)</span>':'')+'</button>').join("")||'<div class="collection-empty"><b>Aucune conversation</b><p>Créez une conversation pour commencer.</p></div>';
   }
@@ -388,7 +401,11 @@ async function renderMessageWorkspace(){
    }
    requestAnimationFrame(()=>{thread.scrollTop=thread.scrollHeight;});
   }
- }catch(error){root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
+ }catch(error){
+  const detail=escapePhotoName(error.message||String(error));
+  root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+detail+'</p></div>';
+  if(list)list.innerHTML='<div class="notice-panel"><b>Chargement impossible</b><p>'+detail+'</p></div>';
+ }
  await renderMessageInvitations();
  const contacts=await window.monUnivers.listContacts().catch(()=>[]);
  const contactPicker=$("#message-contact-picker");
