@@ -26,3 +26,4 @@ jobs:
           node --check assets/photo-compare-worker.js
           node --check assets/vcard-import.js
           node --check assets/i18n.js
+          node --check assets/native-communications.js
