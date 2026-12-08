@@ -6,7 +6,7 @@ function notify(msg){const t=$("#toast");if(!t)return;t.textContent=msg;t.classL
 const icon=(symbol)=>'<span class="feature-icon">'+symbol+'</span>';
 const card=(symbol,title,copy,tag="À connecter")=>'<article class="feature-card">'+icon(symbol)+'<div class="feature-card-body"><h3>'+title+'</h3><p>'+copy+'</p></div><span class="feature-tag">'+tag+'</span></article>';
 const pages={
-phone:{kicker:"ESPACE TÉLÉPHONE",title:"Téléphone",subtitle:"Retrouvez ici votre espace dédié aux appels et aux fonctions téléphoniques.",html:()=>'<div class="notice-panel"><b>Votre espace Téléphone</b><p>Cette rubrique accueillera les fonctions téléphoniques de Mon Nuage. Son raccordement sera réalisé sans modifier vos autres espaces.</p></div>'},
+phone:{kicker:"ESPACE TÉLÉPHONE",title:"Téléphone",subtitle:"Votre carnet central et vos appels, reliés à Mon Univers.",html:()=>'<section class="phone-workspace"><div class="feature-toolbar"><div><b>Votre carnet de contacts</b><small>Les coordonnées sont chargées depuis votre compte central Mon Univers.</small></div></div><input id="phone-contact-search" type="search" placeholder="Rechercher un nom ou un numéro"><div id="phone-contact-list" class="feature-grid"></div><div class="feature-toolbar"><div><b>Historique des appels</b><small>Événements téléphoniques déjà enregistrés dans votre espace central.</small></div></div><div id="phone-call-history" class="feature-grid"></div><p class="feature-footnote">Les boutons Appeler ouvrent le composeur du téléphone. Mon Nuage ne lit pas les journaux privés de votre opérateur.</p></section>'},
 collections:{kicker:"VOTRE BIBLIOTHÈQUE VISUELLE",title:"Collections",subtitle:"Créez vos albums et rassemblez vos photos, vidéos et souvenirs.",html:()=>'<section class="collections-workspace"><div class="feature-toolbar"><div><b>Vos collections</b><small>Créez vos albums et classez-y vos contenus importés.</small></div><button class="soft-action" type="button" id="new-collection">＋ Nouvelle collection</button></div><div class="collection-create" id="collection-create" hidden><input id="collection-name" type="text" maxlength="60" placeholder="Nom de la collection"><button class="soft-action" type="button" id="save-collection">Créer la collection</button><button class="soft-action" type="button" id="cancel-collection">Annuler</button></div><div id="collection-list" class="collection-grid"></div><section id="collection-detail" class="collection-detail" hidden></section><p class="feature-footnote">Les collections et leurs associations sont enregistrées dans votre espace central Mon Univers.</p></section>'},
 people:{kicker:"CLASSEMENT INTELLIGENT",title:"Personnes & animaux",subtitle:"Retrouvez les catégories détectées et gérez votre carnet de contacts central.",html:()=>'<section class="people-workspace"><div class="feature-toolbar"><div><b>Catégories automatiques</b><small>Les thèmes proposés par l’analyse des photos, sans identification forcée.</small></div></div><div class="feature-toolbar"><button type="button" class="soft-action" id="analyze-uncategorized">Analyser les photos non classées</button></div><div id="classification-list" class="feature-grid two-col"></div><div class="feature-toolbar"><div><b>Mon carnet de contacts</b><small>Contacts personnels centralisés dans Mon Univers.</small></div></div><form id="contact-create-form" class="contact-create-form"><input name="display_name" maxlength="180" required placeholder="Nom affiché *"><input name="first_name" maxlength="120" placeholder="Prénom"><input name="last_name" maxlength="120" placeholder="Nom"><input name="email" type="email" maxlength="254" placeholder="Adresse e-mail"><input name="phone" type="tel" maxlength="80" placeholder="Téléphone"><input name="company" maxlength="180" placeholder="Entreprise"><input name="job_title" maxlength="180" placeholder="Fonction"><textarea name="addresses" maxlength="5000" placeholder="Adresses (une par ligne)"></textarea><input name="tags" maxlength="1000" placeholder="Étiquettes, séparées par des virgules"><textarea name="notes" maxlength="20000" placeholder="Notes personnelles"></textarea><button class="soft-action" type="submit">＋ Ajouter le contact</button></form><div class="feature-toolbar"><button type="button" class="soft-action" id="contacts-export">Télécharger le carnet (.vcf)</button><button type="button" class="soft-action" id="contacts-import-open">Importer un carnet (.vcf)</button><input id="contacts-vcf-file" type="file" accept=".vcf,text/vcard,text/x-vcard" hidden><button type="button" class="soft-action" id="contacts-find-duplicates">Rechercher les doublons</button></div><div id="contact-duplicates" class="feature-grid"></div><input id="contact-search" type="search" placeholder="Rechercher un contact"><div id="central-contact-list" class="feature-grid"></div><div class="feature-toolbar"><button type="button" class="soft-action" id="contacts-show-archived">Afficher les contacts archivés</button></div><div id="archived-contact-list" class="feature-grid"></div><section class="feature-card"><div class="feature-card-body"><h3>Reconnaissance et regroupement des visages</h3><p>Analyse locale sur cet appareil ; signatures conservées uniquement en mémoire pendant la session. Les groupes sont des propositions à vérifier, sans nom automatique.</p><div id="face-analysis"></div></div></section><section class="feature-card"><div class="feature-card-body"><h3>Comparaison visuelle avancée</h3><p>Détectez les copies identiques et les versions visuellement proches, comparez la définition, la netteté indicative et les métadonnées.</p><div id="visual-comparison"></div></div></section><p class="feature-footnote">Les suggestions automatiques ne sont jamais des identifications certaines. Vous gardez le contrôle des associations et des suppressions.</p></section>'},
 shared:{kicker:"PARTAGE ET AUTORISATIONS",title:"Partagés avec moi",subtitle:"Un point d’accès aux albums, médias et documents partagés avec vous.",html:()=>'<section class="shared-workspace"><div class="feature-grid">'+card("↙","Reçus","Albums, photos, vidéos et documents partagés avec vous.")+card("↗","Envoyés","Éléments que vous avez partagés, avec leurs autorisations.")+card("◈","Accès","Vérification des droits et des liens de partage actifs.")+'</div><p class="feature-footnote">Les partages respecteront les autorisations centrales et ne créeront pas de copie indépendante.</p></section>'},
@@ -310,6 +310,45 @@ async function renderDocuments(){
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Impossible de charger ce dossier</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
 }
 
+async function renderPhoneWorkspace(){
+ const contactsRoot=$("#phone-contact-list"),historyRoot=$("#phone-call-history"),search=$("#phone-contact-search");
+ if(!contactsRoot||!historyRoot)return;
+ const ready=await(window.monUniversReady||Promise.resolve(false));
+ if(!ready||!window.monUnivers?.connected){contactsRoot.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis Mon Univers pour accéder à vos contacts.</p></div>';return;}
+ let contacts=[];
+ const paintContacts=()=>{
+  const q=String(search?.value||"").trim().toLocaleLowerCase("fr");
+  const rows=contacts.filter(c=>[c.display_name,c.phone,c.email].some(v=>String(v||"").toLocaleLowerCase("fr").includes(q)));
+  contactsRoot.innerHTML=rows.map(c=>{
+   const phone=String(c.phone||"").trim(),number=phone.replace(/[^+\\d]/g,"");
+   return '<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(c.display_name)+'</h3><p>'+escapePhotoName(phone||c.email||"Aucun numéro enregistré")+'</p></div>'+(number?'<a class="soft-action" href="tel:'+encodeURIComponent(number)+'">☎ Appeler</a><a class="soft-action" href="sms:'+encodeURIComponent(number)+'">Message SMS</a>':'<span class="feature-tag">Numéro manquant</span>')+'</article>';
+  }).join("")||'<div class="collection-empty"><b>Aucun contact correspondant</b><p>Ajoutez un numéro dans Personnes & animaux pour pouvoir appeler ou envoyer un SMS.</p></div>';
+ };
+ try{
+  contacts=await window.monUnivers.listContacts();
+  paintContacts();
+  if(search&&!search.dataset.bound){search.dataset.bound="true";search.addEventListener("input",paintContacts);}
+  const events=await window.monUnivers.listCommunications({channel:"phone_call",limit:100});
+  historyRoot.innerHTML=events.map(e=>'<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(e.subject||"Appel")+'</h3><p>'+escapePhotoName(e.preview||e.status||"Événement téléphonique")+' · '+escapePhotoName(new Date(e.occurred_at).toLocaleString("fr-FR"))+'</p></div><span class="feature-tag">'+escapePhotoName(e.status||"Enregistré")+'</span></article>').join("")||'<div class="collection-empty"><b>Aucun appel enregistré</b><p>Les événements fournis par un service autorisé apparaîtront ici.</p></div>';
+ }catch(error){contactsRoot.innerHTML='<div class="notice-panel"><b>Chargement impossible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
+}
+async function renderMessageWorkspace(){
+ const root=$("#message-events");
+ if(!root)return;
+ const ready=await(window.monUniversReady||Promise.resolve(false));
+ if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Ouvrez Mon Nuage depuis Mon Univers pour consulter vos échanges.</p></div>';return;}
+ try{
+  const [sms,instant,rcs]=await Promise.all([
+   window.monUnivers.listCommunications({channel:"sms",limit:100}),
+   window.monUnivers.listCommunications({channel:"instant_message",limit:100}),
+   window.monUnivers.listCommunications({channel:"rcs",limit:100})
+  ]);
+  const events=[...sms,...instant,...rcs].sort((x,y)=>new Date(y.occurred_at)-new Date(x.occurred_at));
+  root.innerHTML=events.map(e=>'<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(e.subject||"Message")+'</h3><p>'+escapePhotoName(e.preview||e.body_text||"")+'</p><small>'+escapePhotoName(e.channel.toUpperCase())+' · '+escapePhotoName(new Date(e.occurred_at).toLocaleString("fr-FR"))+'</small></div><span class="feature-tag">'+escapePhotoName(e.status||"Enregistré")+'</span></article>').join("")||'<div class="collection-empty"><b>Aucun message synchronisé</b><p>Les messages disponibles via un service connecté et autorisé apparaîtront ici.</p></div>';
+ }catch(error){root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
+ const form=$("#sms-compose-form");
+ if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",event=>{event.preventDefault();const number=String(form.elements.namedItem("phone").value||"").trim();const body=String(form.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const target="sms:"+number.replace(/[^+\\d]/g,"")+"?body="+encodeURIComponent(body);location.href=target;});}
+}
 function renderPage(name){
  const p=pages[name],root=$("#generic-content");
  if(!p||!root){if(root)root.innerHTML='<div class="notice-panel"><b>Rubrique indisponible</b><p>Cette page ne possède pas de contenu valide.</p></div>';return}
@@ -318,6 +357,7 @@ function renderPage(name){
   $("#generic-subtitle").textContent=p.subtitle;
   root.innerHTML='<div class="feature-eyebrow">'+p.kicker+'</div>'+p.html();
   if(name==="collections")renderCollections();
+  if(name==="phone")renderPhoneWorkspace();
   if(name==="documents")renderDocuments();
   if(name==="documents"){
    const scan=$("#scan-file-duplicates"),output=$("#file-duplicate-results");
@@ -380,6 +420,7 @@ function show(name){
  if(name==="photos"||name==="messages")$("#"+name)?.classList.add("active");
  else{$("#generic")?.classList.add("active");renderPage(name);if(name==="imports")renderImportPreview()}
  if(name==="photos")renderImportedLibrary();
+ if(name==="messages")renderMessageWorkspace();
  $("#crumb").textContent=names[name];
  window.scrollTo({top:0,behavior:"smooth"});
 }
