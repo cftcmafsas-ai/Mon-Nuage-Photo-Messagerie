@@ -4,6 +4,13 @@ const APP="mon-nuage",BUCKET="mon-univers";let user=null,accessLevel=null,modelP
 function announce(message,state="info"){window.dispatchEvent(new CustomEvent("mon-univers-status",{detail:{message,state}}))}
 async function handoff(){const p=new URLSearchParams(location.hash.slice(1));if(p.get("token_hash")&&p.get("type")==="magiclink"){history.replaceState(null,"",location.pathname+location.search);const r=await db.auth.verifyOtp({token_hash:p.get("token_hash"),type:"magiclink"});if(r.error)throw r.error;}else if(p.get("mu_sso")==="1"){const a=p.get("mu_access_token"),r=p.get("mu_refresh_token");history.replaceState(null,"",location.pathname+location.search);if(!a||!r)throw Error("Transfert de session incomplet. Rouvre Mon Nuage depuis Mon Univers.");const x=await db.auth.setSession({access_token:a,refresh_token:r});if(x.error)throw x.error;}}
 async function connect(){await handoff();const r=await db.auth.getUser();if(r.error||!r.data?.user){user=null;accessLevel=null;announce("Connexion requise : ouvre cette application depuis Mon Univers pour accéder à ton espace privé.","disconnected");return false;}const a=await db.from("app_access").select("access_level,managed_apps!inner(slug)").eq("user_id",r.data.user.id).eq("managed_apps.slug",APP).maybeSingle();if(a.error)throw a.error;if(!a.data||!["admin","user","viewer"].includes(a.data.access_level))throw Error("Ce compte ne possède pas les autorisations nécessaires pour Mon Nuage.");user=r.data.user;accessLevel=a.data.access_level;announce("Connecté à Mon Univers · espace Mon Nuage sécurisé.","connected");return true;}
+window.addEventListener("message",async event=>{
+ if(event.source!==window.parent||event.data?.type!=="MU_CENTRAL_SIGNOUT")return;
+ let origin;try{origin=new URL(event.origin).hostname.replace(/^www\\./,"")}catch{return}
+ if(origin!=="mon-univers.rodolphetorrestirado.com")return;
+ try{await db.auth.signOut({scope:"local"})}catch(error){console.warn("Déconnexion centrale Mon Nuage",error)}
+ user=null;accessLevel=null;announce("Déconnecté de Mon Univers.","disconnected");
+});
 const safeName=n=>String(n||"fichier").normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,160)||"fichier";
 const typeOf=f=>f.type.startsWith("image/")?"image":f.type.startsWith("video/")?"video":f.type.startsWith("audio/")?"audio":"document";
 async function hash(b){const d=await crypto.subtle.digest("SHA-256",await b.arrayBuffer());return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
