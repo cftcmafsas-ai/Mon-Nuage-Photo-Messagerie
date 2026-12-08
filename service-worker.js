@@ -1,4 +1,4 @@
-const CACHE_NAME="mon-nuage-shell-v3";
+const CACHE_NAME="mon-nuage-shell-v4";
 const APP_SHELL=[
  "./index.html","./styles.css","./app.js","./mon-univers.js",
  "./manifest.webmanifest","./Logo%20Rodolphe%20arrondi.JPG",
