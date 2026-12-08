@@ -14,6 +14,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Vérifier la fonction Edge de messagerie
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/mon-nuage-messaging-hub/index.ts
       - name: Vérifier la syntaxe JavaScript
         run: |
           node --check app.js
