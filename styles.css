@@ -2270,3 +2270,48 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+
+/* Messagerie : image demandée uniquement dans les trois grands cadres */
+#messages .conversation-list,
+#messages .message-layout > .conversation-preview,
+#messages > .conversation-preview{
+ background-image:linear-gradient(135deg,rgba(255,255,255,.60),rgba(246,250,255,.48)),url("./Image%20message.JPG");
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
+}
+#messages .message-layout > .conversation-preview,
+#messages > .conversation-preview{
+ align-items:stretch;
+ justify-content:flex-start;
+ min-width:0;
+ text-align:left;
+}
+#messages .message-layout > .conversation-preview .panel-heading{
+ width:100%;
+ margin-bottom:12px;
+}
+#messages #message-thread{
+ width:100%;
+ max-height:min(58vh,640px);
+ overflow-y:auto;
+ align-content:start;
+ padding-right:4px;
+}
+#messages .message-layout .contact-create-form,
+#messages > .conversation-preview .contact-create-form{
+ width:100%;
+ max-width:100%;
+}
+#messages .message-conversation-choice{
+ width:100%;
+ text-align:left;
+ cursor:pointer;
+}
+#messages .message-bubble{width:100%}
+@media(max-width:760px){
+ #messages #message-thread{max-height:52vh}
+ #messages .message-layout > .conversation-preview,
+ #messages > .conversation-preview{padding:20px}
+}
