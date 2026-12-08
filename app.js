@@ -354,7 +354,7 @@ async function renderMessageWorkspace(){
    form.elements.namedItem("phone").oninput=()=>{const selected=contacts.find(item=>item.id===form.dataset.contactId);if(selected&&form.elements.namedItem("phone").value!==selected.phone){form.dataset.contactId="";picker.value="";}};
   }catch(error){console.warn("Liste de contacts indisponible pour le composeur SMS",error);}
  }
- if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async event=>{event.preventDefault();const number=String(form.elements.namedItem("phone").value||"").trim();const body=String(form.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const cleanNumber=number.replace(/[^+\d]/g,"");if(!cleanNumber){notify("Le numéro de téléphone est invalide.");return;}const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const target="sms:"+cleanNumber+(ios?"&":"?")+"body="+encodeURIComponent(body);const contactId=form.dataset.contactId||"";const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;const saved=await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanNumber,preview:"SMS préparé dans l’application native ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanNumber,contact_id:contactId||null,initiated_from:"mon-nuage-pwa"}});if(!saved)notify("Le SMS va s’ouvrir, mais son inscription dans l’historique a échoué.");location.href=target;});}
+ if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async event=>{event.preventDefault();const number=String(form.elements.namedItem("phone").value||"").trim();const body=String(form.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const cleanNumber=number.replace(/[^+\d]/g,"");if(!cleanNumber){notify("Le numéro de téléphone est invalide.");return;}const contactId=form.dataset.contactId||"";const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;const saved=await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanNumber,preview:"SMS préparé dans l’application native ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanNumber,contact_id:contactId||null,initiated_from:"mon-nuage-pwa"}});if(!saved)notify("Le SMS va s’ouvrir, mais son inscription dans l’historique a échoué.");await window.MonNuageNative?.composeSms({phone:cleanNumber,body});});}
 }
 function renderPage(name){
  const p=pages[name],root=$("#generic-content");
@@ -441,9 +441,12 @@ async function recordCommunicationIntent(eventData){
 document.addEventListener("click",async e=>{
  const link=e.target.closest("a[data-phone-call],a[data-phone-sms]");if(!link)return;
  e.preventDefault();
- const isCall=link.hasAttribute("data-phone-call");
- await recordCommunicationIntent({channel:isCall?"phone_call":"sms",event_type:isCall?"call":"message",direction:"outgoing",status:"queued",subject:(isCall?"Appel":"SMS")+" préparé vers "+(link.dataset.contactName||link.dataset.phoneNumber),preview:isCall?"Ouverture du composeur téléphonique ; appel non confirmé.":"Ouverture du composeur SMS ; envoi non confirmé.",source_provider:isCall?"native_phone_dialer":"native_sms_composer",metadata:{phone:link.dataset.phoneNumber||"",contact_id:link.dataset.contactId||null,initiated_from:"mon-nuage-pwa"}});
- location.href=link.href;
+ const isCall=link.hasAttribute("data-phone-call"),phone=link.dataset.phoneNumber||"";
+ await recordCommunicationIntent({channel:isCall?"phone_call":"sms",event_type:isCall?"call":"message",direction:"outgoing",status:"queued",subject:(isCall?"Appel":"SMS")+" préparé vers "+(link.dataset.contactName||phone),preview:isCall?"Ouverture du composeur téléphonique ; appel non confirmé.":"Ouverture du composeur SMS ; envoi non confirmé.",source_provider:isCall?"native_phone_dialer":"native_sms_composer",metadata:{phone,contact_id:link.dataset.contactId||null,initiated_from:"mon-nuage"}});
+ try{
+  if(isCall)await window.MonNuageNative?.openDialer(phone);
+  else await window.MonNuageNative?.composeSms({phone,body:""});
+ }catch(error){notify("Impossible d’ouvrir le composeur : "+(error.message||error));}
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-connect]");if(b)notify("Le raccordement sécurisé à Mon Univers reste à configurer. Aucune donnée n'est enregistrée ici.")});
 function findFifouHost(){
