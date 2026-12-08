@@ -332,30 +332,71 @@ async function renderPhoneWorkspace(){
   historyRoot.innerHTML=events.map(e=>'<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(e.subject||"Appel")+'</h3><p>'+escapePhotoName(e.preview||e.status||"Événement téléphonique")+' · '+escapePhotoName(new Date(e.occurred_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+'</p></div><span class="feature-tag">'+escapePhotoName(e.status||"Enregistré")+'</span></article>').join("")||'<div class="collection-empty"><b>Aucun appel enregistré</b><p>Les événements fournis par un service autorisé apparaîtront ici.</p></div>';
  }catch(error){contactsRoot.innerHTML='<div class="notice-panel"><b>Chargement impossible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
 }
+let activeMessageConversationId = null;
 async function renderMessageWorkspace(){
  const root=$("#message-events");
  if(!root)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
- if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Votre session centrale n’est pas active. Connectez-vous depuis Mon Univers, puis rouvrez Mon Nuage.</p><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/">Ouvrir Mon Univers</a></div>';return;}
+ if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Connectez-vous depuis Mon Univers pour retrouver vos conversations.</p><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/">Ouvrir Mon Univers</a></div>';return;}
+ const list=$("#message-conversation-list"),thread=$("#message-thread"),createForm=$("#message-conversation-form"),compose=$("#message-compose-form");
  try{
-  const messageChannels=["sms","instant_message","rcs","social_message","email"];
-  const channelPages=await Promise.all(messageChannels.map(channel=>window.monUnivers.listCommunications({channel,limit:100})));
-  const events=channelPages.flat().sort((x,y)=>new Date(y.occurred_at)-new Date(x.occurred_at));
-  root.innerHTML=events.map(e=>'<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(e.subject||"Message")+'</h3><p>'+escapePhotoName(e.preview||e.body_text||"")+'</p><small>'+escapePhotoName(e.channel.toUpperCase())+' · '+escapePhotoName(new Date(e.occurred_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+'</small></div><span class="feature-tag">'+escapePhotoName(e.status||"Enregistré")+'</span></article>').join("")||'<div class="collection-empty"><b>Aucun message synchronisé</b><p>Les messages disponibles via un service connecté et autorisé apparaîtront ici.</p></div>';
+  const conversations=await window.monUnivers.listMessageConversations();
+  if(!activeMessageConversationId||!conversations.some(c=>c.id===activeMessageConversationId))activeMessageConversationId=conversations[0]?.id||null;
+  if(list){
+   list.innerHTML=conversations.map(c=>'<button type="button" class="feature-card message-conversation-choice'+(c.id===activeMessageConversationId?' active':'')+'" data-message-conversation="'+escapePhotoName(c.id)+'"><b>'+escapePhotoName(c.title||"Conversation")+'</b><small>'+escapePhotoName(c.conversation_type==="group"?"Groupe":c.conversation_type==="notes"?"Notes":"Conversation")+' · '+(c.last_message_at?escapePhotoName(new Date(c.last_message_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR")):"Nouvelle")+'</small></button>').join("")||'<div class="collection-empty"><b>Aucune conversation</b><p>Créez une conversation pour commencer.</p></div>';
+  }
+  if(thread){
+   if(!activeMessageConversationId){thread.innerHTML='<div class="collection-empty"><b>Votre messagerie vous attend</b><p>Créez une conversation pour commencer à échanger.</p></div>';}
+   else{
+    const messages=await window.monUnivers.listConversationMessages(activeMessageConversationId);
+    thread.innerHTML=messages.map(m=>'<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(m.status==="draft"?"Brouillon — non envoyé":m.status)+'</small></article>').join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
+   }
+  }
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
- const form=$("#sms-compose-form");
- const picker=$("#sms-contact-picker");
- if(form&&picker){
-  try{
-   const contacts=await window.monUnivers.listContacts();
-   picker.replaceChildren(new Option("Choisir un contact (facultatif)",""));
-   contacts.filter(contact=>String(contact.phone||"").trim()).forEach(contact=>picker.add(new Option(contact.display_name+" · "+contact.phone,contact.id)));
-   picker.onchange=()=>{const contact=contacts.find(item=>item.id===picker.value);if(!contact)return;form.elements.namedItem("phone").value=contact.phone;form.dataset.contactId=contact.id;};
-   form.elements.namedItem("phone").oninput=()=>{const selected=contacts.find(item=>item.id===form.dataset.contactId);if(selected&&form.elements.namedItem("phone").value!==selected.phone){form.dataset.contactId="";picker.value="";}};
-  }catch(error){console.warn("Liste de contacts indisponible pour le composeur SMS",error);}
+ const contacts=await window.monUnivers.listContacts().catch(()=>[]);
+ const contactPicker=$("#message-contact-picker");
+ if(contactPicker&&!contactPicker.dataset.loaded){
+  contactPicker.replaceChildren(new Option("Aucun contact pour le moment",""));
+  contacts.forEach(c=>contactPicker.add(new Option(c.display_name,c.id)));
+  contactPicker.dataset.loaded="true";
  }
- if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async event=>{event.preventDefault();const number=String(form.elements.namedItem("phone").value||"").trim();const body=String(form.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const cleanNumber=number.replace(/[^+\d]/g,"");if(!cleanNumber){notify("Le numéro de téléphone est invalide.");return;}const contactId=form.dataset.contactId||"";const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;const saved=await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanNumber,preview:"SMS préparé dans l’application native ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanNumber,contact_id:contactId||null,initiated_from:"mon-nuage-pwa"}});if(!saved)notify("Le SMS va s’ouvrir, mais son inscription dans l’historique a échoué.");await window.MonNuageNative?.composeSms({phone:cleanNumber,body});});}
+ if(list&&!list.dataset.bound){
+  list.dataset.bound="true";
+  list.addEventListener("click",event=>{const button=event.target.closest("[data-message-conversation]");if(!button)return;activeMessageConversationId=button.dataset.messageConversation;renderMessageWorkspace();});
+ }
+ if(createForm&&!createForm.dataset.bound){
+  createForm.dataset.bound="true";
+  createForm.addEventListener("submit",async event=>{
+   event.preventDefault();const title=String(createForm.elements.namedItem("title").value||"").trim();
+   const contactId=String(createForm.elements.namedItem("contact_id").value||"");
+   const button=createForm.querySelector('button[type="submit"]');if(button)button.disabled=true;
+   try{const c=await window.monUnivers.createMessageConversation({title,conversation_type:"direct",contact_ids:contactId?[contactId]:[]});activeMessageConversationId=c.id;createForm.reset();await renderMessageWorkspace();}
+   catch(error){notify(error.message||"Création impossible.");}
+   finally{if(button)button.disabled=false;}
+  });
+ }
+ if(compose&&!compose.dataset.bound){
+  compose.dataset.bound="true";
+  compose.addEventListener("submit",async event=>{
+   event.preventDefault();if(!activeMessageConversationId){notify("Créez ou sélectionnez d'abord une conversation.");return;}
+   const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
+   const button=compose.querySelector('button[type="submit"]');if(button)button.disabled=true;
+   try{await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Message enregistré en brouillon. Il n'a pas été envoyé.");}
+   catch(error){notify(error.message||"Enregistrement impossible.");}
+   finally{if(button)button.disabled=false;}
+  });
+ }
+ const smsForm=$("#sms-compose-form"),smsPicker=$("#sms-contact-picker");
+ if(smsForm&&smsPicker&&!smsPicker.dataset.loaded){
+  smsPicker.replaceChildren(new Option("Choisir un contact (facultatif)",""));
+  contacts.filter(c=>String(c.phone||"").trim()).forEach(c=>smsPicker.add(new Option(c.display_name+" · "+c.phone,c.id)));
+  smsPicker.onchange=()=>{const c=contacts.find(item=>item.id===smsPicker.value);if(!c)return;smsForm.elements.namedItem("phone").value=c.phone;smsForm.dataset.contactId=c.id;};
+  smsForm.elements.namedItem("phone").oninput=()=>{const c=contacts.find(item=>item.id===smsForm.dataset.contactId);if(c&&smsForm.elements.namedItem("phone").value!==c.phone){smsForm.dataset.contactId="";smsPicker.value="";}};
+  smsPicker.dataset.loaded="true";
+ }
+ if(smsForm&&!smsForm.dataset.bound){smsForm.dataset.bound="true";smsForm.addEventListener("submit",async event=>{event.preventDefault();const number=String(smsForm.elements.namedItem("phone").value||"").trim(),body=String(smsForm.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const cleanNumber=number.replace(/[^+\d]/g,"");if(!cleanNumber){notify("Le numéro de téléphone est invalide.");return;}const contactId=smsForm.dataset.contactId||"";const button=smsForm.querySelector('button[type="submit"]');if(button)button.disabled=true;const saved=await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanNumber,preview:"SMS préparé dans l’application native ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanNumber,contact_id:contactId||null,initiated_from:"mon-nuage-pwa"}});if(!saved)notify("Le SMS va s’ouvrir, mais son inscription dans l’historique a échoué.");try{await window.MonNuageNative?.composeSms({phone:cleanNumber,body});}catch(error){notify(error.message||"Impossible d'ouvrir les SMS.");}finally{if(button)button.disabled=false;}});}
 }
+
 function renderPage(name){
  const p=pages[name],root=$("#generic-content");
  if(!p||!root){if(root)root.innerHTML='<div class="notice-panel"><b>Rubrique indisponible</b><p>Cette page ne possède pas de contenu valide.</p></div>';return}
