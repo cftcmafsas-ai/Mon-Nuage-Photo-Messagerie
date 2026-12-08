@@ -758,8 +758,9 @@ async function renderMessageWorkspaceNow(){
   compose.dataset.bound="true";
   compose.addEventListener("submit",async event=>{
    event.preventDefault();
-   const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
+    const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body&&!messageVoiceBlob)return;
    const mode=compose.querySelector('input[name="message-mode"]:checked')?.value||"sms";
+    if(messageVoiceBlob&&mode!=="conversation")throw Error("Les messages vocaux sont disponibles dans les conversations Mon Nuage.");
    const contactId=$("#unified-message-contact")?.value||activeMessageContactId||"";
    const contact=(window.__monNuageContactsCache||[]).find(item=>item.id===contactId)||null;
    const button=compose.querySelector('button[type="submit"]');if(button)button.disabled=true;
@@ -795,12 +796,21 @@ async function renderMessageWorkspaceNow(){
       const conversation=await window.monUnivers.createMessageConversation({title:contact?.display_name||"",conversation_type:"direct",contact_ids:[contactId]});
       activeMessageConversationId=conversation.id;activeMessageContactId=contactId;
      }
-     await window.monUnivers.sendMessage(activeMessageConversationId,body);
-     try{
-      const created=await window.monUnivers.createCommunicationEvent({channel:"instant_message",event_type:"message",direction:"internal",status:"sent",body_text:body,preview:body.slice(0,300),source_provider:"mon-nuage-conversation",metadata:{conversation_id:activeMessageConversationId,contact_id:contactId||null}});
-      if(contactId&&created?.id)await window.monUnivers.linkCommunicationContact(created.id,contactId,"participant");
-     }catch(historyError){console.warn("Message envoyé mais historique contact non lié :",historyError);}
-     field.value="";await renderMessageWorkspace();notify("Message envoyé dans votre conversation.");
+      let voiceUpload=null,voiceMetadata={};
+      if(messageVoiceBlob){
+       const mime=messageVoiceBlob.type||"audio/webm",extension=mime.includes("mp4")?"m4a":mime.includes("ogg")?"ogg":"webm";
+       const voiceFile=new File([messageVoiceBlob],"message-vocal-"+Date.now()+"."+extension,{type:mime,lastModified:Date.now()});
+       voiceUpload=await window.monUnivers.importFile(voiceFile);
+       voiceMetadata={audio_storage_path:voiceUpload.path,audio_mime_type:mime,audio_duration_seconds:messageVoiceDuration,audio_transcript:messageVoiceTranscript};
+      }
+      const sentMessage=await window.monUnivers.sendMessage(activeMessageConversationId,body||"Message vocal",voiceMetadata);
+      let historySaved=true;
+      try{
+       const created=await window.monUnivers.createCommunicationEvent(messageVoiceBlob?{channel:"voicemail",event_type:"voicemail",direction:"outgoing",status:"sent",subject:"Message vocal",preview:messageVoiceTranscript||"Message vocal",body_text:body||"Message vocal",transcript_text:messageVoiceTranscript,recording_storage_path:voiceUpload.path,recording_consent_status:"granted",duration_seconds:messageVoiceDuration,source_provider:"mon-nuage-voice-message",metadata:{conversation_id:activeMessageConversationId,contact_id:contactId||null,message_id:sentMessage?.id,audio_mime_type:messageVoiceBlob.type||"audio/webm"}}:{channel:"instant_message",event_type:"message",direction:"internal",status:"sent",body_text:body,preview:body.slice(0,300),source_provider:"mon-nuage-conversation",metadata:{conversation_id:activeMessageConversationId,contact_id:contactId||null}});
+       if(contactId&&created?.id)await window.monUnivers.linkCommunicationContact(created.id,contactId,"participant");
+      }catch(historyError){historySaved=false;console.warn("Message envoyé mais historique contact non lié :",historyError);}
+      field.value="";if(messageVoiceBlob)resetMessageVoice();await renderMessageWorkspace();
+      notify(messageVoiceBlob?(historySaved?"Message vocal envoyé et enregistré dans l’historique central.":"Message vocal envoyé ; son ajout à l’historique central reste à synchroniser."):"Message envoyé dans votre conversation.");
     }
    }catch(error){notify(error.message||"Envoi impossible.");}
    finally{if(button)button.disabled=false;}
