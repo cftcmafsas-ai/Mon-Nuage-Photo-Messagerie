@@ -386,15 +386,17 @@ async function renderMessageWorkspace(){
      return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status+readLabel)+'</small></article>';
     }).join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
    }
+   requestAnimationFrame(()=>{thread.scrollTop=thread.scrollHeight;});
   }
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
  await renderMessageInvitations();
  const contacts=await window.monUnivers.listContacts().catch(()=>[]);
  const contactPicker=$("#message-contact-picker");
- if(contactPicker&&!contactPicker.dataset.loaded){
-  contactPicker.replaceChildren(new Option("Aucun contact pour le moment",""));
+ if(contactPicker){
+  const selectedContact=contactPicker.value;
+  contactPicker.replaceChildren(new Option("Aucun contact (conversation personnelle)",""));
   contacts.forEach(c=>contactPicker.add(new Option(c.display_name,c.id)));
-  contactPicker.dataset.loaded="true";
+  contactPicker.value=contacts.some(c=>c.id===selectedContact)?selectedContact:"";
  }
  if(list&&!list.dataset.bound){
   list.dataset.bound="true";
@@ -460,12 +462,17 @@ async function renderMessageWorkspace(){
   });
  }
  const smsForm=$("#sms-compose-form"),smsPicker=$("#sms-contact-picker");
- if(smsForm&&smsPicker&&!smsPicker.dataset.loaded){
+ if(smsForm&&smsPicker){
+  const selectedContact=smsPicker.value;
+  const phoneContacts=contacts.filter(c=>String(c.phone||"").trim());
   smsPicker.replaceChildren(new Option("Choisir un contact (facultatif)",""));
-  contacts.filter(c=>String(c.phone||"").trim()).forEach(c=>smsPicker.add(new Option(c.display_name+" · "+c.phone,c.id)));
-  smsPicker.onchange=()=>{const c=contacts.find(item=>item.id===smsPicker.value);if(!c)return;smsForm.elements.namedItem("phone").value=c.phone;smsForm.dataset.contactId=c.id;};
-  smsForm.elements.namedItem("phone").oninput=()=>{const c=contacts.find(item=>item.id===smsForm.dataset.contactId);if(c&&smsForm.elements.namedItem("phone").value!==c.phone){smsForm.dataset.contactId="";smsPicker.value="";}};
-  smsPicker.dataset.loaded="true";
+  phoneContacts.forEach(c=>smsPicker.add(new Option(c.display_name+" · "+c.phone,c.id)));
+  smsPicker.value=phoneContacts.some(c=>c.id===selectedContact)?selectedContact:"";
+  if(!smsPicker.dataset.contactBound){
+   smsPicker.onchange=()=>{const contact=contacts.find(item=>item.id===smsPicker.value);if(!contact)return;smsForm.elements.namedItem("phone").value=contact.phone;smsForm.dataset.contactId=contact.id;};
+   smsForm.elements.namedItem("phone").oninput=()=>{const contact=contacts.find(item=>item.id===smsForm.dataset.contactId);if(contact&&smsForm.elements.namedItem("phone").value!==contact.phone){smsForm.dataset.contactId="";smsPicker.value="";}};
+   smsPicker.dataset.contactBound="true";
+  }
  }
  if(smsForm&&!smsForm.dataset.bound){smsForm.dataset.bound="true";smsForm.addEventListener("submit",async event=>{event.preventDefault();const number=String(smsForm.elements.namedItem("phone").value||"").trim(),body=String(smsForm.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const cleanNumber=number.replace(/[^+\d]/g,"");if(!cleanNumber){notify("Le numéro de téléphone est invalide.");return;}const contactId=smsForm.dataset.contactId||"";const button=smsForm.querySelector('button[type="submit"]');if(button)button.disabled=true;const saved=await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanNumber,preview:"SMS préparé dans l’application native ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanNumber,contact_id:contactId||null,initiated_from:"mon-nuage-pwa"}});if(!saved)notify("Le SMS va s’ouvrir, mais son inscription dans l’historique a échoué.");try{await window.MonNuageNative?.composeSms({phone:cleanNumber,body});}catch(error){notify(error.message||"Impossible d'ouvrir les SMS.");}finally{if(button)button.disabled=false;}});}
 }
