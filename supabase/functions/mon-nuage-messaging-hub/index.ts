@@ -109,7 +109,7 @@ Deno.serve(async(req:Request)=>{
    if(existing)return response(req,409,{ok:false,error:"Ce compte participe déjà à la conversation."});
    const raw=randomToken(),tokenHash=await hashToken(raw),expiresAt=new Date(Date.now()+7*24*60*60*1000).toISOString();
    const {data:invitation,error}=await service.from("mon_nuage_conversation_invitations").insert({owner_id:user.id,conversation_id:c.id,invited_email:email,token_hash:tokenHash,expires_at:expiresAt}).select("id,invited_email,expires_at,created_at").single();if(error)throw error;
-   const link="https://mon-nuage.rodolphetorrestirado.com/?view=messages&invitation="+raw;
+   const link="https://mon-nuage.rodolphetorrestirado.com/?view=messages#invitation="+raw;
    return response(req,201,{ok:true,data:{...invitation,link}});
   }
   if(action==="list-invitations"){
