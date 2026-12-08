@@ -2221,3 +2221,15 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 #messages #sms-compose-form textarea{
  box-shadow:none!important;
 }
+
+
+/* MON NUAGE — fond d'écran fourni pour l'espace Messages.
+   Les panneaux prune/violet, leurs contours électriques et leur contenu restent inchangés. */
+#messages{
+  background-image:url("./Image%20message.JPG");
+  background-position:center center;
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-attachment:local;
+  border-radius:24px;
+}
