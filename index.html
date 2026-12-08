@@ -78,9 +78,9 @@
    <div class="panel-heading"><b>Nouveau message</b><small>Le SMS est sélectionné automatiquement.</small></div>
    <form id="message-compose-form" class="contact-create-form">
     <div class="message-type-options" role="group" aria-label="Type de message">
-     <label><input type="checkbox" name="message-mode" value="sms" checked> SMS</label>
-     <label><input type="checkbox" name="message-mode" value="conversation"> Conversation</label>
-     <label><input type="checkbox" name="message-mode" value="email"> Courriel</label>
+     <label><input type="radio" name="message-mode" value="sms" checked> SMS</label>
+     <label><input type="radio" name="message-mode" value="conversation"> Conversation</label>
+     <label><input type="radio" name="message-mode" value="email"> Courriel</label>
     </div>
     <select id="unified-message-contact" aria-label="Choisir un contact"><option value="">Choisir un contact</option></select>
     <div id="unified-sms-fields"><input id="message-sms-to" type="tel" maxlength="80" placeholder="Numéro de téléphone du destinataire"></div>
@@ -91,7 +91,7 @@
      <input id="message-email-subject" type="text" maxlength="500" placeholder="Objet du courriel">
     </div>
     <textarea name="body_text" maxlength="20000" required placeholder="Écrire votre message…"></textarea>
-    <div class="feature-toolbar"><button class="soft-action" type="submit">Envoyer</button><button class="soft-action" type="button" id="message-save-draft">Enregistrer en brouillon</button><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/messagerie.html" target="_blank" rel="noopener noreferrer">Gérer les comptes courriel</a></div>
+    <div class="feature-toolbar"><button class="soft-action" type="submit">Envoyer</button><button class="soft-action" type="button" id="message-save-draft">Enregistrer le brouillon</button><button class="soft-action" type="button" id="message-delete-draft">Supprimer</button></div>
    </form>
   </section>
  </section>
