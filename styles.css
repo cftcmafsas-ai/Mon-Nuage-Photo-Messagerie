@@ -2238,3 +2238,35 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
   background-attachment:local!important;
   border-radius:22px!important;
 }
+
+
+/* MON NUAGE — finition messagerie : fonds uniquement sur les trois grands cadres.
+   Les petits formulaires, champs et contenus internes restent transparents.
+   Ne pas modifier les contours rose électrique déjà validés. */
+#messages .conversation-list,
+#messages .message-layout > .conversation-preview,
+#messages > .conversation-preview {
+  background-image: url("./Image%20message.JPG") !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  background-attachment: local !important;
+}
+#messages .conversation-list > .contact-create-form,
+#messages .conversation-preview > .contact-create-form,
+#messages .conversation-list #message-conversation-list,
+#messages .conversation-preview #message-thread,
+#messages .conversation-preview #message-invitations,
+#messages .conversation-preview .feature-toolbar {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+#messages .contact-create-form input,
+#messages .contact-create-form select,
+#messages .contact-create-form textarea {
+  background: transparent !important;
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
