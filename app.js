@@ -639,9 +639,9 @@ async function renderMessageWorkspaceNow(){
      const sent=await window.monUnivers.sendMail({connection_id:connectionId,to,cc,subject,body:finalBody});
      field.value="";$("#message-email-subject").value="";$("#message-email-to").value="";$("#message-email-cc").value="";
      try{
-      const created=await window.monUnivers.createCommunicationEvent({channel:"email",event_type:"email",direction:"outgoing",status:"sent",subject,preview:finalBody.slice(0,300),body_text:finalBody,source_provider:"mail-hub",source_ref:sent.message_id||null,metadata:{mail_message_id:sent.message_id||null,connection_id:connectionId,to,cc,contact_id:contactId||null}});
-      if(contactId&&created?.id)await window.monUnivers.linkCommunicationContact(created.id,contactId,"recipient");
-      notify("Courriel envoyé et historique ajouté à Mon Univers.");
+      if(contactId&&sent.communication_event_id)await window.monUnivers.linkCommunicationContact(sent.communication_event_id,contactId,"recipient");
+      if(sent.communication_index_warning)throw Error(sent.communication_index_warning);
+      notify("Courriel envoyé et rattaché à l’historique central.");
      }catch(historyError){console.warn("Courriel envoyé, mais historique du contact non lié :",historyError);notify("Courriel envoyé. L’ajout à l’historique du contact reste à synchroniser.");}
     }else{
      if(!activeMessageConversationId||activeMessageContactId!==contactId){
