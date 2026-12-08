@@ -333,11 +333,15 @@ async function renderPhoneWorkspace(){
  }catch(error){contactsRoot.innerHTML='<div class="notice-panel"><b>Chargement impossible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
 }
 let activeMessageConversationId = null;
+let messageRealtimeUnsubscribe = null;
 async function renderMessageWorkspace(){
- const root=$("#message-events");
+ const root=$("#message-thread");
  if(!root)return;
  const ready=await(window.monUniversReady||Promise.resolve(false));
  if(!ready||!window.monUnivers?.connected){root.innerHTML='<div class="notice-panel"><b>Connexion à Mon Univers requise</b><p>Connectez-vous depuis Mon Univers pour retrouver vos conversations.</p><a class="soft-action" href="https://mon-univers.rodolphetorrestirado.com/">Ouvrir Mon Univers</a></div>';return;}
+ if(!messageRealtimeUnsubscribe&&typeof window.monUnivers.subscribeMessageChanges==="function"){
+  messageRealtimeUnsubscribe=window.monUnivers.subscribeMessageChanges(()=>{renderMessageWorkspace();});
+ }
  const list=$("#message-conversation-list"),thread=$("#message-thread"),createForm=$("#message-conversation-form"),compose=$("#message-compose-form");
  try{
   const conversations=await window.monUnivers.listMessageConversations();
