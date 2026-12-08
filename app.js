@@ -408,6 +408,9 @@ async function renderPhoneWorkspace(){
 }
 let activeMessageConversationId = null;
 let activeMessageConversationOwnerId = null;
+let activeMessageContactId = null;
+let messageMailAccounts = [];
+let messageSignatures = {};
 let messageRealtimeUnsubscribe = null;
 let messageInvitationAttempted = false;
 let messageRenderPromise = null;
@@ -491,12 +494,20 @@ async function renderMessageWorkspaceNow(){
  }
  await renderMessageInvitations();
  const contacts=await window.monUnivers.listContacts().catch(()=>[]);
+ window.__monNuageContactsCache=contacts;
  const contactPicker=$("#message-contact-picker");
  if(contactPicker){
   const selectedContact=contactPicker.value;
   contactPicker.replaceChildren(new Option("Aucun contact (conversation personnelle)",""));
   contacts.forEach(c=>contactPicker.add(new Option(c.display_name,c.id)));
   contactPicker.value=contacts.some(c=>c.id===selectedContact)?selectedContact:"";
+ }
+ const unifiedContactPicker=$("#unified-message-contact");
+ if(unifiedContactPicker){
+  const selected=unifiedContactPicker.value;
+  unifiedContactPicker.replaceChildren(new Option("Choisir un contact",""));
+  contacts.forEach(contact=>unifiedContactPicker.add(new Option(contact.display_name,contact.id)));
+  unifiedContactPicker.value=contacts.some(contact=>contact.id===selected)?selected:"";
  }
  if(list&&!list.dataset.bound){
   list.dataset.bound="true";
@@ -508,26 +519,85 @@ async function renderMessageWorkspaceNow(){
    event.preventDefault();const title=String(createForm.elements.namedItem("title").value||"").trim();
    const contactId=String(createForm.elements.namedItem("contact_id").value||"");
    const button=createForm.querySelector('button[type="submit"]');if(button)button.disabled=true;
-   try{const c=await window.monUnivers.createMessageConversation({title,conversation_type:"direct",contact_ids:contactId?[contactId]:[]});activeMessageConversationId=c.id;createForm.reset();await renderMessageWorkspace();}
+   try{const c=await window.monUnivers.createMessageConversation({title,conversation_type:"direct",contact_ids:contactId?[contactId]:[]});activeMessageConversationId=c.id;activeMessageContactId=contactId||null;createForm.reset();await renderMessageWorkspace();}
    catch(error){notify(error.message||"Création impossible.");}
    finally{if(button)button.disabled=false;}
   });
  }
+ if(compose){
+  const modeBoxes=[...compose.querySelectorAll('input[name="message-mode"]')];
+  const syncComposerMode=()=>{
+   const selected=modeBoxes.find(box=>box.checked)?.value||"sms";
+   $("#unified-sms-fields")?.toggleAttribute("hidden",selected!=="sms");
+   $("#unified-email-fields")?.toggleAttribute("hidden",selected!=="email");
+   const save=$("#message-save-draft");if(save)save.hidden=selected!=="conversation";
+   if(selected==="email")loadUnifiedMailAccounts();
+  };
+  if(!compose.dataset.modeBound){
+   compose.dataset.modeBound="true";
+   modeBoxes.forEach(box=>box.addEventListener("change",()=>{
+    if(box.checked)modeBoxes.forEach(other=>{if(other!==box)other.checked=false;});
+    if(!modeBoxes.some(item=>item.checked)){const sms=modeBoxes.find(item=>item.value==="sms");if(sms)sms.checked=true;}
+    syncComposerMode();
+   }));
+  }
+  syncComposerMode();
+ }
  if(compose&&!compose.dataset.bound){
   compose.dataset.bound="true";
   compose.addEventListener("submit",async event=>{
-   event.preventDefault();if(!activeMessageConversationId){notify("Créez ou sélectionnez d'abord une conversation.");return;}
+   event.preventDefault();
    const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
+   const mode=compose.querySelector('input[name="message-mode"]:checked')?.value||"sms";
+   const contactId=$("#unified-message-contact")?.value||"";
+   const contact=(window.__monNuageContactsCache||[]).find(item=>item.id===contactId)||null;
    const button=compose.querySelector('button[type="submit"]');if(button)button.disabled=true;
-   try{await window.monUnivers.sendMessage(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Message envoyé dans la conversation Mon Nuage.");}
-   catch(error){notify(error.message||"Envoi impossible.");}
+   try{
+    if(mode==="sms"){
+     const phone=String($("#message-sms-to")?.value||contact?.phone||"").trim();
+     const cleanPhone=phone.replace(/[^+\\d]/g,"");
+     if(!cleanPhone)throw Error("Choisissez un contact avec un numéro ou saisissez un numéro de téléphone.");
+     await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanPhone,preview:"Ouverture du composeur SMS natif ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanPhone,contact_id:contactId||null,initiated_from:"mon-nuage-unified-messages"}});
+     await window.MonNuageNative?.composeSms({phone:cleanPhone,body});
+     field.value="";notify("Le composeur SMS est ouvert. L’envoi sera confirmé par votre téléphone.");
+    }else if(mode==="email"){
+     const to=String($("#message-email-to")?.value||contact?.email||"").trim();
+     const cc=String($("#message-email-cc")?.value||"").trim();
+     const subject=String($("#message-email-subject")?.value||"").trim();
+     const connectionId=String($("#message-mail-account")?.value||"");
+     if(!connectionId)throw Error("Aucune adresse d’envoi sélectionnée. Connectez d’abord une adresse courriel.");
+     if(!to||!subject)throw Error("Indiquez le destinataire et l’objet du courriel.");
+     const account=messageMailAccounts.find(item=>item.id===connectionId);
+     const profile=messageSignatures[to.toLowerCase()]||messageSignatures[account?.account_email?.toLowerCase()]||messageSignatures.all||{};
+     const signature=[profile.name,profile.title,profile.phone,profile.website,profile.text].filter(Boolean).join("\\n");
+     const finalBody=signature?body+"\\n\\n"+signature:body;
+     const sent=await window.monUnivers.sendMail({connection_id:connectionId,to,cc,subject,body:finalBody});
+     const created=await window.monUnivers.createCommunicationEvent({channel:"email",event_type:"email",direction:"outgoing",status:"sent",subject,preview:finalBody.slice(0,300),body_text:finalBody,source_provider:"mail-hub",source_ref:sent.message_id||null,metadata:{mail_message_id:sent.message_id||null,connection_id:connectionId,to,cc,contact_id:contactId||null}});
+     if(contactId&&created?.id)await window.monUnivers.linkCommunicationContact(created.id,contactId,"recipient");
+     field.value="";$("#message-email-subject").value="";$("#message-email-to").value="";$("#message-email-cc").value="";
+     notify("Courriel envoyé et archivé dans Mon Univers.");
+    }else{
+     if(!activeMessageConversationId||activeMessageContactId!==contactId){
+      if(!contactId)throw Error("Choisissez un contact pour démarrer une conversation.");
+      const conversation=await window.monUnivers.createMessageConversation({title:contact?.display_name||"",conversation_type:"direct",contact_ids:[contactId]});
+      activeMessageConversationId=conversation.id;activeMessageContactId=contactId;
+     }
+     await window.monUnivers.sendMessage(activeMessageConversationId,body);
+     try{
+      const created=await window.monUnivers.createCommunicationEvent({channel:"instant_message",event_type:"message",direction:"internal",status:"sent",body_text:body,preview:body.slice(0,300),source_provider:"mon-nuage-conversation",metadata:{conversation_id:activeMessageConversationId,contact_id:contactId||null}});
+      if(contactId&&created?.id)await window.monUnivers.linkCommunicationContact(created.id,contactId,"participant");
+     }catch(historyError){console.warn("Message envoyé mais historique contact non lié :",historyError);}
+     field.value="";await renderMessageWorkspace();notify("Message envoyé dans votre conversation.");
+    }
+   }catch(error){notify(error.message||"Envoi impossible.");}
    finally{if(button)button.disabled=false;}
   });
   const saveDraftButton=$("#message-save-draft");
   if(saveDraftButton&&!saveDraftButton.dataset.bound){
    saveDraftButton.dataset.bound="true";
    saveDraftButton.addEventListener("click",async()=>{
-    if(!activeMessageConversationId){notify("Créez ou sélectionnez d'abord une conversation.");return;}
+    const mode=compose.querySelector('input[name="message-mode"]:checked')?.value||"sms";
+    if(mode!=="conversation"||!activeMessageConversationId){notify("Sélectionnez une conversation pour enregistrer un brouillon.");return;}
     const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
     const button=saveDraftButton;button.disabled=true;
     try{await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Brouillon enregistré. Il n'a pas été envoyé.");}
@@ -660,6 +730,17 @@ function show(name){
 document.addEventListener("click",e=>{const target=e.target.closest("[data-view],[data-go]");if(!target)return;const name=target.dataset.view||target.dataset.go;if(name&&names[name]){e.preventDefault();show(name)}});
 window.addEventListener("focus",()=>{const active=document.querySelector(".nav.active")?.dataset.view;if(active==="phone")renderPhoneWorkspace();else if(active==="messages")renderMessageWorkspace();});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;const active=document.querySelector(".nav.active")?.dataset.view;if(active==="phone")renderPhoneWorkspace();else if(active==="messages")renderMessageWorkspace();});
+async function loadUnifiedMailAccounts(){
+ const select=$("#message-mail-account");if(!select||select.dataset.loaded==="true")return;
+ select.dataset.loaded="true";select.replaceChildren(new Option("Chargement des adresses…",""));
+ try{
+  messageMailAccounts=await window.monUnivers.listMailAccounts();
+  select.replaceChildren(new Option("Choisir une adresse connectée",""));
+  messageMailAccounts.filter(account=>account.connection_status==="connected").forEach(account=>select.add(new Option(account.account_email+" · "+(account.mailbox_type==="professional"?"Professionnel":"Personnel"),account.id)));
+  const preferences=await window.monUnivers.getMailPreferences();messageSignatures=preferences.signatures||{};
+  if(select.options.length===1){select.add(new Option("Aucune adresse connectée",""));notify("Aucune adresse courriel connectée pour le moment.");}
+ }catch(error){select.replaceChildren(new Option("Comptes courriel indisponibles",""));notify("Chargement des comptes courriel impossible : "+(error.message||error));}
+}
 async function recordCommunicationIntent(eventData){
  try{
   const created=await window.monUnivers.createCommunicationEvent(eventData);
