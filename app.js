@@ -371,7 +371,7 @@ async function renderCentralContactDetail(contact,root){
   ["instant_message","Conversations",event=>event.channel==="instant_message"||event.channel==="rcs"],
   ["email","Courriels",event=>event.channel==="email"],
   ["phone_call","Appels",event=>event.channel==="phone_call"||event.channel==="video_call"],
-  ["recordings","Enregistrements des communications",event=>event.channel==="voicemail"||event.event_type==="voicemail"||event.event_type==="transcription"||!!event.transcript_text||!!event.metadata?.recording_path||!!event.metadata?.audio_storage_path]
+  ["recordings","Enregistrements des communications",event=>event.channel==="voicemail"||event.event_type==="voicemail"||event.event_type==="transcription"||!!event.transcript_text||!!event.recording_storage_path||!!event.metadata?.recording_path||!!event.metadata?.audio_storage_path]
  ];
  try{
   const events=await window.monUnivers.listContactTimeline(contact.id);
@@ -386,7 +386,7 @@ async function renderCentralContactDetail(contact,root){
     item.append(subject,date);
     if(event.body_text||event.preview){const body=document.createElement("p");body.textContent=event.body_text||event.preview;item.append(body);}
     if(event.transcript_text){const transcript=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Consulter la retranscription";const text=document.createElement("p");text.textContent=event.transcript_text;transcript.append(summary,text);item.append(transcript);}
-    const recordingPath=event.metadata?.recording_path||event.metadata?.audio_storage_path;
+    const recordingPath=event.recording_storage_path||event.metadata?.recording_path||event.metadata?.audio_storage_path;
     if(recordingPath&&event.recording_consent_status==="granted"){
      const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.setAttribute("aria-label","Enregistrement audio de la communication");
      window.monUnivers.downloadFile(recordingPath).then(file=>{if(file?.signedUrl)audio.src=file.signedUrl;}).catch(error=>{const note=document.createElement("small");note.textContent="Enregistrement audio indisponible : "+(error.message||error);item.append(note);});
