@@ -57,6 +57,7 @@
 </div>
 <div class="mobile-dock"><button data-view="phone"><span>☎</span>Téléphone</button><button class="dock-active" data-view="photos"><span>▧</span>Photos</button><button data-view="messages"><span>◌</span>Messages</button><button data-view="collections"><span>▤</span>Albums</button><button data-view="documents"><span>▱</span>Documents</button><button data-view="settings"><span>⚙</span>Réglages</button></div>
 <div class="toast" id="toast" role="status"></div><div class="menu-scrim" id="menu-scrim" hidden></div><script type="module" src="mon-univers.js"></script>
+<script src="assets/native-communications.js"></script>
 <script src="app.js"></script><script>window.addEventListener("load",()=>{const view=new URLSearchParams(location.search).get("view");if(["phone","messages"].includes(view))document.querySelector('[data-view="'+view+'"]')?.click();});</script><script type="module" src="assets/i18n.js"></script>
 <script src="https://mon-univers.rodolphetorrestirado.com/ai-panel.js?v=20261206-14" defer></script>
 <script src="https://mon-univers.rodolphetorrestirado.com/window-manager.js?v=20261206-4" defer></script>
