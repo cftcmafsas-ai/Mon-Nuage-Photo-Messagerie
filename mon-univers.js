@@ -159,6 +159,7 @@ function subscribeMessageChanges(callback){
  const channel=db.channel("mon-nuage-messages-"+user.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"mon_nuage_messages"},callback)
   .on("postgres_changes",{event:"*",schema:"public",table:"mon_nuage_conversations"},callback)
+  .on("postgres_changes",{event:"*",schema:"public",table:"mon_nuage_message_receipts"},callback)
   .subscribe();
  return ()=>db.removeChannel(channel);
 }
