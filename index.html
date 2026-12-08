@@ -50,7 +50,34 @@
   </div>
   <div class="central-note"><span>✦</span><div><b>Un seul centre, tous vos espaces.</b><small>Les contenus seront chargés et enregistrés par Mon Univers après raccordement sécurisé. Cette interface ne crée pas de stockage indépendant.</small></div><button data-connect>En savoir plus ↗</button></div>
  </section>
- <section class="view" id="messages"><div class="page-heading"><div class="eyebrow">ESPACE DE COMMUNICATION</div><h1>Vos conversations<span>.</span></h1><p>Des échanges protégés, connectés à votre univers personnel.</p></div><div class="message-layout"><div class="conversation-list"><div class="panel-heading"><b>Échanges centralisés</b></div><div id="message-events" class="feature-grid"><div class="notice-panel"><b>Chargement des messages</b><p>Les échanges autorisés sont chargés depuis Mon Univers.</p></div></div></div><div class="conversation-preview"><span>✧</span><h3>Envoyer un SMS</h3><p>Le message est préparé dans l’application SMS native de votre téléphone.</p><form id="sms-compose-form" class="contact-create-form"><select id="sms-contact-picker" aria-label="Choisir un contact"><option value="">Choisir un contact (facultatif)</option></select><input name="phone" type="tel" required maxlength="80" placeholder="Numéro du destinataire"><textarea name="body" maxlength="5000" placeholder="Votre message"></textarea><button class="soft-action" type="submit">Ouvrir les messages du téléphone</button></form><div class="message-capabilities"><span>◌ Historique central</span><span>☎ Appels</span><span>▧ Médias partagés</span></div></div></div><div class="notice-panel message-security"><b>Confidentialité et maîtrise des échanges</b><p>Les pièces jointes restent dans Mon Univers. Le partage entre Photos et Messagerie dépend des autorisations. L’enregistrement d’un appel ou d’une conversation ne pourra être proposé qu’avec information claire, consentement des participants et dans le respect des règles applicables.</p></div></section>
+ <section class="view" id="messages">
+  <div class="page-heading"><div class="eyebrow">ESPACE DE COMMUNICATION</div><h1>Vos conversations<span>.</span></h1><p>Une messagerie personnelle reliée à votre session Mon Univers.</p></div>
+  <div class="message-layout">
+   <div class="conversation-list">
+    <div class="panel-heading"><b>Mes conversations</b></div>
+    <form id="message-conversation-form" class="contact-create-form">
+     <input name="title" type="text" maxlength="200" placeholder="Nom de la conversation (facultatif)">
+     <select id="message-contact-picker" name="contact_id" aria-label="Associer un contact"><option value="">Aucun contact (conversation personnelle)</option></select>
+     <button class="soft-action" type="submit">Créer une conversation</button>
+    </form>
+    <div id="message-conversation-list" class="feature-grid"><div class="notice-panel"><b>Chargement</b><p>Vos conversations vont apparaître ici.</p></div></div>
+   </div>
+   <div class="conversation-preview">
+    <div class="panel-heading"><b>Échanges</b></div>
+    <div id="message-thread" class="feature-grid"><div class="collection-empty"><b>Sélectionnez une conversation</b><p>Vos messages s'afficheront ici.</p></div></div>
+    <form id="message-compose-form" class="contact-create-form">
+     <textarea name="body_text" maxlength="20000" required placeholder="Écrire un message dans cette conversation…"></textarea>
+     <button class="soft-action" type="submit">Enregistrer le brouillon</button>
+    </form>
+    <div class="notice-panel"><b>Envoi non activé</b><p>Pour le moment, les messages intégrés sont enregistrés comme brouillons. Aucun envoi ni accusé de livraison n'est simulé.</p></div>
+   </div>
+  </div>
+  <div class="conversation-preview">
+   <h3>Envoyer un SMS avec le téléphone</h3><p>Cette action ouvre le composeur SMS natif de votre appareil.</p>
+   <form id="sms-compose-form" class="contact-create-form"><select id="sms-contact-picker" aria-label="Choisir un contact"><option value="">Choisir un contact (facultatif)</option></select><input name="phone" type="tel" required maxlength="80" placeholder="Numéro du destinataire"><textarea name="body" maxlength="5000" placeholder="Votre SMS"></textarea><button class="soft-action" type="submit">Ouvrir les SMS du téléphone</button></form>
+  </div>
+  <div class="notice-panel message-security"><b>Confidentialité et maîtrise des échanges</b><p>Les conversations de Mon Nuage sont isolées des autres applications. La connexion et les autorisations restent gérées par Mon Univers.</p></div>
+ </section>
  <section class="view" id="generic"><div class="page-heading"><div class="eyebrow">MON NUAGE PHOTO & MESSAGERIE</div><h1 id="generic-title">Votre espace<span>.</span></h1><p id="generic-subtitle">Un espace pensé pour retrouver et organiser vos contenus.</p></div><div class="generic-card feature-page" id="generic-content"><div class="feature-eyebrow">ESPACE PERSONNEL</div><div class="notice-panel"><b>Chargement de votre espace</b><p>Votre contenu va apparaître ici.</p></div></div></section>
  <footer><span>MON NUAGE <i>•</i> PHOTO & MESSAGERIE</span><span><i class="footer-orbit">✦</i> Architecture centralisée Mon Univers</span></footer>
 </main>
