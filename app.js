@@ -379,7 +379,7 @@ async function renderMessageWorkspace(){
    else{
     const messages=await window.monUnivers.listConversationMessages(activeMessageConversationId);
     thread.innerHTML=messages.map(m=>{
-     const sender=m.sender_user_id&&m.sender_user_id===window.monUnivers.user?.id?"Vous":"Participant";
+     const sender=(m.sender_user_id&&m.sender_user_id===window.monUnivers.user?.id)||(!m.sender_user_id&&m.sender_kind==="owner")?"Vous":"Participant";
      const status=m.status==="draft"?"Brouillon — non envoyé":m.status==="sent"?"Envoyé dans Mon Nuage":m.status;
      return '<article class="feature-card message-bubble"><p>'+escapePhotoName(m.body_text)+'</p><small>'+sender+' · '+escapePhotoName(new Date(m.created_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+' · '+escapePhotoName(status)+'</small></article>';
     }).join("")||'<div class="collection-empty"><b>Conversation créée</b><p>Écrivez votre premier message ci-dessous.</p></div>';
@@ -438,11 +438,12 @@ async function renderMessageWorkspace(){
    try{
     const invitation=await window.monUnivers.createMessageInvitation(activeMessageConversationId,email);
     inviteForm.reset();
+    await renderMessageInvitations();
     const box=$("#message-invitations");
     if(box){const link=document.createElement("input");link.type="text";link.readOnly=true;link.value=invitation.link;link.setAttribute("aria-label","Lien d'invitation à copier");box.prepend(link);
      const copy=document.createElement("button");copy.type="button";copy.className="soft-action";copy.textContent="Copier le lien d'invitation";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(invitation.link);notify("Lien d'invitation copié.");}catch{link.focus();link.select();notify("Sélectionnez le lien pour le copier.");}});box.prepend(copy);
     }
-    await renderMessageInvitations();notify("Lien créé. Il est valable 7 jours et réservé à ce compte Mon Univers.");
+    notify("Lien créé. Il est valable 7 jours et réservé à ce compte Mon Univers.");
    }catch(error){notify(error.message||"Création de l'invitation impossible.");}
    finally{if(button)button.disabled=false;}
   });
