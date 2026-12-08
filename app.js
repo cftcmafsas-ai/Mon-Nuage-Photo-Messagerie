@@ -354,7 +354,7 @@ async function renderCentralContactDetail(contact,root){
  heading.append(title,coordinates);
  const actions=document.createElement("div");actions.className="feature-toolbar contact-quick-actions";
  if(contact.phone){
-  const number=String(contact.phone).replace(/[^+\\d]/g,"");
+  const number=String(contact.phone).replace(/[^+\d]/g,"");
   const call=document.createElement("a");call.className="soft-action";call.href="tel:"+number;call.dataset.phoneCall="";call.dataset.phoneNumber=number;call.dataset.contactId=contact.id;call.dataset.contactName=contact.display_name;call.textContent="☎ Appeler";actions.append(call);
   const sms=document.createElement("a");sms.className="soft-action";sms.href="sms:"+number;sms.dataset.phoneSms="";sms.dataset.phoneNumber=number;sms.dataset.contactId=contact.id;sms.dataset.contactName=contact.display_name;sms.textContent="SMS";actions.append(sms);
  }
