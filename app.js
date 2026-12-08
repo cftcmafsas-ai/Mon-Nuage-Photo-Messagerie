@@ -433,17 +433,16 @@ let messageInvitationAttempted = false;
 let messageRenderPromise = null;
 let messageRenderPending = false;
 let messageVoiceRecorder = null, messageVoiceStream = null, messageVoiceChunks = [], messageVoiceBlob = null;
-let messageVoiceObjectUrl = null, messageVoiceRecognition = null, messageVoiceTranscript = "", messageVoiceDuration = 0, messageVoiceStartedAt = 0;
+let messageVoiceObjectUrl = null, messageVoiceTranscript = "", messageVoiceDuration = 0, messageVoiceStartedAt = 0;
 function updateMessageVoiceTranscript(){
  const node=$("#message-voice-transcript");if(!node)return;
  node.hidden=false;
- node.textContent=messageVoiceTranscript?"Transcription automatique : "+messageVoiceTranscript:"Aucune transcription automatique détectée. Vous pouvez saisir le texte manuellement.";
+ node.textContent=messageVoiceTranscript?"Transcription automatique : "+messageVoiceTranscript:"La transcription automatique sera générée après l’envoi.";
 }
 function resetMessageVoice(){
  if(messageVoiceRecorder&&messageVoiceRecorder.state==="recording"){try{messageVoiceRecorder.stop();}catch{}}
- if(messageVoiceRecognition){try{messageVoiceRecognition.stop();}catch{}}
  if(messageVoiceStream)messageVoiceStream.getTracks().forEach(track=>track.stop());
- messageVoiceRecorder=null;messageVoiceStream=null;messageVoiceChunks=[];messageVoiceBlob=null;messageVoiceTranscript="";messageVoiceDuration=0;messageVoiceStartedAt=0;messageVoiceRecognition=null;
+ messageVoiceRecorder=null;messageVoiceStream=null;messageVoiceChunks=[];messageVoiceBlob=null;messageVoiceTranscript="";messageVoiceDuration=0;messageVoiceStartedAt=0;
  if(messageVoiceObjectUrl){URL.revokeObjectURL(messageVoiceObjectUrl);messageVoiceObjectUrl=null;}
  const preview=$("#message-voice-preview");if(preview){preview.pause();preview.removeAttribute("src");preview.hidden=true;}
  const transcript=$("#message-voice-transcript");if(transcript){transcript.textContent="";transcript.hidden=true;}
@@ -472,22 +471,10 @@ async function startMessageVoiceRecording(){
   const start=$("#message-voice-start"),stop=$("#message-voice-stop");if(start)start.disabled=false;if(stop)stop.disabled=true;
  };
  recorder.start(250);
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(Recognition){
-  try{
-   let language="fr";try{language=await window.monUnivers?.getCentralLanguage?.()||"fr";}catch{}
-   const locales={fr:"fr-FR",en:"en-US",pt:"pt-PT",es:"es-ES",de:"de-DE",it:"it-IT",nl:"nl-NL"};
-   const recognition=new Recognition();messageVoiceRecognition=recognition;recognition.lang=locales[language]||"fr-FR";recognition.continuous=true;recognition.interimResults=false;
-   recognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i];if(result.isFinal)messageVoiceTranscript+=(messageVoiceTranscript?" ":"")+String(result[0]?.transcript||"").trim();}updateMessageVoiceTranscript();};
-   recognition.onerror=()=>{const status=$("#message-voice-status");if(status)status.textContent="Audio enregistré ; transcription automatique indisponible. Vous pourrez compléter le texte.";};
-   recognition.start();
-  }catch(error){console.warn("Transcription vocale indisponible",error);}
- }
  const status=$("#message-voice-status");if(status)status.textContent="Enregistrement vocal en cours… Parlez près du microphone.";
  const start=$("#message-voice-start"),stop=$("#message-voice-stop");if(start)start.disabled=true;if(stop)stop.disabled=false;
 }
 function stopMessageVoiceRecording(){
- if(messageVoiceRecognition){try{messageVoiceRecognition.stop();}catch{}}
  if(messageVoiceRecorder&&messageVoiceRecorder.state==="recording")messageVoiceRecorder.stop();
 }
 function bindMessageComposerActions(){
@@ -804,6 +791,18 @@ async function renderMessageWorkspaceNow(){
        const voiceFile=new File([messageVoiceBlob],"message-vocal-"+Date.now()+"."+extension,{type:mime,lastModified:Date.now()});
        voiceUpload=await window.monUnivers.importFile(voiceFile);
        voiceMetadata={audio_storage_path:voiceUpload.path,audio_mime_type:mime,audio_duration_seconds:messageVoiceDuration,audio_transcript:messageVoiceTranscript};
+       const voiceStatus=$("#message-voice-status");if(voiceStatus)voiceStatus.textContent="Transcription automatique en cours…";
+       try{
+        const language=await window.monUnivers.getCentralLanguage().catch(()=>"fr");
+        const transcription=await window.monUnivers.transcribeCommunicationAudio(voiceUpload.path,mime,language);
+        messageVoiceTranscript=String(transcription.transcript||"").trim();
+        voiceMetadata.audio_transcript=messageVoiceTranscript;
+        updateMessageVoiceTranscript();
+        if(voiceStatus)voiceStatus.textContent="Message vocal transcrit automatiquement.";
+       }catch(transcriptionError){
+        console.warn("Transcription automatique indisponible :",transcriptionError);
+        if(voiceStatus)voiceStatus.textContent="Audio conservé ; transcription automatique indisponible pour le moment.";
+       }
       }
       const sentMessage=await window.monUnivers.sendMessage(activeMessageConversationId,body||"Message vocal",voiceMetadata);
       let historySaved=true;
