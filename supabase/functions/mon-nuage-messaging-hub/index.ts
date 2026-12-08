@@ -11,6 +11,8 @@ function response(req: Request,status: number,body: Obj) {
 }
 function validText(v:unknown,max:number):v is string{return typeof v==="string"&&v.trim().length>0&&v.trim().length<=max;}
 function validIds(v:unknown):v is string[]{return Array.isArray(v)&&v.length<=50&&v.every(x=>typeof x==="string"&&/^[0-9a-f-]{36}$/i.test(x));}
+function randomToken(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");}
+async function hashToken(token:string){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("Origin")??"";
  const allowed=!origin||ORIGINS.has(origin)||/^https:\/\/[a-z0-9-]+\.rodolphetorrestirado\.com$/i.test(origin);
@@ -32,14 +34,32 @@ Deno.serve(async(req:Request)=>{
   if(accessError)throw accessError;
   if(!access||!["admin","user","viewer"].includes(access.access_level))return response(req,403,{ok:false,error:"Aucun accès à Mon Nuage."});
   let body:Obj;try{const p:unknown=await req.json();if(!isObject(p))return response(req,400,{ok:false,error:"Corps JSON invalide."});body=p;}catch{return response(req,400,{ok:false,error:"Corps JSON invalide."});}
-  const action=body.action;
-  const reads=new Set(["list-conversations","list-messages"]),writes=new Set(["create-conversation","save-draft","update-message-status"]);
-  const scope=reads.has(String(action))?"communications.read":writes.has(String(action))?"communications.write":null;
+  const action=String(body.action??"");
+  const reads=new Set(["list-conversations","list-messages","list-invitations"]);
+  const writes=new Set(["create-conversation","save-draft","send-message","update-message-status","create-invitation","revoke-invitation","accept-invitation"]);
+  const scope=reads.has(action)?"communications.read":writes.has(action)?"communications.write":null;
   if(!scope)return response(req,400,{ok:false,error:"Action inconnue."});
   const {data:permission,error:permissionError}=await service.from("app_service_permissions").select("id").eq("owner_id",user.id).eq("app_slug",APP).eq("service_scope",scope).is("revoked_at",null).maybeSingle();
   if(permissionError)throw permissionError;if(!permission)return response(req,403,{ok:false,error:"Service de messagerie non autorisé."});
+  async function canUseConversation(conversationId:string){
+   const {data:c,error}=await service.from("mon_nuage_conversations").select("id,owner_id,title,conversation_type,source_app").eq("id",conversationId).eq("source_app",APP).maybeSingle();
+   if(error)throw error;if(!c)return null;
+   if(c.owner_id===user.id)return c;
+   const {data:p,error:pe}=await service.from("mon_nuage_conversation_participants").select("id").eq("conversation_id",c.id).eq("user_id",user.id).maybeSingle();
+   if(pe)throw pe;return p?c:null;
+  }
+  async function userHasAppPermission(userId:string,serviceScope:string){
+   const {data:a,error:ae}=await service.from("app_access").select("access_level,managed_apps!inner(slug)").eq("user_id",userId).eq("managed_apps.slug",APP).maybeSingle();
+   if(ae)throw ae;if(!a||!["admin","user","viewer"].includes(a.access_level))return false;
+   const {data:p,error:pe}=await service.from("app_service_permissions").select("id").eq("owner_id",userId).eq("app_slug",APP).eq("service_scope",serviceScope).is("revoked_at",null).maybeSingle();
+   if(pe)throw pe;return !!p;
+  }
   if(action==="list-conversations"){
-   const {data,error}=await service.from("mon_nuage_conversations").select("id,title,conversation_type,created_at,updated_at,last_message_at,mon_nuage_conversation_participants(id,contact_id,participant_role,central_contacts(id,display_name,email,phone))").eq("owner_id",user.id).eq("source_app",APP).order("last_message_at",{ascending:false,nullsFirst:false}).limit(100);
+   const {data:participants,error:pe}=await service.from("mon_nuage_conversation_participants").select("conversation_id").eq("user_id",user.id);if(pe)throw pe;
+   const ids=[...new Set((participants??[]).map((p:any)=>p.conversation_id))];
+   let query=service.from("mon_nuage_conversations").select("id,owner_id,title,conversation_type,created_at,updated_at,last_message_at,mon_nuage_conversation_participants(id,contact_id,user_id,participant_role)").eq("source_app",APP);
+   query=ids.length?query.or("owner_id.eq."+user.id+",id.in.("+ids.join(",")+")"):query.eq("owner_id",user.id);
+   const {data,error}=await query.order("last_message_at",{ascending:false,nullsFirst:false}).limit(100);
    if(error)throw error;return response(req,200,{ok:true,data:data??[]});
   }
   if(action==="create-conversation"){
@@ -48,27 +68,68 @@ Deno.serve(async(req:Request)=>{
    const type=body.conversation_type===undefined?"direct":body.conversation_type;if(typeof type!=="string"||!["direct","group","notes"].includes(type))return response(req,400,{ok:false,error:"Type invalide."});
    const ids=body.contact_ids===undefined?[]:body.contact_ids;if(!validIds(ids)||(type==="direct"&&ids.length>1))return response(req,400,{ok:false,error:"Liste de contacts invalide."});
    if(ids.length){const {data:contacts,error}=await service.from("central_contacts").select("id").eq("owner_id",user.id).is("archived_at",null).in("id",ids);if(error)throw error;if((contacts??[]).length!==new Set(ids).size)return response(req,404,{ok:false,error:"Contact introuvable."});}
-   const {data:conversation,error}=await service.from("mon_nuage_conversations").insert({owner_id:user.id,source_app:APP,title,conversation_type:type}).select("id,title,conversation_type,created_at,updated_at,last_message_at").single();if(error)throw error;
-   if(ids.length){const {error:pe}=await service.from("mon_nuage_conversation_participants").insert(ids.map(contact_id=>({owner_id:user.id,conversation_id:conversation.id,contact_id})));if(pe){await service.from("mon_nuage_conversations").delete().eq("id",conversation.id).eq("owner_id",user.id);throw pe;}}
+   const {data:conversation,error}=await service.from("mon_nuage_conversations").insert({owner_id:user.id,source_app:APP,title,conversation_type:type}).select("id,owner_id,title,conversation_type,created_at,updated_at,last_message_at").single();if(error)throw error;
+   if(ids.length){const {error:pe}=await service.from("mon_nuage_conversation_participants").insert(ids.map((contact_id:string)=>({owner_id:user.id,conversation_id:conversation.id,contact_id})));if(pe){await service.from("mon_nuage_conversations").delete().eq("id",conversation.id).eq("owner_id",user.id);throw pe;}}
    return response(req,201,{ok:true,data:conversation});
   }
   if(action==="list-messages"){
    if(!validText(body.conversation_id,36))return response(req,400,{ok:false,error:"Conversation obligatoire."});
-   const {data:c,error:ce}=await service.from("mon_nuage_conversations").select("id").eq("id",body.conversation_id).eq("owner_id",user.id).eq("source_app",APP).maybeSingle();if(ce)throw ce;if(!c)return response(req,404,{ok:false,error:"Conversation introuvable."});
-   const {data,error}=await service.from("mon_nuage_messages").select("id,conversation_id,sender_kind,sender_contact_id,body_text,status,created_at,sent_at,delivered_at,read_at").eq("owner_id",user.id).eq("source_app",APP).eq("conversation_id",c.id).is("deleted_at",null).order("created_at",{ascending:true}).limit(500);if(error)throw error;return response(req,200,{ok:true,data:data??[]});
+   const c=await canUseConversation(body.conversation_id);if(!c)return response(req,404,{ok:false,error:"Conversation introuvable."});
+   const {data,error}=await service.from("mon_nuage_messages").select("id,conversation_id,sender_kind,sender_user_id,sender_contact_id,body_text,status,created_at,sent_at,delivered_at,read_at").eq("owner_id",c.owner_id).eq("source_app",APP).eq("conversation_id",c.id).is("deleted_at",null).order("created_at",{ascending:true}).limit(500);if(error)throw error;return response(req,200,{ok:true,data:data??[]});
   }
-  if(action==="save-draft"){
+  if(action==="save-draft"||action==="send-message"){
    if(!["admin","user"].includes(access.access_level))return response(req,403,{ok:false,error:"Écriture interdite."});
-   if(!validText(body.conversation_id,36)||typeof body.body_text!=="string"||!body.body_text.trim()||body.body_text.length>20000)return response(req,400,{ok:false,error:"Message vide ou trop long."});
-   const {data:c,error:ce}=await service.from("mon_nuage_conversations").select("id").eq("id",body.conversation_id).eq("owner_id",user.id).eq("source_app",APP).maybeSingle();if(ce)throw ce;if(!c)return response(req,404,{ok:false,error:"Conversation introuvable."});
-   const {data,error}=await service.from("mon_nuage_messages").insert({owner_id:user.id,source_app:APP,conversation_id:c.id,sender_kind:"owner",body_text:body.body_text.trim(),status:"draft",metadata:{origin:APP}}).select("id,conversation_id,sender_kind,body_text,status,created_at").single();if(error)throw error;
-   await service.from("mon_nuage_conversations").update({updated_at:new Date().toISOString(),last_message_at:data.created_at}).eq("id",c.id).eq("owner_id",user.id).eq("source_app",APP);
-   return response(req,201,{ok:true,data,delivery:"not_sent"});
+   if(!validText(body.conversation_id,36)||!validText(body.body_text,20000))return response(req,400,{ok:false,error:"Message vide ou trop long."});
+   const c=await canUseConversation(body.conversation_id);if(!c)return response(req,404,{ok:false,error:"Conversation introuvable."});
+   const sent=action==="send-message";
+   const now=new Date().toISOString();
+   const {data,error}=await service.from("mon_nuage_messages").insert({owner_id:c.owner_id,source_app:APP,conversation_id:c.id,sender_kind:c.owner_id===user.id?"owner":"participant",sender_user_id:user.id,body_text:(body.body_text as string).trim(),status:sent?"sent":"draft",sent_at:sent?now:null,metadata:{origin:APP}}).select("id,conversation_id,sender_kind,sender_user_id,body_text,status,created_at,sent_at").single();if(error)throw error;
+   const {error:ue}=await service.from("mon_nuage_conversations").update({updated_at:now,last_message_at:now}).eq("id",c.id).eq("owner_id",c.owner_id).eq("source_app",APP);if(ue)throw ue;
+   return response(req,201,{ok:true,data,delivery:sent?"internal_message_saved":"not_sent"});
   }
   if(action==="update-message-status"){
    if(!["admin","user"].includes(access.access_level))return response(req,403,{ok:false,error:"Modification interdite."});
    if(!validText(body.message_id,36)||!["draft","queued","failed"].includes(String(body.status)))return response(req,400,{ok:false,error:"État invalide."});
-   const {data,error}=await service.from("mon_nuage_messages").update({status:body.status}).eq("id",body.message_id).eq("owner_id",user.id).eq("source_app",APP).select("id,status").maybeSingle();if(error)throw error;if(!data)return response(req,404,{ok:false,error:"Message introuvable."});return response(req,200,{ok:true,data});
+   const {data,error}=await service.from("mon_nuage_messages").update({status:body.status}).eq("id",body.message_id).eq("owner_id",user.id).eq("sender_user_id",user.id).eq("source_app",APP).select("id,status").maybeSingle();if(error)throw error;if(!data)return response(req,404,{ok:false,error:"Message introuvable."});return response(req,200,{ok:true,data});
+  }
+  if(action==="create-invitation"){
+   if(!["admin","user"].includes(access.access_level))return response(req,403,{ok:false,error:"Invitation interdite."});
+   if(!validText(body.conversation_id,36)||!validText(body.email,254)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim()))return response(req,400,{ok:false,error:"Conversation ou adresse e-mail invalide."});
+   const c=await canUseConversation(body.conversation_id);if(!c||c.owner_id!==user.id)return response(req,404,{ok:false,error:"Conversation introuvable ou invitation non autorisée."});
+   const email=body.email.trim().toLowerCase();if(email===String(user.email??"").toLowerCase())return response(req,400,{ok:false,error:"Vous êtes déjà propriétaire de cette conversation."});
+   const {data:users,error:usersError}=await service.auth.admin.listUsers({page:1,perPage:1000});if(usersError)throw usersError;
+   const invitee=users.users.find((u:any)=>String(u.email??"").toLowerCase()===email);
+   if(!invitee)return response(req,404,{ok:false,error:"Ce compte n'existe pas encore dans Mon Univers. La messagerie invite uniquement les comptes déjà créés via Mon Univers."});
+   if(invitee.id===user.id)return response(req,400,{ok:false,error:"Invitation vers votre propre compte impossible."});
+   const {data:existing,error:existingError}=await service.from("mon_nuage_conversation_participants").select("id").eq("conversation_id",c.id).eq("user_id",invitee.id).maybeSingle();if(existingError)throw existingError;
+   if(existing)return response(req,409,{ok:false,error:"Ce compte participe déjà à la conversation."});
+   const raw=randomToken(),tokenHash=await hashToken(raw),expiresAt=new Date(Date.now()+7*24*60*60*1000).toISOString();
+   const {data:invitation,error}=await service.from("mon_nuage_conversation_invitations").insert({owner_id:user.id,conversation_id:c.id,invited_email:email,token_hash:tokenHash,expires_at:expiresAt}).select("id,invited_email,expires_at,created_at").single();if(error)throw error;
+   const link="https://mon-nuage.rodolphetorrestirado.com/?view=messages&invitation="+raw;
+   return response(req,201,{ok:true,data:{...invitation,link}});
+  }
+  if(action==="list-invitations"){
+   if(!validText(body.conversation_id,36))return response(req,400,{ok:false,error:"Conversation obligatoire."});
+   const c=await canUseConversation(body.conversation_id);if(!c||c.owner_id!==user.id)return response(req,404,{ok:false,error:"Conversation introuvable."});
+   const {data,error}=await service.from("mon_nuage_conversation_invitations").select("id,invited_email,expires_at,accepted_at,revoked_at,created_at").eq("owner_id",user.id).eq("conversation_id",c.id).order("created_at",{ascending:false}).limit(50);if(error)throw error;return response(req,200,{ok:true,data:data??[]});
+  }
+  if(action==="revoke-invitation"){
+   if(!validText(body.invitation_id,36))return response(req,400,{ok:false,error:"Invitation obligatoire."});
+   const {data,error}=await service.from("mon_nuage_conversation_invitations").update({revoked_at:new Date().toISOString()}).eq("id",body.invitation_id).eq("owner_id",user.id).is("accepted_at",null).is("revoked_at",null).select("id").maybeSingle();if(error)throw error;if(!data)return response(req,404,{ok:false,error:"Invitation active introuvable."});return response(req,200,{ok:true,data});
+  }
+  if(action==="accept-invitation"){
+   if(!validText(body.token,128))return response(req,400,{ok:false,error:"Lien d'invitation invalide."});
+   if(!user.email)return response(req,403,{ok:false,error:"Une adresse e-mail vérifiée est nécessaire."});
+   const tokenHash=await hashToken(body.token);
+   const {data:invitation,error}=await service.from("mon_nuage_conversation_invitations").select("id,owner_id,conversation_id,invited_email,expires_at,accepted_at,accepted_by,revoked_at").eq("token_hash",tokenHash).maybeSingle();if(error)throw error;
+   if(!invitation||invitation.revoked_at||new Date(invitation.expires_at).getTime()<Date.now())return response(req,404,{ok:false,error:"Invitation expirée, révoquée ou inconnue."});
+   if(String(user.email).toLowerCase()!==invitation.invited_email)return response(req,403,{ok:false,error:"Cette invitation est réservée à l'adresse e-mail indiquée."});
+   if(invitation.accepted_at&&invitation.accepted_by!==user.id)return response(req,409,{ok:false,error:"Cette invitation a déjà été utilisée."});
+   if(!await userHasAppPermission(user.id,"communications.read")||!await userHasAppPermission(user.id,"communications.write"))return response(req,403,{ok:false,error:"Votre compte Mon Univers n'a pas encore les autorisations de messagerie pour Mon Nuage."});
+   const {data:c,error:ce}=await service.from("mon_nuage_conversations").select("id,owner_id,title,conversation_type").eq("id",invitation.conversation_id).eq("owner_id",invitation.owner_id).eq("source_app",APP).maybeSingle();if(ce)throw ce;if(!c)return response(req,404,{ok:false,error:"La conversation n'existe plus."});
+   const {error:pe}=await service.from("mon_nuage_conversation_participants").upsert({owner_id:c.owner_id,conversation_id:c.id,user_id:user.id,contact_id:null,participant_role:"participant"},{onConflict:"conversation_id,user_id"});if(pe)throw pe;
+   if(!invitation.accepted_at){const {error:ie}=await service.from("mon_nuage_conversation_invitations").update({accepted_at:new Date().toISOString(),accepted_by:user.id}).eq("id",invitation.id).is("accepted_at",null);if(ie)throw ie;}
+   return response(req,200,{ok:true,data:{conversation:c}});
   }
   return response(req,400,{ok:false,error:"Action inconnue."});
  }catch(error){console.error("mon-nuage-messaging-hub",error);return response(req,500,{ok:false,error:"Opération de messagerie impossible."});}
