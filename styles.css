@@ -2192,3 +2192,37 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
   #messages .contact-create-form{padding:10px!important}
   #messages .message-layout{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Messagerie — transparence ciblée des petits champs et encadrés.
+   Les grands panneaux et leurs contours électriques restent inchangés. */
+#messages .message-conversation-choice{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#messages #message-conversation-form,
+#messages #message-compose-form,
+#messages #sms-compose-form{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#messages #message-conversation-form input,
+#messages #message-conversation-form select,
+#messages #message-compose-form textarea,
+#messages #sms-compose-form input,
+#messages #sms-compose-form select,
+#messages #sms-compose-form textarea{
+ background:transparent!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+#messages #message-compose-form textarea,
+#messages #sms-compose-form input,
+#messages #sms-compose-form textarea{
+ box-shadow:none!important;
+}
+#messages[data-central-session="pending"] #message-conversation-form,
+#messages[data-central-session="pending"] #message-compose-form,
+#messages[data-central-session="pending"] #sms-compose-form{
+ display:none!important;
+}
