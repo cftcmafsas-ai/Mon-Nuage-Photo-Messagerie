@@ -2044,3 +2044,151 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
   border-color:#b65bdf!important;
   background:rgba(107,35,157,.42)!important;
 }
+
+
+/* MON NUAGE — messagerie : panneaux prune/violet, jamais de cadres blancs.
+   Les contours rose électrique existants sont conservés. */
+#messages .conversation-list,
+#messages .conversation-preview,
+#messages .message-security{
+  position:relative!important;
+  isolation:isolate;
+  overflow:hidden;
+  border:1.6px solid var(--nuage-electric-pink,#FF2DAA)!important;
+  border-radius:22px!important;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(176,0,255,.24),transparent 54%),
+    linear-gradient(145deg,rgba(49,12,66,.94),rgba(28,8,47,.92) 58%,rgba(52,12,72,.94))!important;
+  background-color:rgba(35,8,52,.94)!important;
+  box-shadow:
+    0 0 0 1px rgba(255,45,170,.22),
+    0 0 15px rgba(255,45,170,.25),
+    0 0 30px rgba(176,0,255,.22),
+    inset 0 1px 0 rgba(255,125,211,.13)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
+  backdrop-filter:blur(18px) saturate(135%)!important;
+}
+#messages .conversation-list::before,
+#messages .conversation-preview::before,
+#messages .message-security::before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,45,170,.07),transparent 42%,rgba(176,0,255,.12));
+}
+#messages .conversation-list::after,
+#messages .conversation-preview::after{
+  border:1px solid rgba(255,115,205,.24)!important;
+  box-shadow:inset 0 0 22px rgba(176,0,255,.12)!important;
+}
+#messages .panel-heading,
+#messages .conversation-preview h3,
+#messages .conversation-preview p,
+#messages .message-security b,
+#messages .message-security p,
+#messages .conversation-list b,
+#messages .conversation-list small,
+#messages .message-thread,
+#messages .message-thread *{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#messages .contact-create-form{
+  display:grid!important;
+  gap:10px!important;
+  padding:13px!important;
+  margin:12px 0!important;
+  border:1px solid rgba(255,45,170,.48)!important;
+  border-radius:17px!important;
+  background:rgba(22,6,37,.62)!important;
+  box-shadow:inset 0 1px rgba(255,145,218,.08),0 0 14px rgba(176,0,255,.12)!important;
+}
+#messages .contact-create-form input,
+#messages .contact-create-form select,
+#messages .contact-create-form textarea{
+  display:block;width:100%;min-width:0;
+  padding:12px 14px!important;
+  border:1px solid rgba(255,85,190,.7)!important;
+  border-radius:12px!important;
+  outline:none;
+  background:rgba(46,12,64,.94)!important;
+  background-color:rgba(46,12,64,.94)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  caret-color:#ff8ad5;
+  box-shadow:inset 0 1px 8px rgba(0,0,0,.2),0 0 10px rgba(176,0,255,.1)!important;
+}
+#messages .contact-create-form input::placeholder,
+#messages .contact-create-form textarea::placeholder{
+  color:rgba(255,220,243,.66)!important;
+  -webkit-text-fill-color:rgba(255,220,243,.66)!important;
+}
+#messages .contact-create-form select option{
+  background:#2b0b3d!important;color:#fff!important;
+}
+#messages .contact-create-form input:focus,
+#messages .contact-create-form select:focus,
+#messages .contact-create-form textarea:focus{
+  border-color:#ff2daa!important;
+  box-shadow:0 0 0 2px rgba(255,45,170,.18),0 0 15px rgba(255,45,170,.28)!important;
+}
+#messages .contact-create-form textarea{min-height:96px;resize:vertical}
+#messages .contact-create-form .soft-action,
+#messages .conversation-list .soft-action,
+#messages .conversation-preview .soft-action{
+  min-height:42px;padding:11px 16px!important;
+  border:1.5px solid #ff2daa!important;
+  border-radius:13px!important;
+  background:linear-gradient(110deg,rgba(255,45,170,.24),rgba(176,0,255,.22))!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  box-shadow:0 0 0 1px rgba(255,45,170,.15),0 0 13px rgba(255,45,170,.24)!important;
+}
+#messages .feature-grid{gap:10px}
+#messages .message-conversation-choice,
+#messages .message-bubble,
+#messages .collection-empty{
+  position:relative;
+  border:1px solid rgba(255,75,185,.62)!important;
+  border-radius:15px!important;
+  background:linear-gradient(135deg,rgba(69,17,88,.88),rgba(35,9,55,.92))!important;
+  color:#fff!important;
+  box-shadow:0 0 0 1px rgba(176,0,255,.14),0 0 12px rgba(176,0,255,.16)!important;
+}
+#messages .message-conversation-choice{
+  width:100%;padding:13px!important;text-align:left;cursor:pointer;
+}
+#messages .message-conversation-choice.active{
+  border-color:#ff2daa!important;
+  background:linear-gradient(120deg,rgba(151,24,112,.52),rgba(85,20,126,.62))!important;
+  box-shadow:0 0 0 1px rgba(255,45,170,.25),0 0 17px rgba(255,45,170,.28)!important;
+}
+#messages .message-conversation-choice b,
+#messages .message-conversation-choice small,
+#messages .message-bubble p,
+#messages .message-bubble small,
+#messages .collection-empty b,
+#messages .collection-empty p{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#messages .message-bubble{padding:13px 15px}
+#messages .message-bubble p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#messages .message-bubble small,
+#messages .message-conversation-choice small{opacity:.78}
+#messages .collection-empty{
+  min-height:130px;padding:20px!important;
+  background:rgba(42,10,62,.76)!important;
+}
+#messages .notice-panel{
+  border:1px solid rgba(255,45,170,.5)!important;
+  border-radius:16px!important;
+  background:rgba(35,8,52,.72)!important;
+  box-shadow:0 0 12px rgba(176,0,255,.13)!important;
+}
+#messages .notice-panel b,#messages .notice-panel p{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#messages .message-security{margin-top:16px;padding:17px!important}
+@media(max-width:760px){
+  #messages .conversation-list,#messages .conversation-preview{padding:13px!important}
+  #messages .contact-create-form{padding:10px!important}
+  #messages .message-layout{grid-template-columns:minmax(0,1fr)!important}
+}
