@@ -2221,8 +2221,3 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 #messages #sms-compose-form textarea{
  box-shadow:none!important;
 }
-#messages[data-central-session="pending"] #message-conversation-form,
-#messages[data-central-session="pending"] #message-compose-form,
-#messages[data-central-session="pending"] #sms-compose-form{
- display:none!important;
-}
