@@ -758,6 +758,7 @@ async function renderMessageWorkspaceNow(){
   compose.dataset.bound="true";
   compose.addEventListener("submit",async event=>{
    event.preventDefault();
+    if(messageVoiceBlob&&!messageVoiceBlob.size)messageVoiceBlob=null;
     const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body&&!messageVoiceBlob)return;
    const mode=compose.querySelector('input[name="message-mode"]:checked')?.value||"sms";
     if(messageVoiceBlob&&mode!=="conversation")throw Error("Les messages vocaux sont disponibles dans les conversations Mon Nuage.");
