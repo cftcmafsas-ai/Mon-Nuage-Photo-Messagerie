@@ -433,14 +433,15 @@ let messageInvitationAttempted = false;
 let messageRenderPromise = null;
 let messageRenderPending = false;
 let messageVoiceRecorder = null, messageVoiceStream = null, messageVoiceChunks = [], messageVoiceBlob = null;
-let messageVoiceObjectUrl = null, messageVoiceTranscript = "", messageVoiceDuration = 0, messageVoiceStartedAt = 0;
+let messageVoiceObjectUrl = null, messageVoiceTranscript = "", messageVoiceDuration = 0, messageVoiceStartedAt = 0, messageVoiceDiscardOnStop = false;
 function updateMessageVoiceTranscript(){
  const node=$("#message-voice-transcript");if(!node)return;
  node.hidden=false;
  node.textContent=messageVoiceTranscript?"Transcription automatique : "+messageVoiceTranscript:"La transcription automatique sera générée après l’envoi.";
 }
 function resetMessageVoice(){
- if(messageVoiceRecorder&&messageVoiceRecorder.state==="recording"){try{messageVoiceRecorder.stop();}catch{}}
+ if(messageVoiceRecorder&&messageVoiceRecorder.state==="recording"){messageVoiceDiscardOnStop=true;try{messageVoiceRecorder.stop();}catch{}return;}
+ messageVoiceDiscardOnStop=false;
  if(messageVoiceStream)messageVoiceStream.getTracks().forEach(track=>track.stop());
  messageVoiceRecorder=null;messageVoiceStream=null;messageVoiceChunks=[];messageVoiceBlob=null;messageVoiceTranscript="";messageVoiceDuration=0;messageVoiceStartedAt=0;
  if(messageVoiceObjectUrl){URL.revokeObjectURL(messageVoiceObjectUrl);messageVoiceObjectUrl=null;}
@@ -460,6 +461,17 @@ async function startMessageVoiceRecording(){
  recorder.ondataavailable=event=>{if(event.data?.size)messageVoiceChunks.push(event.data);};
  recorder.onerror=()=>{const status=$("#message-voice-status");if(status)status.textContent="Une erreur est survenue pendant l’enregistrement.";};
  recorder.onstop=()=>{
+  if(messageVoiceDiscardOnStop){
+   messageVoiceDiscardOnStop=false;
+   if(messageVoiceStream)messageVoiceStream.getTracks().forEach(track=>track.stop());
+   messageVoiceStream=null;messageVoiceRecorder=null;messageVoiceChunks=[];messageVoiceBlob=null;messageVoiceTranscript="";messageVoiceDuration=0;messageVoiceStartedAt=0;
+   if(messageVoiceObjectUrl){URL.revokeObjectURL(messageVoiceObjectUrl);messageVoiceObjectUrl=null;}
+   const preview=$("#message-voice-preview");if(preview){preview.pause();preview.removeAttribute("src");preview.hidden=true;}
+   const transcript=$("#message-voice-transcript");if(transcript){transcript.textContent="";transcript.hidden=true;}
+   const status=$("#message-voice-status");if(status)status.textContent="Enregistrement annulé.";
+   const start=$("#message-voice-start"),stop=$("#message-voice-stop");if(start)start.disabled=false;if(stop)stop.disabled=true;
+   return;
+  }
   messageVoiceDuration=Math.max(1,Math.round((Date.now()-messageVoiceStartedAt)/1000));
   messageVoiceBlob=new Blob(messageVoiceChunks,{type:recorder.mimeType||"audio/webm"});
   if(messageVoiceStream)messageVoiceStream.getTracks().forEach(track=>track.stop());
