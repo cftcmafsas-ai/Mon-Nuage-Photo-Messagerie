@@ -351,7 +351,10 @@ async function renderCentralContactDetail(contact,root){
  const heading=document.createElement("div");heading.className="contact-detail-heading";
  const title=document.createElement("h2");title.textContent=contact.display_name;
  const coordinates=document.createElement("p");coordinates.textContent=[contact.email,contact.phone,contact.company,contact.job_title].filter(Boolean).join(" · ")||"Aucune coordonnée complémentaire";
- heading.append(title,coordinates);root.append(heading);
+ heading.append(title,coordinates);
+ const extras=[...(Array.isArray(contact.addresses)?contact.addresses.map(address=>address?.formatted).filter(Boolean):[]),...(Array.isArray(contact.tags)&&contact.tags.length?["Étiquettes : "+contact.tags.join(" · ")]:[]),...(contact.notes?["Notes : "+contact.notes]:[]),...(Array.isArray(contact.social_links)?contact.social_links.map(link=>(link.label||"Lien")+" : "+(link.url||"")).filter(Boolean):[])];
+ if(extras.length){const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Informations complémentaires";details.append(summary);for(const value of extras){const line=document.createElement("p");line.textContent=value;details.append(line);}heading.append(details);}
+ root.append(heading);
  const groups=[
   ["sms","SMS",event=>event.channel==="sms"],
   ["instant_message","Conversations",event=>event.channel==="instant_message"||event.channel==="rcs"],
