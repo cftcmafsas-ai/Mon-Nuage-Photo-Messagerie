@@ -2110,8 +2110,8 @@ body,body *{color:#fff!important;-webkit-text-fill-color:#fff!important}
   border:1px solid rgba(255,85,190,.7)!important;
   border-radius:12px!important;
   outline:none;
-  background:rgba(46,12,64,.94)!important;
-  background-color:rgba(46,12,64,.94)!important;
+  background:transparent!important;
+  background-color:transparent!important;
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
   caret-color:#ff8ad5;
