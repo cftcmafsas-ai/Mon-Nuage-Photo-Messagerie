@@ -2525,3 +2525,32 @@ body{
 #messages#messages .message-security{
   border:1.6px solid var(--nuage-electric-pink,#FF2DAA)!important;
 }
+
+
+/* FINITION CIBLEE — les deux petits cadres encore violets.
+   Transparence forcée sur leurs couches internes et pseudo-elements ;
+   les bordures rose électrique des cadres principaux restent intactes. */
+#messages#messages .conversation-list,
+#messages#messages .conversation-list *,
+#messages#messages .conversation-list::before,
+#messages#messages .conversation-list::after,
+#messages#messages .conversation-list *::before,
+#messages#messages .conversation-list *::after,
+#messages#messages .conversation-preview,
+#messages#messages .conversation-preview *,
+#messages#messages .conversation-preview::before,
+#messages#messages .conversation-preview::after,
+#messages#messages .conversation-preview *::before,
+#messages#messages .conversation-preview *::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Les deux cadres gardent uniquement leur contour rose électrique. */
+#messages#messages .conversation-list,
+#messages#messages .conversation-preview {
+  border: 1.6px solid var(--nuage-electric-pink, #FF2DAA) !important;
+}
