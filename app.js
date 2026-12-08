@@ -337,14 +337,8 @@ let messageRealtimeUnsubscribe = null;
 async function renderMessageWorkspace(){
  const root=$("#message-thread");
  if(!root)return;
- const messageView=$("#messages");
  const ready=await(window.monUniversReady||Promise.resolve(false));
- if(!ready||!window.monUnivers?.connected){
-  if(messageView)messageView.dataset.centralSession="pending";
-  root.replaceChildren();
-  return;
- }
- if(messageView)delete messageView.dataset.centralSession;
+ if(!ready||!window.monUnivers?.connected)return;
  if(!messageRealtimeUnsubscribe&&typeof window.monUnivers.subscribeMessageChanges==="function"){
   messageRealtimeUnsubscribe=window.monUnivers.subscribeMessageChanges(()=>{renderMessageWorkspace();});
  }
