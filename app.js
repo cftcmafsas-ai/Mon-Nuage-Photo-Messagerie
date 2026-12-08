@@ -213,7 +213,10 @@ async function addSelectedFiles(fileList){
   for(const file of files){
    importProgress.current=file.name;renderImportPreview();
    try{
-    const saved=await window.monUnivers.importFile(file);failedImportFiles=failedImportFiles.filter(item=>!(item.name===file.name&&item.size===file.size&&item.lastModified===file.lastModified));
+    const saved=await window.monUnivers.importFile(file,(uploaded,total)=>{
+     importProgress.current=file.name+" · "+Math.round(uploaded/Math.max(1,total)*100)+" %";
+     renderImportPreview();
+    });failedImportFiles=failedImportFiles.filter(item=>!(item.name===file.name&&item.size===file.size&&item.lastModified===file.lastModified));
     if(saved.duplicate){skipped++;}
     else{
      const kind=mediaKind(file),labels={photo:"Photo",video:"Vidéo",music:"Musique",file:"Fichier"};
@@ -440,14 +443,18 @@ async function renderMessageWorkspace(){
    catch(error){notify(error.message||"Envoi impossible.");}
    finally{if(button)button.disabled=false;}
   });
-  $("#message-save-draft")?.addEventListener("click",async()=>{
-   if(!activeMessageConversationId){notify("Créez ou sélectionnez d'abord une conversation.");return;}
-   const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
-   const button=$("#message-save-draft");if(button)button.disabled=true;
-   try{await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Brouillon enregistré. Il n'a pas été envoyé.");}
-   catch(error){notify(error.message||"Enregistrement impossible.");}
-   finally{if(button)button.disabled=false;}
-  });
+  const saveDraftButton=$("#message-save-draft");
+  if(saveDraftButton&&!saveDraftButton.dataset.bound){
+   saveDraftButton.dataset.bound="true";
+   saveDraftButton.addEventListener("click",async()=>{
+    if(!activeMessageConversationId){notify("Créez ou sélectionnez d'abord une conversation.");return;}
+    const field=compose.elements.namedItem("body_text"),body=String(field.value||"").trim();if(!body)return;
+    const button=saveDraftButton;button.disabled=true;
+    try{await window.monUnivers.saveMessageDraft(activeMessageConversationId,body);field.value="";await renderMessageWorkspace();notify("Brouillon enregistré. Il n'a pas été envoyé.");}
+    catch(error){notify(error.message||"Enregistrement impossible.");}
+    finally{button.disabled=false;}
+   });
+  }
  }
  const inviteForm=$("#message-invite-form");
  if(inviteForm&&!inviteForm.dataset.bound){
