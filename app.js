@@ -344,6 +344,16 @@ async function renderMessageWorkspace(){
   root.innerHTML=events.map(e=>'<article class="feature-card"><div class="feature-card-body"><h3>'+escapePhotoName(e.subject||"Message")+'</h3><p>'+escapePhotoName(e.preview||e.body_text||"")+'</p><small>'+escapePhotoName(e.channel.toUpperCase())+' · '+escapePhotoName(new Date(e.occurred_at).toLocaleString(window.monNuageI18n?.locale||"fr-FR"))+'</small></div><span class="feature-tag">'+escapePhotoName(e.status||"Enregistré")+'</span></article>').join("")||'<div class="collection-empty"><b>Aucun message synchronisé</b><p>Les messages disponibles via un service connecté et autorisé apparaîtront ici.</p></div>';
  }catch(error){root.innerHTML='<div class="notice-panel"><b>Messagerie indisponible</b><p>'+escapePhotoName(error.message||String(error))+'</p></div>';}
  const form=$("#sms-compose-form");
+ const picker=$("#sms-contact-picker");
+ if(form&&picker){
+  try{
+   const contacts=await window.monUnivers.listContacts();
+   picker.replaceChildren(new Option("Choisir un contact (facultatif)",""));
+   contacts.filter(contact=>String(contact.phone||"").trim()).forEach(contact=>picker.add(new Option(contact.display_name+" · "+contact.phone,contact.id)));
+   picker.onchange=()=>{const contact=contacts.find(item=>item.id===picker.value);if(!contact)return;form.elements.namedItem("phone").value=contact.phone;form.dataset.contactId=contact.id;};
+   form.elements.namedItem("phone").oninput=()=>{const selected=contacts.find(item=>item.id===form.dataset.contactId);if(selected&&form.elements.namedItem("phone").value!==selected.phone){form.dataset.contactId="";picker.value="";}};
+  }catch(error){console.warn("Liste de contacts indisponible pour le composeur SMS",error);}
+ }
  if(form&&!form.dataset.bound){form.dataset.bound="true";form.addEventListener("submit",async event=>{event.preventDefault();const number=String(form.elements.namedItem("phone").value||"").trim();const body=String(form.elements.namedItem("body").value||"");if(!number){notify("Saisissez un numéro de téléphone.");return;}const cleanNumber=number.replace(/[^+\d]/g,"");if(!cleanNumber){notify("Le numéro de téléphone est invalide.");return;}const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const target="sms:"+cleanNumber+(ios?"&":"?")+"body="+encodeURIComponent(body);const contactId=form.dataset.contactId||"";const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;const saved=await recordCommunicationIntent({channel:"sms",event_type:"message",direction:"outgoing",status:"queued",subject:"SMS préparé vers "+cleanNumber,preview:"SMS préparé dans l’application native ; envoi non confirmé.",body_text:body,source_provider:"native_sms_composer",metadata:{phone:cleanNumber,contact_id:contactId||null,initiated_from:"mon-nuage-pwa"}});if(!saved)notify("Le SMS va s’ouvrir, mais son inscription dans l’historique a échoué.");location.href=target;});}
 }
 function renderPage(name){
