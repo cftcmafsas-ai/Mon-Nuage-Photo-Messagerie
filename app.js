@@ -34,7 +34,7 @@ async function hydrateCentralLibrary(){
  try{
   try{const savedTheme=await window.monUnivers.getPreference("appearance-theme");if(typeof savedTheme==="string"&&themes[savedTheme])applyTheme(savedTheme);}catch(error){console.warn("Préférence d’apparence non chargée",error)}
   const [files,albums,classifications,contactLinks,faceGroups]=await Promise.all([window.monUnivers.listFiles(),window.monUnivers.listCollections(),window.monUnivers.listClassifications(),window.monUnivers.listPhotoContactLinks(),window.monUnivers.listFaceGroups()]);
-  try{const savedTheme=await window.monUnivers.getPreference("appearance-theme");if(typeof savedTheme==="string"&&themes[savedTheme])applyTheme(savedTheme);}catch(error){console.warn("Préférence d’apparence non chargée",error)}
+
   collections=albums||[];photoContactLinks=contactLinks||[];
   importedPhotos=(files||[]).map((f,index)=>{
    const kindMap={image:"photo",video:"video",audio:"music",document:"file"};
