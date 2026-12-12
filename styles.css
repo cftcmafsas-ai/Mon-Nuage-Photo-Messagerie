@@ -2649,8 +2649,13 @@ body{
   .sidebar:not(:hover):not(:focus-within) .brand {
     width:34px!important;
     justify-content:center!important;
-    margin-left:0!important;
+    margin-left:auto!important;
     margin-right:0!important;
+  }
+  .sidebar:not(:hover):not(:focus-within) .brand-logo {
+    width:34px!important;
+    height:34px!important;
+    flex-basis:34px!important;
   }
   .sidebar:not(:hover):not(:focus-within) .brand>span:not(.brand-orbit),
   .sidebar:not(:hover):not(:focus-within) .brand-orbit,
@@ -2661,6 +2666,7 @@ body{
   }
   .sidebar:not(:hover):not(:focus-within) .main-nav {
     width:34px!important;
+    margin-left:auto!important;
   }
   .sidebar:not(:hover):not(:focus-within) .nav {
     justify-content:center!important;
@@ -2679,8 +2685,6 @@ body{
     transform:translateX(calc(-100% + 68px))!important;
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  @media (min-width:761px) {
-    .sidebar {transition:none!important}
-  }
+@media (min-width:761px) and (prefers-reduced-motion:reduce) {
+  .sidebar {transition:none!important}
 }
