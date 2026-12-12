@@ -2661,14 +2661,139 @@ body{
 }
 
 
-/* Espace Téléphone : surfaces intérieures transparentes, sans toucher aux contrôles. */
+/* MON NUAGE — harmonisation des espaces intérieurs et redressement pleine largeur.
+   Uniquement les rubriques Contacts, Téléphone, Collections, Partagés, Documents,
+   Recherche intuitive, Atelier créatif et Importer. Messages et Photos restent intacts. */
+#generic:has(.contacts-workspace) #generic-content,
+#generic:has(.phone-workspace) #generic-content,
+#generic:has(.collections-workspace) #generic-content,
+#generic:has(.shared-workspace) #generic-content,
+#generic:has(.documents-workspace) #generic-content,
+#generic:has(.smart-search) #generic-content,
+#generic:has(.import-sources) #generic-content,
+#generic:has(.local-import) #generic-content {
+  width:100%!important;min-width:0!important;max-width:none!important;
+  align-items:stretch!important;
+}
+#generic:has(.contacts-workspace) #generic-content > *,
+#generic:has(.phone-workspace) #generic-content > *,
+#generic:has(.collections-workspace) #generic-content > *,
+#generic:has(.shared-workspace) #generic-content > *,
+#generic:has(.documents-workspace) #generic-content > *,
+#generic:has(.smart-search) #generic-content > *,
+#generic:has(.import-sources) #generic-content > *,
+#generic:has(.local-import) #generic-content > * {
+  width:100%!important;min-width:0!important;max-width:none!important;
+}
+#generic-content .contacts-workspace,
+#generic-content .phone-workspace,
+#generic-content .collections-workspace,
+#generic-content .shared-workspace,
+#generic-content .documents-workspace {
+  display:grid!important;width:100%!important;min-width:0!important;max-width:none!important;
+  align-items:stretch!important;gap:15px!important;
+}
+#generic-content .contacts-workspace > *,
+#generic-content .phone-workspace > *,
+#generic-content .collections-workspace > *,
+#generic-content .shared-workspace > *,
+#generic-content .documents-workspace > *,
+#generic-content .smart-search,
+#generic-content .search-chips,
+#generic-content .smart-search-results,
+#generic-content .local-import,
+#generic-content .import-sources,
+#generic-content > .feature-grid,
+#generic-content > .notice-panel {
+  width:100%!important;min-width:0!important;max-width:none!important;
+}
+#generic-content .contacts-workspace .feature-grid,
+#generic-content .phone-workspace .feature-grid,
+#generic-content .collections-workspace .collection-grid,
+#generic-content .shared-workspace .feature-grid,
+#generic-content .documents-workspace .feature-grid,
+#generic-content .import-sources.feature-grid {
+  width:100%!important;min-width:0!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
+  align-items:stretch!important;
+}
+/* Surfaces des espaces : transparence réelle, contours et arrondis préservés. */
+#generic-content .contacts-workspace .contact-detail,
+#generic-content .contacts-workspace > .contact-create-form,
 #generic-content .phone-workspace .feature-toolbar,
 #generic-content .phone-workspace .feature-card,
 #generic-content .phone-workspace .collection-empty,
 #generic-content .phone-workspace .notice-panel,
-#generic-content .phone-workspace .feature-tag,
-#generic-content .phone-workspace .collection-empty > span {
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
+#generic-content .collections-workspace .feature-toolbar,
+#generic-content .collections-workspace .collection-create,
+#generic-content .collections-workspace .collection-card,
+#generic-content .collections-workspace .collection-detail,
+#generic-content .collections-workspace .collection-add-panel,
+#generic-content .collections-workspace .collection-empty,
+#generic-content .shared-workspace .feature-card,
+#generic-content .shared-workspace .feature-footnote,
+#generic-content .documents-workspace .feature-toolbar,
+#generic-content .documents-workspace .collection-create,
+#generic-content .documents-workspace #document-list > *,
+#generic-content .documents-workspace .feature-footnote,
+#generic-content .smart-search,
+#generic-content .smart-search-results > *,
+#generic-content .search-result-row,
+#generic-content .local-import,
+#generic-content .import-dropzone,
+#generic-content .import-cloud,
+#generic-content .import-local-note,
+#generic-content .import-sources .feature-card,
+#generic-content > .notice-panel {
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Les anciens voiles et fonds blancs animés ne doivent plus recouvrir ces rubriques. */
+#generic-content .contacts-workspace .contact-detail::before,
+#generic-content .contacts-workspace .contact-detail::after,
+#generic-content .phone-workspace .feature-toolbar::before,
+#generic-content .phone-workspace .feature-toolbar::after,
+#generic-content .collections-workspace .collection-card::before,
+#generic-content .collections-workspace .collection-card::after,
+#generic-content .shared-workspace .feature-card::before,
+#generic-content .shared-workspace .feature-card::after,
+#generic-content .documents-workspace .feature-toolbar::before,
+#generic-content .documents-workspace .feature-toolbar::after,
+#generic-content .documents-workspace .collection-create::before,
+#generic-content .documents-workspace .collection-create::after {
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+/* Champs transparents ; les boutons gardent leur apparence et leur comportement. */
+#generic-content .contacts-workspace input,
+#generic-content .contacts-workspace textarea,
+#generic-content .phone-workspace input,
+#generic-content .collections-workspace input,
+#generic-content .documents-workspace input,
+#generic-content .smart-search input,
+#generic-content .local-import input {
+  background:transparent!important;background-color:transparent!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+#generic-content .contacts-workspace,
+#generic-content .phone-workspace,
+#generic-content .collections-workspace,
+#generic-content .shared-workspace,
+#generic-content .documents-workspace,
+#generic-content .smart-search,
+#generic-content .smart-search-results,
+#generic-content .local-import,
+#generic-content .import-sources,
+#generic-content .feature-grid,
+#generic-content .feature-card {
+  box-sizing:border-box!important;overflow-wrap:anywhere;
+}
+@media(max-width:760px) {
+  #generic-content .contacts-workspace .feature-grid,
+  #generic-content .phone-workspace .feature-grid,
+  #generic-content .collections-workspace .collection-grid,
+  #generic-content .shared-workspace .feature-grid,
+  #generic-content .documents-workspace .feature-grid,
+  #generic-content .import-sources.feature-grid {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
 }
